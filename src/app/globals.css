@@ -21,43 +21,43 @@
 
 @layer base {
   :root {
-    /* GovSync Dark Layering System */
-    --gs-bg: #080A0F;
-    --gs-sidebar: #0B0F15;
-    --gs-surface: #0D1117;
-    --gs-elevated: #111720;
-    --gs-hover: #151B25;
+    /* GovSync Institutional Layering System */
+    --gs-bg: #F5F3EE;
+    --gs-sidebar: #FBFBFA;
+    --gs-surface: #FFFFFF;
+    --gs-elevated: #FFFFFF;
+    --gs-hover: rgba(0, 0, 0, 0.03);
 
     /* Text */
-    --gs-text-primary: #F5F7FA;
-    --gs-text-secondary: #8B95A5;
-    --gs-text-tertiary: #5A6374;
+    --gs-text-primary: #333333;
+    --gs-text-secondary: #666666;
+    --gs-text-tertiary: #8E969F;
 
     /* Accents */
     --gs-blue: #0A3C6E;
-    --gs-blue-hover: #072B4F;
-    --gs-blue-muted: rgba(10, 60, 110, 0.15);
+    --gs-blue-hover: #1783C1;
+    --gs-blue-muted: rgba(23, 131, 193, 0.08);
     --gs-accent: #1783C1;
     --gs-accent-hover: #12689B;
-    --gs-accent-muted: rgba(23, 131, 193, 0.15);
-    --gs-yellow: #1783C1;
-    --gs-yellow-muted: rgba(23, 131, 193, 0.15);
-    --gs-green: #22C55E;
-    --gs-green-muted: rgba(34, 197, 94, 0.10);
-    --gs-red: #EF4444;
-    --gs-red-muted: rgba(239, 68, 68, 0.10);
+    --gs-accent-muted: rgba(23, 131, 193, 0.08);
+    --gs-yellow: #D9A514;
+    --gs-yellow-muted: rgba(217, 165, 20, 0.10);
+    --gs-green: #16A34A;
+    --gs-green-muted: rgba(22, 163, 74, 0.10);
+    --gs-red: #DC2626;
+    --gs-red-muted: rgba(220, 38, 38, 0.10);
 
     /* Border */
-    --gs-border: rgba(255, 255, 255, 0.07);
+    --gs-border: rgba(0, 0, 0, 0.08);
 
-    /* shadcn compat tokens */
-    --background: 220 20% 4%;
-    --foreground: 216 33% 97%;
-    --card: 215 23% 7%;
-    --card-foreground: 216 33% 97%;
-    --popover: 215 23% 7%;
-    --popover-foreground: 216 33% 97%;
-    --primary: 217 91% 60%;
+    /* shadcn compat tokens (Light Mode) */
+    --background: 48 33% 97%; /* #F5F3EE */
+    --foreground: 0 0% 20%; /* #333333 */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 20%;
+    --primary: 210 83% 24%; /* #0A3C6E */
     --primary-foreground: 0 0% 100%;
     --secondary: 215 19% 10%;
     --secondary-foreground: 216 33% 97%;
