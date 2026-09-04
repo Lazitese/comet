@@ -1,0 +1,12 @@
+Font: Hibur Mono
+Designer: Behailu Berento
+Source: Font.et
+----------------------------------------
+License Information:
+Type: OFL
+
+
+
+
+----------------------------------------
+Downloaded from Font.et
