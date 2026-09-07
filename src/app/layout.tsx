@@ -4,6 +4,8 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { DevRoleSwitcher } from "@/components/shared/dev-role-switcher";
 
+import { LanguageProvider } from "@/contexts/language-context";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -28,11 +30,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-bantagas min-h-screen bg-gs-bg text-gs-text-primary antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans min-h-screen bg-gs-bg text-gs-text-primary antialiased`}
         suppressHydrationWarning
       >
-        {children}
-        <Toaster position="top-right" richColors theme="dark" />
+        <LanguageProvider>
+          {children}
+          <Toaster position="top-right" richColors theme="dark" />
+        </LanguageProvider>
       </body>
     </html>
   );

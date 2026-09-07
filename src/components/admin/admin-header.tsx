@@ -7,7 +7,7 @@ import { MagnifyingGlass, Bell } from "@phosphor-icons/react";
 
 export function AdminHeader() {
   const pathname = usePathname();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [showNotifications, setShowNotifications] = useState(false);
 
   const getPageTitle = () => {
@@ -53,7 +53,7 @@ export function AdminHeader() {
           />
           <input
             type="text"
-            placeholder="Search groups, members, meetings..."
+            placeholder={t("common.search")}
             className="w-full h-9 pl-9 pr-12 text-[13px] bg-gs-bg text-gs-text-primary placeholder:text-gs-text-tertiary rounded-md border border-gs-border focus:border-gs-blue/40 focus:bg-gs-surface focus:ring-2 focus:ring-gs-blue/10 transition-all outline-none shadow-sm"
           />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] text-gs-text-tertiary font-mono bg-gs-surface border border-gs-border shadow-sm">

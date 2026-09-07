@@ -7,6 +7,7 @@ import { Plus, X } from "lucide-react";
 import { createGroupAction } from "@/actions/admin";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/contexts/language-context";
 
 interface GroupClientControlsProps {
   allMembers?: any[];
@@ -19,6 +20,7 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const { t } = useLanguage();
 
   const handleCreateGroup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,7 +56,7 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
         className="gap-1.5"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>{group ? "Edit Group" : "Create Group"}</span>
+        <span>{group ? t("group.action.edit") : t("group.modal.create_btn")}</span>
       </Button>
 
       {/* Create/Edit Group Modal */}
@@ -63,7 +65,7 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
           <div className="bg-gs-surface border border-gs-border max-w-md w-full rounded-xl p-5 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-gs-border">
               <h3 className="text-sm font-semibold text-gs-text-primary">
-                {group ? "Edit Establishment Group" : "Create Establishment Group"}
+                {group ? t("group.modal.edit_title") : t("group.modal.create_title")}
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
@@ -76,10 +78,10 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
             <form onSubmit={handleCreateGroup} className="space-y-3.5">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-gs-text-secondary block">
-                  Group Name *
+                  {t("group.modal.name_label")}
                 </label>
                 <Input
-                  placeholder="e.g. Merkato Artisans Circle"
+                  placeholder={t("group.modal.name_placeholder")}
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
                   required
@@ -88,11 +90,11 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
 
               <div className="space-y-1">
                 <label className="text-xs font-medium text-gs-text-secondary block">
-                  Description / Objective
+                  {t("group.modal.desc_label")}
                 </label>
                 <textarea
                   className="w-full rounded-lg border border-gs-border bg-gs-elevated p-2.5 text-sm text-gs-text-primary placeholder:text-gs-text-tertiary focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20 transition-all duration-150 outline-none h-20"
-                  placeholder="Focus area, mission, or establishment branch details..."
+                  placeholder={t("group.modal.desc_placeholder")}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
@@ -105,14 +107,14 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
                   size="sm"
                   onClick={() => setShowCreateModal(false)}
                 >
-                  Cancel
+                  {t("group.modal.cancel")}
                 </Button>
                 <Button
                   type="submit"
                   size="sm"
                   isLoading={isSubmitting}
                 >
-                  {group ? "Save Changes" : "Create Group"}
+                  {group ? t("group.modal.save_btn") : t("group.modal.create_btn")}
                 </Button>
               </div>
             </form>

@@ -43,10 +43,10 @@ export default async function AdminGroupsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold text-gs-text-primary tracking-tight">
-            Groups
+            ቡድኖች
           </h1>
           <p className="text-[13px] text-gs-text-secondary mt-0.5">
-            {groups?.length || 0} establishment groups
+            {groups?.length || 0} ቡድኖች
           </p>
         </div>
         <GroupClientControls allMembers={allMembers || []} />
@@ -58,11 +58,11 @@ export default async function AdminGroupsPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-gs-surface text-gs-text-tertiary border-b border-gs-border text-[10px] font-mono uppercase tracking-wider">
               <tr>
-                <th className="py-2.5 px-4 font-medium">Group</th>
-                <th className="py-2.5 px-3 font-medium">Leader</th>
-                <th className="py-2.5 px-3 font-medium text-right">Members</th>
-                <th className="py-2.5 px-3 font-medium text-right">Compliance</th>
-                <th className="py-2.5 px-3 font-medium text-center">Status</th>
+                <th className="py-2.5 px-4 font-medium">ቡድን</th>
+                <th className="py-2.5 px-3 font-medium">መሪ</th>
+                <th className="py-2.5 px-3 font-medium text-right">አባላት</th>
+                <th className="py-2.5 px-3 font-medium text-right">ተገዢነት</th>
+                <th className="py-2.5 px-3 font-medium text-center">ሁኔታ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gs-border">
@@ -100,7 +100,7 @@ export default async function AdminGroupsPage() {
                       </td>
                       <td className="py-3 px-3 text-gs-text-secondary">
                         {leader ? leader.full_name : (
-                          <span className="text-gs-yellow italic">Unassigned</span>
+                          <span className="text-gs-yellow italic">ያልተመደበ</span>
                         )}
                       </td>
                       <td className="py-3 px-3 font-mono text-gs-text-secondary text-right">
@@ -128,7 +128,7 @@ export default async function AdminGroupsPage() {
                           <span className={`w-1.5 h-1.5 rounded-full ${
                             group.status === "ACTIVE" ? "bg-gs-green" : "bg-gs-text-tertiary"
                           }`} />
-                          {group.status.charAt(0) + group.status.slice(1).toLowerCase()}
+                          {group.status === "ACTIVE" ? "ንቁ" : "ያልተሰራ"}
                         </span>
                       </td>
                     </tr>
@@ -137,7 +137,7 @@ export default async function AdminGroupsPage() {
               ) : (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-gs-text-tertiary">
-                    No groups created yet.
+                    እስካሁን ምንም ቡድኖች አልተፈጠሩም።
                   </td>
                 </tr>
               )}

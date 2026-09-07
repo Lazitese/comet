@@ -1,107 +1,145 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react";
+import { CaretRight, ShieldCheck, Fingerprint, MapPin, Users } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 
 interface VerificationAnalyticsProps {
   stats: {
-    totalVerified: number;
+    totalVerifications: number;
+    totalEnrollments: number;
+    totalAttendanceRecords: number;
+    totalMembers: number;
+    totalGroups: number;
   };
 }
 
 export function VerificationAnalytics({ stats }: VerificationAnalyticsProps) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
 
-  const gpsCount = Math.floor(stats.totalVerified * 0.85);
-  const faceCount = Math.floor(stats.totalVerified * 0.12);
-  const hostCount = stats.totalVerified - gpsCount - faceCount;
-  const failedCount = 27; // Demo
-
-  const total = stats.totalVerified + failedCount;
-
-  const getWidth = (val: number) => {
-    return Math.max(2, (val / total) * 100);
-  };
-
-  const failedAttempts = [
-    { id: "1", memberId: "MEM-20481", time: "17:42", reason: "GPS outside meeting radius", icon: "📍" },
-    { id: "2", memberId: "MEM-20172", time: "17:15", reason: "Face verification failed", icon: "👤" },
-    { id: "3", memberId: "MEM-20911", time: "16:50", reason: "Multiple verification attempts", icon: "⚠" },
-  ];
+  const hasActivity = stats.totalVerifications > 0 || stats.totalAttendanceRecords > 0;
 
   return (
     <div className="w-full">
-      {/* Funnel/Bars */}
-      <div className="mb-10 space-y-5">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[13px]">
-            <span className="text-gs-text-secondary w-32 shrink-0">GPS verified</span>
-            <span className="font-semibold text-gs-text-primary text-right">{gpsCount.toLocaleString()}</span>
-          </div>
-          <div className="h-4 bg-gs-bg rounded-r-md">
-            <div className="h-full bg-gs-blue rounded-r-md" style={{ width: `${getWidth(gpsCount)}%` }} />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[13px]">
-            <span className="text-gs-text-secondary w-32 shrink-0">Biometric verified</span>
-            <span className="font-semibold text-gs-text-primary text-right">{faceCount.toLocaleString()}</span>
-          </div>
-          <div className="h-4 bg-gs-bg rounded-r-md">
-            <div className="h-full bg-gs-blue opacity-80 rounded-r-md" style={{ width: `${getWidth(faceCount)}%` }} />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[13px]">
-            <span className="text-gs-text-secondary w-32 shrink-0">Leader assisted</span>
-            <span className="font-semibold text-gs-text-primary text-right">{hostCount.toLocaleString()}</span>
-          </div>
-          <div className="h-4 bg-gs-bg rounded-r-md">
-            <div className="h-full bg-gs-blue opacity-60 rounded-r-md" style={{ width: `${getWidth(hostCount)}%` }} />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[13px]">
-            <span className="text-gs-red font-medium w-32 shrink-0">Failed attempts</span>
-            <span className="font-semibold text-gs-red text-right">{failedCount.toLocaleString()}</span>
-          </div>
-          <div className="h-4 bg-gs-bg rounded-r-md">
-            <div className="h-full bg-gs-red rounded-r-md" style={{ width: `${getWidth(failedCount)}%` }} />
-          </div>
-        </div>
+      <div className="text-[13px] text-gs-text-secondary font-medium pb-4 border-b border-gs-border uppercase tracking-widest mb-6 flex justify-between items-end">
+        <span>{t("dashboard.verification.title")}</span>
       </div>
 
-      {/* Actionable Failed List */}
-      <div>
-        <h3 className="text-[12px] font-semibold text-gs-text-secondary uppercase tracking-widest mb-4 flex items-center justify-between">
-          <span>Failed verifications</span>
-          <span className="bg-gs-red/10 text-gs-red px-2 py-0.5 rounded-full text-[10px]">{failedCount}</span>
-        </h3>
-        
-        <div className="space-y-3">
-          {failedAttempts.map(f => (
-            <div key={f.id} className="p-3 rounded-lg border border-gs-border/60 hover:bg-gs-hover transition-colors group">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[12px]">{f.icon}</span>
-                <span className="text-[13px] font-semibold text-gs-text-primary">{f.memberId}</span>
-                <span className="text-[12px] text-gs-text-tertiary ml-auto">{f.time}</span>
-              </div>
-              <div className="text-[13px] text-gs-text-secondary mb-2 pl-6">
-                {f.reason}
-              </div>
-              <div className="pl-6">
-                <Link href={`/admin/members/${f.memberId}`} className="text-[12.5px] font-medium text-gs-blue hover:text-gs-blue-hover transition-colors inline-flex items-center gap-1 opacity-0 group-hover:opacity-100">
-                  Review attempt <ArrowRight size={12} weight="bold" />
-                </Link>
-              </div>
+      {/* System Readiness Stats */}
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="bg-gs-bg p-4 rounded-lg border border-gs-border/60">
+          <div className="flex items-center gap-2 mb-2">
+            <Users size={14} weight="bold" className="text-gs-blue" />
+            <div className="text-[11px] text-gs-text-secondary uppercase tracking-widest font-bold">
+              {t("dashboard.overview.total_members")}
             </div>
-          ))}
+          </div>
+          <div className="text-xl font-semibold text-gs-text-primary">{stats.totalMembers}</div>
+        </div>
+        <div className="bg-gs-bg p-4 rounded-lg border border-gs-border/60">
+          <div className="flex items-center gap-2 mb-2">
+            <Fingerprint size={14} weight="bold" className="text-gs-blue" />
+            <div className="text-[11px] text-gs-text-secondary uppercase tracking-widest font-bold">
+              {language === "AM" ? "ምዝገባ" : "Enrollments"}
+            </div>
+          </div>
+          <div className="text-xl font-semibold text-gs-text-primary">{stats.totalEnrollments}</div>
+        </div>
+        <div className="bg-gs-bg p-4 rounded-lg border border-gs-border/60">
+          <div className="flex items-center gap-2 mb-2">
+            <ShieldCheck size={14} weight="bold" className="text-gs-success" />
+            <div className="text-[11px] text-gs-text-secondary uppercase tracking-widest font-bold">
+              {language === "AM" ? "ማረጋገጫዎች" : "Verifications"}
+            </div>
+          </div>
+          <div className="text-xl font-semibold text-gs-text-primary">{stats.totalVerifications}</div>
+        </div>
+        <div className={`p-4 rounded-lg border ${stats.totalAttendanceRecords > 0 ? 'bg-gs-success/5 border-gs-success/20' : 'bg-gs-bg border-gs-border/60'}`}>
+          <div className="flex items-center gap-2 mb-2">
+            <MapPin size={14} weight="bold" className={stats.totalAttendanceRecords > 0 ? "text-gs-success" : "text-gs-text-tertiary"} />
+            <div className="text-[11px] text-gs-text-secondary uppercase tracking-widest font-bold">
+              {language === "AM" ? "የመገኘት መዝገብ" : "Attendance Records"}
+            </div>
+          </div>
+          <div className="text-xl font-semibold text-gs-text-primary">{stats.totalAttendanceRecords}</div>
         </div>
       </div>
+
+      {/* Verification Pipeline Status */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between bg-gs-bg rounded-lg border border-gs-border/60 p-4">
+          <div className="flex flex-col items-center text-center flex-1">
+            <div className="text-[10px] font-bold text-gs-text-secondary uppercase tracking-widest mb-1">{t("dashboard.verification.check_in")}</div>
+            <div className="text-lg font-semibold text-gs-text-primary">{stats.totalAttendanceRecords}</div>
+          </div>
+          
+          <div className="flex justify-center px-1"><CaretRight size={16} className="text-gs-border" /></div>
+          
+          <div className="flex flex-col items-center text-center flex-1">
+            <div className="text-[10px] font-bold text-gs-text-secondary uppercase tracking-widest mb-1">GPS</div>
+            <div className="text-lg font-semibold text-gs-text-primary">{stats.totalVerifications}</div>
+          </div>
+          
+          <div className="flex justify-center px-1"><CaretRight size={16} className="text-gs-border" /></div>
+          
+          <div className="flex flex-col items-center text-center flex-1">
+            <div className="text-[10px] font-bold text-gs-text-secondary uppercase tracking-widest mb-1">
+              {language === "AM" ? "ባዮ" : "BIO"}
+            </div>
+            <div className="text-lg font-semibold text-gs-text-primary">{stats.totalEnrollments}</div>
+          </div>
+
+          <div className="flex justify-center px-1"><CaretRight size={16} className="text-gs-border" /></div>
+
+          <div className="flex flex-col items-center text-center flex-1">
+            <div className="text-[10px] font-bold text-gs-blue uppercase tracking-widest mb-1">
+              {language === "AM" ? "ተረጋግጧል" : "VERIFIED"}
+            </div>
+            <div className="text-lg font-semibold text-gs-blue">{stats.totalAttendanceRecords}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* System Status */}
+      {!hasActivity ? (
+        <div className="bg-gs-bg/70 border border-gs-border/40 rounded-lg p-5 text-center">
+          <div className="w-10 h-10 rounded-full bg-gs-blue/10 flex items-center justify-center mx-auto mb-3">
+            <ShieldCheck size={20} weight="bold" className="text-gs-blue" />
+          </div>
+          <h3 className="text-[13px] font-semibold text-gs-text-primary mb-1">
+            {language === "AM" ? "ስርዓቱ ዝግጁ ነው" : "System Ready"}
+          </h3>
+          <p className="text-[12px] text-gs-text-secondary max-w-xs mx-auto">
+            {language === "AM" 
+              ? "የማረጋገጫ ስርዓቱ ዝግጁ ነው። ስብሰባዎች ሲጀምሩ የጂፒኤስ እና ባዮሜትሪክ ማረጋገጫ ይጀምራል።"
+              : "Verification pipeline is configured and ready. GPS & biometric validation will activate when meetings begin."
+            }
+          </p>
+          <div className="mt-4 flex items-center justify-center gap-4 text-[11px]">
+            <span className="flex items-center gap-1.5 text-gs-success font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-gs-success" />
+              GPS Ready
+            </span>
+            <span className="flex items-center gap-1.5 text-gs-success font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-gs-success" />
+              {language === "AM" ? "ባዮሜትሪክ ዝግጁ" : "Biometrics Ready"}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-gs-success/5 border border-gs-success/20 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-[13px] text-gs-success font-semibold">
+            <ShieldCheck size={16} weight="bold" />
+            {language === "AM" ? "ማረጋገጫ ስርዓቱ በመስራት ላይ" : "Verification Pipeline Active"}
+          </div>
+          <p className="text-[12px] text-gs-text-secondary mt-1">
+            {language === "AM" 
+              ? `${stats.totalVerifications} ማረጋገጫዎች ተካሂደዋል።`
+              : `${stats.totalVerifications} verifications processed.`
+            }
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -23,32 +23,22 @@
   :root {
     /* GovSync Institutional Layering System */
     --gs-bg: #F5F3EE;
-    --gs-sidebar: #FBFBFA;
     --gs-surface: #FFFFFF;
-    --gs-elevated: #FFFFFF;
-    --gs-hover: rgba(0, 0, 0, 0.03);
 
     /* Text */
     --gs-text-primary: #333333;
-    --gs-text-secondary: #666666;
+    --gs-text-secondary: #73777C;
     --gs-text-tertiary: #8E969F;
 
     /* Accents */
     --gs-blue: #0A3C6E;
-    --gs-blue-hover: #1783C1;
-    --gs-blue-muted: rgba(23, 131, 193, 0.08);
-    --gs-accent: #1783C1;
-    --gs-accent-hover: #12689B;
-    --gs-accent-muted: rgba(23, 131, 193, 0.08);
-    --gs-yellow: #D9A514;
-    --gs-yellow-muted: rgba(217, 165, 20, 0.10);
-    --gs-green: #16A34A;
-    --gs-green-muted: rgba(22, 163, 74, 0.10);
-    --gs-red: #DC2626;
-    --gs-red-muted: rgba(220, 38, 38, 0.10);
+    --gs-blue-secondary: #1783C1;
+    --gs-success: #2F8F5B;
+    --gs-warning: #D89B00;
+    --gs-danger: #C93C3C;
 
     /* Border */
-    --gs-border: rgba(0, 0, 0, 0.08);
+    --gs-border: #D9D9D6;
 
     /* shadcn compat tokens (Light Mode) */
     --background: 48 33% 97%; /* #F5F3EE */
@@ -146,8 +136,54 @@
   animation: pulseBlue 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.skeleton {
-  background: linear-gradient(90deg, var(--gs-elevated) 25%, var(--gs-hover) 50%, var(--gs-elevated) 75%);
-  background-size: 200% 100%;
-  animation: skeleton 1.5s ease-in-out infinite;
+.card-interactive {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -6px rgba(10, 60, 110, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  border-color: rgba(23, 131, 193, 0.3);
+}
+
+/* Staggered entrance animations */
+@keyframes staggerFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-1 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.05s both; }
+.stagger-2 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both; }
+.stagger-3 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both; }
+.stagger-4 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+
+/* Section entrance */
+@keyframes sectionEntrance {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+section {
+  animation: sectionEntrance 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+section:nth-child(1) { animation-delay: 0.1s; }
+section:nth-child(2) { animation-delay: 0.2s; }
+section:nth-child(3) { animation-delay: 0.3s; }
+section:nth-child(4) { animation-delay: 0.4s; }
+
+/* Smooth scrollbar for light theme */
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 60, 110, 0.12);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 60, 110, 0.22);
+}
+
+/* Tabular numbers for data */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+

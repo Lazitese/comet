@@ -2,32 +2,15 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 
-type Language = "EN" | "AM";
+import { dictionary, Language } from "@/lib/i18n/dictionary";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-
-// Simple dictionary for now
-const dictionary: Record<string, Record<Language, string>> = {
-  // Navigation
-  "nav.overview": { EN: "Overview", AM: "አጠቃላይ እይታ" },
-  "nav.groups": { EN: "Groups", AM: "ቡድኖች" },
-  "nav.members": { EN: "Members", AM: "አባላት" },
-  "nav.meetings": { EN: "Meetings", AM: "ስብሰባዎች" },
-  "nav.schedules": { EN: "Schedules", AM: "መርሐ ግብር" },
-  "nav.analytics": { EN: "Analytics", AM: "ትንታኔ" },
-  "nav.audit": { EN: "Audit Log", AM: "የኦዲት መዝገብ" },
-  
-  // Sections
-  "section.operations": { EN: "OPERATIONS", AM: "ክዋኔዎች" },
-  "section.meetings": { EN: "MEETINGS", AM: "ስብሰባዎች" },
-  "section.insights": { EN: "INSIGHTS", AM: "ግንዛቤዎች" },
-};
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("EN");
@@ -44,12 +27,21 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("govsync-lang", lang);
   };
 
-  const t = (key: string): string => {
+  const t = (key: string, params?: Record<string, string | number>): string => {
+    let str = key;
     if (dictionary[key]) {
-      return dictionary[key][language];
+      str = dictionary[key][language];
+    } else {
+      // Fallback to English key name if not found
+      str = key.split('.').pop() || key;
     }
-    // Fallback to English key name if not found
-    return key.split('.').pop() || key;
+    
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, String(v));
+      });
+    }
+    return str;
   };
 
   return (

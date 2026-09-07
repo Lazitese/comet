@@ -2,8 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { MemberClientControls } from "@/components/admin/member-client-controls";
+import { Plus, User, IdentificationCard, Phone, CheckCircle, WarningCircle, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function AdminMembersPage({
   searchParams,
@@ -27,7 +29,7 @@ export default async function AdminMembersPage({
         assignment_type,
         starts_at,
         ends_at,
-        group:groups (id, name)
+        group:groups!member_group_assignments_group_id_fkey (id, name)
       ),
       identity_enrollments (
         id,
@@ -38,7 +40,11 @@ export default async function AdminMembersPage({
     `)
     .order("created_at", { ascending: false });
 
-  const { data: members } = await query;
+  const { data: members, error: queryError } = await query;
+  if (queryError) {
+    console.error("MEMBERS QUERY ERROR:", JSON.stringify(queryError));
+  }
+  console.log("MEMBERS FETCHED:", members?.length, members);
 
   const { data: groups } = await supabase
     .from("groups")
@@ -63,123 +69,150 @@ export default async function AdminMembersPage({
     : members;
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-8 animate-fade-in pb-12">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-gs-border/60 pb-6 stagger-1">
         <div>
-          <h1 className="text-[22px] font-semibold text-gs-text-primary tracking-tight">
-            Members
+          <h1 className="text-[28px] font-bold text-gs-text-primary tracking-tight font-benaiah">
+            Members Directory
           </h1>
-          <p className="text-[13px] text-gs-text-secondary mt-0.5">
-            {filteredMembers?.length || 0} registered members
+          <p className="text-[14px] text-gs-text-secondary mt-1">
+            Manage {filteredMembers?.length || 0} registered personnel across all active groups.
           </p>
         </div>
-        <MemberClientControls groups={groups || []} />
+        <Link 
+          href="/admin/members/new" 
+          className="inline-flex items-center gap-2 bg-gs-blue hover:bg-gs-blue-secondary text-white text-[13px] font-bold px-5 py-2.5 rounded-full transition-all shadow-[0_0_15px_rgba(10,60,110,0.2)] hover:shadow-[0_0_20px_rgba(10,60,110,0.4)]"
+        >
+          <Plus size={16} weight="bold" />
+          <span>Register Member</span>
+        </Link>
       </div>
 
-      {/* Dense Table */}
-      <div className="rounded-lg border border-gs-border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-gs-surface text-gs-text-tertiary border-b border-gs-border text-[10px] font-mono uppercase tracking-wider">
-              <tr>
-                <th className="py-2.5 px-4 font-medium">Member ID</th>
-                <th className="py-2.5 px-4 font-medium">Name</th>
-                <th className="py-2.5 px-3 font-medium">Group</th>
-                <th className="py-2.5 px-3 font-medium">Assignment</th>
-                <th className="py-2.5 px-3 font-medium text-right">Attendance</th>
-                <th className="py-2.5 px-3 font-medium text-center">Verification</th>
-                <th className="py-2.5 px-3 font-medium text-center">Status</th>
-                <th className="py-2.5 px-4 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gs-border">
-              {filteredMembers && filteredMembers.length > 0 ? (
-                filteredMembers.map((member) => {
-                  const activeAssignment = member.member_group_assignments?.find(
-                    (a: { ends_at: string | null }) => a.ends_at === null
-                  );
-                  const group = Array.isArray(activeAssignment?.group)
-                    ? activeAssignment.group[0]
-                    : activeAssignment?.group;
-                  const hasFaceEnrollment = member.identity_enrollments?.some(
-                    (e: { enrollment_type: string; status: string }) =>
-                      e.enrollment_type === "FACE" && e.status === "ACTIVE"
-                  );
-                  const attendance = attendanceMap.get(member.id);
+      {/* Main Content Area */}
+      {filteredMembers && filteredMembers.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 stagger-2">
+          {filteredMembers.map((member, i) => {
+            const activeAssignment = member.member_group_assignments?.find(
+              (a: { ends_at: string | null }) => a.ends_at === null
+            );
+            const group = Array.isArray(activeAssignment?.group)
+              ? activeAssignment.group[0]
+              : activeAssignment?.group;
+            const hasFaceEnrollment = member.identity_enrollments?.some(
+              (e: { enrollment_type: string; status: string }) =>
+                e.enrollment_type === "FACE" && e.status === "ACTIVE"
+            );
+            const attendance = attendanceMap.get(member.id);
 
-                  return (
-                    <tr key={member.id} className="hover:bg-gs-hover transition-colors">
-                      <td className="py-3 px-4 font-mono font-medium text-gs-blue">
-                        <Link href={`/admin/members/${member.id}`} className="hover:text-blue-400">
-                          {member.unique_member_id}
+            // Stagger animation cascade
+            const delay = `delay-[${i * 50}ms]`;
+
+            return (
+              <div 
+                key={member.id} 
+                className={`bg-gs-surface border border-gs-border rounded-2xl p-5 card-interactive animate-slide-up flex flex-col justify-between h-full ${delay}`}
+              >
+                <div>
+                  {/* Card Header */}
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-gs-bg border-2 border-gs-border flex items-center justify-center text-gs-blue text-lg font-bold">
+                        {member.full_name.charAt(0)}
+                      </div>
+                      <div>
+                        <Link href={`/admin/members/${member.id}`} className="font-semibold text-[15px] text-gs-text-primary hover:text-gs-blue transition-colors block">
+                          {member.full_name}
                         </Link>
-                      </td>
-                      <td className="py-3 px-4 font-medium text-gs-text-primary">
-                        {member.full_name}
-                      </td>
-                      <td className="py-3 px-3">
-                        {group ? (
-                          <span className="text-gs-text-primary">{group.name}</span>
+                        <div className="text-[12px] font-mono text-gs-text-tertiary mt-0.5">
+                          {member.unique_member_id}
+                        </div>
+                      </div>
+                    </div>
+                    <Badge status={member.status} variant="status" />
+                  </div>
+
+                  {/* Member Details */}
+                  <div className="space-y-3 mb-6 bg-gs-bg p-3.5 rounded-xl border border-gs-border/40">
+                    <div className="flex items-center gap-3 text-[13px]">
+                      <IdentificationCard size={18} className="text-gs-text-tertiary" />
+                      <span className="text-gs-text-secondary w-16">Group:</span>
+                      {group ? (
+                        <span className="font-medium text-gs-text-primary truncate">{group.name}</span>
+                      ) : (
+                        <span className="text-gs-warning italic font-medium">Unassigned</span>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-3 text-[13px]">
+                      <Phone size={18} className="text-gs-text-tertiary" />
+                      <span className="text-gs-text-secondary w-16">Phone:</span>
+                      <span className="font-medium text-gs-text-primary">{member.phone_number || "—"}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 mt-2 border-t border-gs-border/40">
+                      <div className="flex items-center gap-1.5">
+                        {hasFaceEnrollment ? (
+                          <CheckCircle size={16} weight="fill" className="text-gs-success" />
                         ) : (
-                          <span className="text-gs-yellow italic">Unassigned</span>
+                          <WarningCircle size={16} weight="fill" className="text-gs-warning" />
                         )}
-                      </td>
-                      <td className="py-3 px-3">
-                        {activeAssignment ? (
-                          <Badge variant={activeAssignment.assignment_type === "PERMANENT" ? "secondary" : "warning"}>
-                            {activeAssignment.assignment_type}
-                          </Badge>
-                        ) : (
-                          <span className="text-gs-text-tertiary">—</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-right">
-                        {attendance != null ? (
-                          <span className={
-                            attendance >= 80 ? "text-gs-green" : attendance >= 60 ? "text-gs-yellow" : "text-gs-red"
-                          }>
-                            {attendance}%
-                          </span>
-                        ) : (
-                          <span className="text-gs-text-tertiary">—</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                          hasFaceEnrollment ? "text-gs-green" : "text-gs-text-tertiary"
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${
-                            hasFaceEnrollment ? "bg-gs-green" : "bg-gs-text-tertiary"
-                          }`} />
-                          {hasFaceEnrollment ? "Enrolled" : "Pending"}
+                        <span className={`text-[12px] font-bold tracking-wide uppercase ${hasFaceEnrollment ? 'text-gs-success' : 'text-gs-warning'}`}>
+                          {hasFaceEnrollment ? 'ID Enrolled' : 'Pending ID'}
                         </span>
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <Badge status={member.status} variant="status" />
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <MemberClientControls
-                          member={member}
-                          currentGroupId={group?.id}
-                          groups={groups || []}
-                          isTableRowAction
-                        />
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-gs-text-tertiary">
-                    No members found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <span className="text-[12px] text-gs-text-tertiary uppercase tracking-wider font-bold">ATT:</span>
+                        <span className={`text-[13px] font-mono font-bold ${
+                          attendance == null ? "text-gs-text-tertiary" :
+                          attendance >= 80 ? "text-gs-success" : 
+                          attendance >= 60 ? "text-gs-warning" : "text-gs-danger"
+                        }`}>
+                          {attendance != null ? `${attendance}%` : "—"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Footer Actions */}
+                <div className="pt-4 border-t border-gs-border flex justify-between items-center">
+                  <Link 
+                    href={`/admin/members/${member.id}`} 
+                    className="text-[12px] font-bold text-gs-text-secondary hover:text-gs-blue flex items-center gap-1 transition-colors"
+                  >
+                    View Profile <ArrowRight size={12} weight="bold" />
+                  </Link>
+                  <MemberClientControls
+                    member={member}
+                    currentGroupId={group?.id}
+                    groups={groups || []}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
-      </div>
+      ) : (
+        /* Empty State */
+        <div className="stagger-2 bg-gs-surface border border-gs-border rounded-2xl p-12 flex flex-col items-center justify-center text-center animate-slide-up h-[400px]">
+          <div className="w-20 h-20 bg-gs-bg rounded-full border-2 border-dashed border-gs-border flex items-center justify-center mb-6">
+            <User size={32} className="text-gs-text-tertiary" />
+          </div>
+          <h3 className="text-xl font-bold text-gs-text-primary mb-2">No Members Found</h3>
+          <p className="text-[14px] text-gs-text-secondary max-w-md mb-8">
+            Your directory is currently empty. Get started by registering your first member into the system and assigning them to a group.
+          </p>
+          <Link 
+            href="/admin/members/new"
+            className="inline-flex items-center gap-2 bg-gs-blue hover:bg-gs-blue-secondary text-white text-[14px] font-bold px-6 py-3 rounded-full transition-all shadow-lg"
+          >
+            <Plus size={18} weight="bold" />
+            <span>Register First Member</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
