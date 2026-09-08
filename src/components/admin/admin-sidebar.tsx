@@ -3,47 +3,37 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/language-context";
+import { createClient } from "@/lib/supabase/client";
 import {
   SquaresFour,
-  UsersThree,
   UsersFour,
-  CalendarDots,
-  Presentation,
   ClipboardText,
-  GearSix,
+  ChatTeardropText,
   SignOut,
-  ShieldCheck,
   SidebarSimple,
-  CaretLeft,
   CaretRight,
 } from "@phosphor-icons/react";
 
 const navigationGroups = [
   {
-    titleKey: "section.operations",
+    titleKey: "section.core",
     items: [
-      { nameKey: "nav.overview", href: "/admin/dashboard", icon: SquaresFour },
-      { nameKey: "nav.groups", href: "/admin/groups", icon: UsersFour },
-      { nameKey: "nav.members", href: "/admin/members", icon: UsersThree },
-      { nameKey: "nav.meetings", href: "/admin/meetings", icon: Presentation },
-      { nameKey: "nav.schedules", href: "/admin/schedules", icon: CalendarDots },
-    ],
-  },
-  {
-    titleKey: "section.security",
-    items: [
-      { nameKey: "nav.verification", href: "/admin/verification", icon: ShieldCheck },
-      { nameKey: "nav.audit", href: "/admin/audit", icon: ClipboardText },
+      { nameKey: "nav.dashboard", href: "/admin/dashboard", icon: SquaresFour },
+      { nameKey: "nav.families", href: "/admin/families", icon: UsersFour },
+      { nameKey: "nav.reports", href: "/admin/reports", icon: ClipboardText },
+      { nameKey: "nav.topics", href: "/admin/topics", icon: ChatTeardropText },
     ],
   },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     try {
@@ -68,6 +58,19 @@ export function AdminSidebar() {
     });
   };
 
+  const handleSignOut = async () => {
+    try {
+      setIsSigningOut(true);
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.push("/login");
+    } catch {
+      router.push("/login");
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
   const isActive = (href: string) => {
     if (href === "/admin/dashboard") return pathname === href;
     return pathname.startsWith(href);
@@ -75,13 +78,17 @@ export function AdminSidebar() {
 
   return (
     <aside
-      className={`border-r border-gs-border bg-gs-sidebar flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out ${
+      className={`h-screen sticky top-0 border-r border-gs-border bg-gs-sidebar flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out z-30 select-none ${
         collapsed ? "w-[72px]" : "w-[250px]"
       }`}
     >
-      <div className="flex flex-col flex-1 min-w-0">
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Brand & Collapse Header */}
-        <div className={`py-5 border-b border-gs-border/40 ${collapsed ? "px-3 flex flex-col items-center gap-3" : "px-5 flex items-center justify-between"}`}>
+        <div
+          className={`py-5 border-b border-gs-border/40 shrink-0 ${
+            collapsed ? "px-3 flex flex-col items-center gap-3" : "px-5 flex items-center justify-between"
+          }`}
+        >
           <Link
             href="/admin/dashboard"
             className="flex items-center gap-3 group min-w-0 overflow-hidden"
@@ -112,7 +119,7 @@ export function AdminSidebar() {
           {/* Toggle Button */}
           <button
             onClick={toggleCollapse}
-            className="p-1.5 rounded-lg hover:bg-gs-hover text-gs-text-tertiary hover:text-gs-blue transition-colors shrink-0"
+            className="p-1.5 rounded-lg hover:bg-gs-hover text-gs-text-tertiary hover:text-gs-blue transition-colors shrink-0 cursor-pointer"
             title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -131,7 +138,7 @@ export function AdminSidebar() {
               ) : (
                 gIdx > 0 && <div className="my-2 mx-2 h-px bg-gs-border/50" />
               )}
-              
+
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
@@ -144,18 +151,22 @@ export function AdminSidebar() {
                       className={`relative flex items-center gap-3 py-2 rounded-lg transition-all duration-150 group overflow-hidden ${
                         collapsed ? "justify-center px-0" : "px-3"
                       } ${
-                        active 
-                          ? "bg-gs-blue/10 text-gs-blue font-semibold" 
+                        active
+                          ? "bg-gs-blue/10 text-gs-blue font-semibold"
                           : "text-gs-text-secondary hover:bg-gs-hover hover:text-gs-text-primary"
                       }`}
                     >
                       {active && (
                         <div className="absolute left-0 top-1 bottom-1 w-1 bg-gs-blue rounded-r-full" />
                       )}
-                      <Icon 
-                        size={19} 
-                        weight={active ? "bold" : "regular"} 
-                        className={`shrink-0 ${active ? "text-gs-blue" : "text-gs-text-tertiary group-hover:text-gs-text-secondary transition-colors"}`} 
+                      <Icon
+                        size={19}
+                        weight={active ? "bold" : "regular"}
+                        className={`shrink-0 ${
+                          active
+                            ? "text-gs-blue"
+                            : "text-gs-text-tertiary group-hover:text-gs-text-secondary transition-colors"
+                        }`}
                       />
                       {!collapsed && (
                         <span className="text-[13px] tracking-wide truncate">
@@ -171,34 +182,37 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      {/* Footer / Settings */}
-      <div className={`p-3 border-t border-gs-border/60 ${collapsed ? "flex flex-col items-center gap-2" : "space-y-1"}`}>
-        <Link
-          href="/admin/settings"
-          title={collapsed ? t("nav.settings") : undefined}
-          className={`flex items-center gap-3 py-2 rounded-lg text-gs-text-secondary hover:bg-gs-hover hover:text-gs-text-primary transition-colors group ${
-            collapsed ? "justify-center px-0 w-full" : "px-3"
-          }`}
-        >
-          <GearSix size={18} weight="regular" className="shrink-0 text-gs-text-tertiary group-hover:text-gs-text-secondary" />
-          {!collapsed && <span className="text-[13px] tracking-wide truncate">{t("nav.settings")}</span>}
-        </Link>
-        
+      {/* Footer / Sign Out (Settings Removed) */}
+      <div
+        className={`p-3 border-t border-gs-border/60 shrink-0 ${
+          collapsed ? "flex flex-col items-center gap-2" : "space-y-1"
+        }`}
+      >
         <button
+          onClick={handleSignOut}
+          disabled={isSigningOut}
           title={collapsed ? "Sign Out" : undefined}
-          className={`w-full flex items-center gap-3 py-2 rounded-lg text-gs-text-secondary hover:bg-gs-danger/10 hover:text-gs-danger transition-colors group ${
+          className={`w-full flex items-center gap-3 py-2 rounded-lg text-gs-text-secondary hover:bg-gs-danger/10 hover:text-gs-danger transition-colors group cursor-pointer ${
             collapsed ? "justify-center px-0" : "px-3"
           }`}
         >
-          <SignOut size={18} weight="regular" className="shrink-0 text-gs-text-tertiary group-hover:text-gs-danger" />
-          {!collapsed && <span className="text-[13px] tracking-wide truncate">Sign Out</span>}
+          <SignOut
+            size={18}
+            weight="regular"
+            className="shrink-0 text-gs-text-tertiary group-hover:text-gs-danger transition-colors"
+          />
+          {!collapsed && (
+            <span className="text-[13px] tracking-wide truncate">
+              {isSigningOut ? "Signing Out..." : "Sign Out"}
+            </span>
+          )}
         </button>
 
         {/* Collapsed expand hint button */}
         {collapsed && (
           <button
             onClick={toggleCollapse}
-            className="w-full mt-1 p-1.5 rounded-lg hover:bg-gs-hover text-gs-text-tertiary hover:text-gs-blue transition-colors flex items-center justify-center"
+            className="w-full mt-1 p-1.5 rounded-lg hover:bg-gs-hover text-gs-text-tertiary hover:text-gs-blue transition-colors flex items-center justify-center cursor-pointer"
             title={t("sidebar.expand")}
           >
             <CaretRight size={14} weight="bold" />
@@ -208,4 +222,3 @@ export function AdminSidebar() {
     </aside>
   );
 }
-

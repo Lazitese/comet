@@ -144,7 +144,7 @@ export function MemberRegistrationWizard({ groups }: MemberRegistrationWizardPro
           </p>
         </div>
         <Link href="/admin/members">
-          <Button variant="ghost" size="icon" className="text-gs-text-tertiary hover:text-gs-text-primary">
+          <Button variant="ghost" size="sm" className="text-gs-text-tertiary hover:text-gs-text-primary">
             <X size={20} />
           </Button>
         </Link>

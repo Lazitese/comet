@@ -3,6 +3,10 @@ export type Language = "EN" | "AM";
 export const dictionary: Record<string, Record<Language, string>> = {
   // Navigation & Headers
   "nav.overview": { EN: "Overview", AM: "አጠቃላይ እይታ" },
+  "nav.dashboard": { EN: "Dashboard", AM: "ዳሽቦርድ" },
+  "nav.families": { EN: "Prosperity Families", AM: "የብልጽግና ቤተሰቦች" },
+  "nav.reports": { EN: "Discussion Reports", AM: "የውይይት ሪፖርቶች" },
+  "nav.topics": { EN: "Discussion Topics", AM: "የመወያያ አጀንዳዎች" },
   "nav.groups": { EN: "Groups", AM: "ቡድኖች" },
   "nav.members": { EN: "Members", AM: "አባላት" },
   "nav.meetings": { EN: "Meetings", AM: "ስብሰባዎች" },
@@ -11,6 +15,7 @@ export const dictionary: Record<string, Record<Language, string>> = {
   "nav.audit": { EN: "Audit Log", AM: "የኦዲት መዝገብ" },
   "nav.settings": { EN: "Settings", AM: "ቅንብሮች" },
   
+  "section.core": { EN: "CORE OPERATIONS", AM: "ዋና ስራዎች" },
   "section.operations": { EN: "OPERATIONS", AM: "የስራ እንቅስቃሴዎች" },
   "section.security": { EN: "SECURITY", AM: "ደህንነት" },
   "section.system": { EN: "SYSTEM", AM: "ስርዓት" },
@@ -139,4 +144,45 @@ export const dictionary: Record<string, Record<Language, string>> = {
   "group.modal.create_btn": { EN: "Create Group", AM: "ቡድን ፍጠር" },
   "group.modal.save_btn": { EN: "Save Changes", AM: "ለውጦችን አስቀምጥ" },
   "group.action.edit": { EN: "Edit Group", AM: "ቡድንን ያስተካክሉ" },
+
+  // Prosperity Families
+  "family.title": { EN: "Prosperity Families", AM: "የብልጽግና ቤተሰቦች" },
+  "family.subtitle": { EN: "Directory of establishment family circles, leadership, and historical discussion telemetry.", AM: "የአቃቂ ቃሊቲ የብልጽግና ቤተሰቦች፣ የአመራር መረጃ እና የታሪክ የውይይት መዛግብት።" },
+  "family.header_org": { EN: "Addis Ababa Prosperity Party Women's Wing Akaki Kality Branch Office", AM: "በአዲስ አበባ ብልፅግና ፓርቲ ሴቶች ክንፍ የአቃ/ቃ ክ/ከተማ ቅ/ፅ/ቤት" },
+  "family.header_title": { EN: "Family Discussion Participants Registry", AM: "ቤተሰብ ውይይት ተሳታፊዎች መረጃ" },
+  "family.union_name": { EN: "Union Name", AM: "ህብረት ስም" },
+  "family.family_name": { EN: "Family Name", AM: "የቤተሰብ ስም" },
+  "family.meeting_day": { EN: "Meeting Day", AM: "የግንኙነት ዕለት" },
+  "family.meeting_time": { EN: "Time", AM: "ሰዓት" },
+  "family.meeting_place": { EN: "Place / Venue", AM: "ቦታ" },
+  "family.sebsabi_name": { EN: "Family Leader (Sebsabi)", AM: "የቤተሰቡ ሰብሳቢ ስም" },
+  "family.phone": { EN: "Phone", AM: "ስልክ" },
+  "family.woreda": { EN: "Woreda", AM: "ወረዳ" },
+  "family.signature": { EN: "Signature", AM: "ፊርማ" },
+  "family.member_count": { EN: "Members Count (Target 11-35)", AM: "የአባላት ብዛት (11-35)" },
+  "family.previous_reports": { EN: "Previous Submitted Reports", AM: "ያለፉ የውይይት ሪፖርቶች" },
+
+  // Discussion Reports
+  "report.title": { EN: "Discussion Reports", AM: "የውይይት ሪፖርቶች" },
+  "report.official_title": { EN: "Akaki Kality Sub-City Prosperity Party Women's Wing Family Report Framework", AM: "የአቃቂ ቃሊቲ ክ/ከተማ ብልጽግና ፓርቲ ሴቶች ክንፍ የቤተሰብ ሪፖርት ቢጋር" },
+  "report.subcity": { EN: "Akaki Kality", AM: "አቃቂ ቃሊቲ" },
+  "report.intro": { EN: "Introduction", AM: "መግቢያ" },
+  "report.topic": { EN: "Discussion Agenda / Topic", AM: "የመወያያ አጀንዳ / የመወያያ ርእስ" },
+  "report.strengths": { EN: "Key Strengths", AM: "ጥንካሬ" },
+  "report.weaknesses": { EN: "Key Challenges / Weaknesses", AM: "በአሉታ" },
+  "report.questions": { EN: "Questions Raised in Discussion", AM: "በዉይይቱ የተነሱ ጥያቄዎች" },
+  "report.conclusions": { EN: "Conclusions & Consensus Reached", AM: "በውይይቱ የተነሱ የሀሳብ ድምዳሜ" },
+  "report.dissenting": { EN: "Differing / Alternative Views", AM: "ልዩነት ሀሳቦች" },
+  "report.trends": { EN: "General Trends During Discussion", AM: "በቤተሰብ ውይይት ወቅት የነበሩ አጠቃላይ አዝማሚያ" },
+  "report.summary": { EN: "Summary", AM: "ማጠቃለያ" },
+  "report.prepared_by": { EN: "Report Prepared By", AM: "ሪፖርቱን ያዘጋጀዉ አካል" },
+  "report.role": { EN: "Responsibility / Role", AM: "ኃላፊነት" },
+
+  // Topics
+  "topic.title": { EN: "Discussion Topics", AM: "የመወያያ አጀንዳዎች" },
+  "topic.create": { EN: "Create Topic", AM: "አጀንዳ ፍጠር" },
+  "topic.new_title": { EN: "New Discussion Agenda", AM: "አዲስ የመወያያ አጀንዳ" },
+  "topic.title_label": { EN: "Topic Title *", AM: "የመወያያ አጀንዳ ርዕስ *" },
+  "topic.desc_label": { EN: "Brief Description (Optional)", AM: "አጭር ማብራሪያ (አማራጭ)" },
+  "topic.round": { EN: "Discussion Round", AM: "የውይይት ዙር" },
 };

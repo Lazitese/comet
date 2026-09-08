@@ -35,7 +35,7 @@ export default async function LeaderDashboardPage() {
         ends_at,
         member:members (id, full_name, unique_member_id, phone_number)
       ),
-      member_group_assignments (
+      member_group_assignments:member_group_assignments!member_group_assignments_group_id_fkey (
         id,
         ends_at,
         member:members (id, full_name, unique_member_id, phone_number, status)

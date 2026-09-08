@@ -15,7 +15,7 @@ export default async function AdminGroupsPage() {
       description,
       status,
       created_at,
-      member_group_assignments (id, member_id, ends_at),
+      member_group_assignments:member_group_assignments!member_group_assignments_group_id_fkey (id, member_id, ends_at),
       group_leadership_assignments (
         id, ends_at,
         member:members (id, full_name, unique_member_id)
