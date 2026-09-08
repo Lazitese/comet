@@ -15,6 +15,9 @@ import {
   FileText,
   CheckCircle,
   X,
+  Key,
+  Copy,
+  ShieldCheck,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 import { createFamilyAction } from "@/actions/families";
@@ -59,6 +62,13 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
   const [meetingPlace, setMeetingPlace] = useState("የቀበሌ መሰብሰቢያ አዳራሽ");
   const [sebsabiName, setSebsabiName] = useState("");
   const [sebsabiPhone, setSebsabiPhone] = useState("+251-9");
+  const [sebsabiPassword, setSebsabiPassword] = useState("Govsync@2026");
+  const [useCustomPassword, setUseCustomPassword] = useState(false);
+  const [createdCredentials, setCreatedCredentials] = useState<{
+    fullName: string;
+    phone: string;
+    password: string;
+  } | null>(null);
 
   const woredas = Array.from(new Set(families.map((f) => f.woreda))).filter(Boolean);
 
@@ -81,6 +91,7 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
 
     setIsSubmitting(true);
     try {
+      const finalPassword = useCustomPassword ? sebsabiPassword : "Govsync@2026";
       const res = await createFamilyAction({
         name,
         unionName,
@@ -90,6 +101,7 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
         meetingPlace,
         sebsabiName: sebsabiName || undefined,
         sebsabiPhone: sebsabiPhone || undefined,
+        sebsabiPassword: sebsabiName && sebsabiPhone ? finalPassword : undefined,
       });
 
       if (res.success && res.group) {
@@ -112,7 +124,13 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
         setName("");
         setSebsabiName("");
         setSebsabiPhone("+251-9");
+        setSebsabiPassword("Govsync@2026");
+        setUseCustomPassword(false);
         setIsModalOpen(false);
+
+        if (res.credentials) {
+          setCreatedCredentials(res.credentials);
+        }
       } else {
         toast.error(res.error || "Failed to register family");
       }
@@ -411,9 +429,15 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
 
               {/* Initial Leader info */}
               <div className="pt-2 border-t border-gs-border/60">
-                <h4 className="text-xs font-bold text-gs-blue uppercase tracking-wider mb-2">
-                  {language === "AM" ? "የቤተሰቡ ሰብሳቢ መረጃ" : "Family Leader (Sebsabi)"}
-                </h4>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-bold text-gs-blue uppercase tracking-wider">
+                    {language === "AM" ? "የቤተሰቡ ሰብሳቢ መረጃ" : "Family Leader (Sebsabi)"}
+                  </h4>
+                  <span className="text-[10px] text-gs-emerald bg-gs-emerald/10 px-2 py-0.5 rounded font-medium">
+                    {language === "AM" ? "መተግበሪያ መግቢያ ይፈጠራል" : "App login enabled"}
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
@@ -440,6 +464,45 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                     />
                   </div>
                 </div>
+
+                {/* Password Configuration */}
+                {sebsabiName.trim() && (
+                  <div className="mt-3 p-3 bg-gs-bg rounded-lg border border-gs-border/80 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={!useCustomPassword}
+                          onChange={(e) => setUseCustomPassword(!e.target.checked)}
+                          className="rounded text-gs-blue focus:ring-gs-blue/20"
+                        />
+                        <span className="text-xs text-gs-text-secondary font-medium">
+                          {language === "AM"
+                            ? "ነባሪ የይለፍ ቃል ተጠቀም (Govsync@2026)"
+                            : "Use default password (Govsync@2026)"}
+                        </span>
+                      </label>
+                    </div>
+
+                    {useCustomPassword && (
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gs-text-secondary mb-1">
+                          {language === "AM" ? "ብጁ የይለፍ ቃል" : "Custom Password"}
+                        </label>
+                        <div className="relative">
+                          <Key size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary pointer-events-none" />
+                          <input
+                            type="text"
+                            value={sebsabiPassword}
+                            onChange={(e) => setSebsabiPassword(e.target.value)}
+                            placeholder="Govsync@2026"
+                            className="w-full h-9 pl-9 pr-3 text-xs font-mono bg-gs-surface text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-gs-border/60">
@@ -462,6 +525,78 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Leader Credentials Success Modal */}
+      {createdCredentials && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-gs-surface border border-gs-border rounded-xl shadow-2xl w-full max-w-md p-6 animate-slide-up space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                <ShieldCheck size={24} weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-gs-blue font-benaiah">
+                  {language === "AM" ? "የሰብሳቢ መግቢያ መረጃ ተዘጋጅቷል" : "Leader App Credentials Created"}
+                </h3>
+                <p className="text-xs text-gs-text-secondary mt-0.5">
+                  {language === "AM"
+                    ? "ሰብሳቢው በ GovSync ሞባይል መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
+                    : "Share these login details with the leader to access the GovSync mobile app."}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 bg-gs-bg rounded-lg border border-gs-border space-y-3">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gs-text-secondary font-medium">
+                  {language === "AM" ? "የሰብሳቢ ስም" : "Leader Name"}:
+                </span>
+                <span className="font-bold text-gs-text-primary">{createdCredentials.fullName}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gs-text-secondary font-medium">
+                  {language === "AM" ? "የመግቢያ ስልክ ቁጥር" : "Login Phone"}:
+                </span>
+                <span className="font-mono font-bold text-gs-blue">{createdCredentials.phone}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gs-text-secondary font-medium">
+                  {language === "AM" ? "የይለፍ ቃል (Password)" : "Password"}:
+                </span>
+                <span className="font-mono font-bold px-2 py-0.5 bg-gs-surface rounded border border-gs-border text-emerald-600">
+                  {createdCredentials.password}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const copyText = `GovSync Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
+                  navigator.clipboard.writeText(copyText);
+                  toast.success(
+                    language === "AM"
+                      ? "የመግቢያ መረጃ ተገልብጧል (Copied)"
+                      : "Login credentials copied to clipboard!"
+                  );
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gs-bg hover:bg-gs-border/40 text-gs-blue border border-gs-border rounded-lg text-xs font-semibold transition-all"
+              >
+                <Copy size={16} weight="bold" />
+                <span>{language === "AM" ? "መረጃውን ቅዳ" : "Copy Credentials"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCreatedCredentials(null)}
+                className="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-gs-blue hover:bg-gs-blue-hover text-white rounded-lg text-xs font-semibold shadow-xs transition-all"
+              >
+                <span>{language === "AM" ? "ተጠናቋል" : "Done"}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

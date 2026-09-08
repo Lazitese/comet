@@ -18,9 +18,11 @@ import {
   ShieldCheck,
   X,
   Buildings,
+  Key,
+  Copy,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
-import { addMemberToFamilyAction } from "@/actions/families";
+import { addMemberToFamilyAction, resetLeaderPasswordAction } from "@/actions/families";
 import { toast } from "sonner";
 
 interface MemberItem {
@@ -80,8 +82,39 @@ export function FamilyDetailClientView({
   const [gender, setGender] = useState<"M" | "F">("F");
   const [isLeader, setIsLeader] = useState(false);
 
+  // Reset Password State
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+  const [resetPasswordValue, setResetPasswordValue] = useState("Govsync@2026");
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetSuccessData, setResetSuccessData] = useState<{ phone: string; password: string } | null>(null);
+
   const memberCount = members.length;
   const isTargetSize = memberCount >= 11 && memberCount <= 35;
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!leader?.phone_number) return;
+    setIsResetting(true);
+    try {
+      const res = await resetLeaderPasswordAction({
+        phone: leader.phone_number,
+        newPassword: resetPasswordValue,
+      });
+      if (res.success) {
+        toast.success(language === "AM" ? "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል" : "Password reset successfully");
+        setResetSuccessData({
+          phone: res.phone || leader.phone_number,
+          password: res.newPassword || resetPasswordValue,
+        });
+      } else {
+        toast.error(res.error || "Failed to reset password");
+      }
+    } catch {
+      toast.error("An error occurred");
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,11 +275,26 @@ export function FamilyDetailClientView({
             </div>
           </div>
 
-          <div className="flex items-center gap-6 text-xs">
+          <div className="flex items-center gap-4 text-xs">
             {leader?.phone_number && (
-              <div className="flex items-center gap-2 text-gs-text-primary font-medium">
-                <Phone size={15} className="text-gs-blue" />
-                <span>{leader.phone_number}</span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 text-gs-text-primary font-medium">
+                  <Phone size={15} className="text-gs-blue" />
+                  <span>{leader.phone_number}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetSuccessData(null);
+                    setResetPasswordValue("Govsync@2026");
+                    setIsResetPasswordModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-gs-blue bg-gs-blue/10 hover:bg-gs-blue/20 rounded-md transition-colors"
+                  title="የይለፍ ቃል ቀይር / Reset Password"
+                >
+                  <Key size={13} weight="bold" />
+                  <span>{language === "AM" ? "የይለፍ ቃል ቀይር" : "Reset Password"}</span>
+                </button>
               </div>
             )}
 
@@ -555,6 +603,142 @@ export function FamilyDetailClientView({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Leader Password Modal */}
+      {isResetPasswordModalOpen && leader && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xl w-full max-w-md p-6 animate-slide-up space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-gs-border/60">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-md bg-gs-blue/10 text-gs-blue">
+                  <Key size={18} weight="bold" />
+                </div>
+                <h3 className="text-base font-bold text-gs-blue font-benaiah">
+                  {language === "AM" ? "የሰብሳቢ የይለፍ ቃል መቀየሪያ" : "Reset Leader Password"}
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setIsResetPasswordModalOpen(false);
+                  setResetSuccessData(null);
+                }}
+                className="text-gs-text-tertiary hover:text-gs-text-primary p-1 rounded-md"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {resetSuccessData ? (
+              <div className="space-y-4">
+                <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-lg space-y-2">
+                  <div className="flex items-center gap-2 text-emerald-700 font-semibold text-xs">
+                    <CheckCircle size={16} weight="fill" />
+                    <span>{language === "AM" ? "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!" : "Password successfully updated!"}</span>
+                  </div>
+                  <p className="text-xs text-gs-text-secondary">
+                    {language === "AM"
+                      ? "ይህን አዲስ የይለፍ ቃል ለሰብሳቢው በማጋራት ወደ ሞባይል መተግበሪያ እንዲገቡ ያድርጉ።"
+                      : "Share this updated password with the leader so they can log in to the mobile app."}
+                  </p>
+                  <div className="p-2.5 bg-gs-surface rounded border border-gs-border flex items-center justify-between text-xs mt-2">
+                    <span className="font-medium text-gs-text-secondary">ስልክ / Phone:</span>
+                    <span className="font-mono font-bold text-gs-blue">{resetSuccessData.phone}</span>
+                  </div>
+                  <div className="p-2.5 bg-gs-surface rounded border border-gs-border flex items-center justify-between text-xs">
+                    <span className="font-medium text-gs-text-secondary">አዲስ የይለፍ ቃል:</span>
+                    <span className="font-mono font-bold text-emerald-600">{resetSuccessData.password}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(
+                        `GovSync New Password for ${leader.full_name}:\nPhone: ${resetSuccessData.phone}\nPassword: ${resetSuccessData.password}`
+                      );
+                      toast.success(
+                        language === "AM"
+                          ? "የይለፍ ቃል ተገልብጧል (Copied)"
+                          : "Password copied to clipboard!"
+                      );
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gs-bg hover:bg-gs-border/40 text-gs-blue border border-gs-border rounded-lg text-xs font-semibold transition-all"
+                  >
+                    <Copy size={16} weight="bold" />
+                    <span>{language === "AM" ? "ኮፒ አድርግ" : "Copy Password"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsResetPasswordModalOpen(false);
+                      setResetSuccessData(null);
+                    }}
+                    className="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-gs-blue text-white rounded-lg text-xs font-semibold hover:bg-gs-blue-hover shadow-xs transition-all"
+                  >
+                    <span>{language === "AM" ? "ተጠናቋል" : "Done"}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleResetPassword} className="space-y-4">
+                <div className="p-3 bg-gs-bg rounded-lg border border-gs-border/80 text-xs space-y-1.5">
+                  <div className="flex justify-between">
+                    <span className="text-gs-text-secondary">{language === "AM" ? "ሰብሳቢ ስም" : "Leader"}:</span>
+                    <span className="font-bold text-gs-text-primary">{leader.full_name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gs-text-secondary">{language === "AM" ? "ስልክ ቁጥር" : "Phone"}:</span>
+                    <span className="font-mono font-bold text-gs-blue">{leader.phone_number}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "አዲስ የይለፍ ቃል (New Password)" : "New Password"}
+                  </label>
+                  <div className="relative">
+                    <Key size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary" />
+                    <input
+                      type="text"
+                      value={resetPasswordValue}
+                      onChange={(e) => setResetPasswordValue(e.target.value)}
+                      placeholder="Govsync@2026"
+                      className="w-full h-10 pl-9 pr-3 text-sm font-mono bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                      required
+                    />
+                  </div>
+                  <p className="text-[11px] text-gs-text-tertiary mt-1">
+                    {language === "AM"
+                      ? "ነባሪው 'Govsync@2026' ነው፤ ወይም የሚፈልጉትን ብጁ የይለፍ ቃል ይጻፉ።"
+                      : "Default is 'Govsync@2026' or type a custom password."}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-gs-border/60">
+                  <button
+                    type="button"
+                    onClick={() => setIsResetPasswordModalOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-text-primary rounded-md"
+                  >
+                    {language === "AM" ? "ሰርዝ" : "Cancel"}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isResetting}
+                    className="px-5 py-2 bg-gs-blue text-white text-xs font-semibold rounded-md hover:bg-gs-blue-hover shadow-xs disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isResetting && (
+                      <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    )}
+                    <span>{language === "AM" ? "የይለፍ ቃል ቀይር" : "Reset Password"}</span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

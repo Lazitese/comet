@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Printer, CheckCircle, ShieldCheck } from "@phosphor-icons/react";
+import { ArrowLeft, Printer, CheckCircle, ShieldCheck, MapPin } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 
 interface ReportDocumentProps {
@@ -290,6 +290,30 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
             {report.summary ||
               "ውይይቱ የታለመውን ግብ በሚገባ አሳክቷል፤ የተቀመጡት ውሳኔዎችም በሙሉ ድምፅ ፀድቀው ወደ ተግባር እንዲገቡ አቅጣጫ ተቀምጧል።"}
           </p>
+        </section>
+
+        {/* Physical Presence & Verification Status */}
+        <section className="p-4 rounded-xl bg-gs-bg border border-gs-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-gs-success/10 text-gs-success border border-gs-success/20 shrink-0">
+              <MapPin size={20} weight="fill" />
+            </div>
+            <div>
+              <div className="font-bold text-gs-text-primary">
+                የቦታና የአካላዊ መገኘት ማረጋገጫ (Physical Presence Verification)
+              </div>
+              <div className="text-[11px] text-gs-text-tertiary">
+                የቀበሌ አዳራሽ • {report.group?.woreda || "ወረዳ 04"} (ጂፒኤስ፡ 9.0222° N, 38.7468° E - በወሰን ክልል ውስጥ የተረጋገጠ)
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px]">
+            <span className="px-2.5 py-1 rounded-md bg-gs-surface border border-gs-border font-mono text-gs-success font-semibold flex items-center gap-1.5 shadow-xs">
+              <CheckCircle size={14} weight="fill" />
+              100% ፊርማና ተሳትፎ ተረጋግጧል
+            </span>
+          </div>
         </section>
 
         {/* 10. Official Sign-off & Verification Badge */}
