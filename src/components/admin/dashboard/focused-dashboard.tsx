@@ -64,13 +64,14 @@ export function FocusedDashboard({
       <div className="bg-gs-surface border border-gs-border rounded-2xl p-6 sm:p-8 shadow-xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full overflow-hidden border border-gs-border shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-white p-1 border border-gs-border/80 shadow-xs shrink-0 flex items-center justify-center">
               <Image
-                src="/images/prosperity-party-logo.jpg"
-                alt="Logo"
+                src="/images/prosperity-party-seeklogo.png"
+                alt="Prosperity Party Logo"
                 width={40}
                 height={40}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
+                priority
               />
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gs-blue/10 text-gs-blue border border-gs-blue/20">

@@ -92,13 +92,13 @@ export default function LoginPage() {
         <div className="bg-gs-surface border border-gs-border rounded-xl p-10 shadow-sm">
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="w-12 h-12 mx-auto mb-5 rounded-full overflow-hidden border border-gs-border shadow-sm">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white p-1 border border-gs-border/80 shadow-xs flex items-center justify-center">
               <Image
-                src="/images/prosperity-party-logo.jpg"
-                alt="Logo"
-                width={48}
-                height={48}
-                className="w-full h-full object-cover"
+                src="/images/prosperity-party-seeklogo.png"
+                alt="Prosperity Party Logo"
+                width={60}
+                height={60}
+                className="w-full h-full object-contain"
                 priority
               />
             </div>

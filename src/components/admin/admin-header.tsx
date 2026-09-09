@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useLanguage } from "@/contexts/language-context";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -203,8 +204,18 @@ export function AdminHeader() {
 
   return (
     <header className="h-16 border-b border-gs-border bg-gs-surface sticky top-0 z-20 px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-xs">
-      {/* Left: Page title */}
-      <div className="flex items-center gap-2 min-w-0">
+      {/* Left: Brand Logo (mobile) + Page title */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex md:hidden items-center justify-center">
+          <Image
+            src="/images/prosperity-party-seeklogo.png"
+            alt="Prosperity Party"
+            width={30}
+            height={30}
+            className="w-full h-full object-contain"
+            priority
+          />
+        </div>
         <h1 className="text-base sm:text-[18px] font-semibold text-gs-text-primary tracking-tight font-benaiah truncate">
           {getPageTitle()}
         </h1>

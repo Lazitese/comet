@@ -94,13 +94,13 @@ export function AdminSidebar() {
             className="flex items-center gap-3 group min-w-0 overflow-hidden"
             title="GovSync Command Center"
           >
-            <div className="relative w-8 h-8 rounded-full overflow-hidden border border-gs-border shrink-0 shadow-xs">
+            <div className="relative w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
               <Image
-                src="/images/prosperity-party-logo.jpg"
-                alt="GovSync"
+                src="/images/prosperity-party-seeklogo.png"
+                alt="Prosperity Party GovSync"
                 width={32}
                 height={32}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
                 priority
               />
             </div>

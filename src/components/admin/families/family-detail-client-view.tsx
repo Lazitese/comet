@@ -202,13 +202,13 @@ export function FamilyDetailClientView({
 
         {/* Institutional Title & Emblem */}
         <div className="flex items-center gap-4 border-b border-gs-border/60 pb-5">
-          <div className="w-14 h-14 rounded-full overflow-hidden border border-gs-border shrink-0 shadow-xs">
+          <div className="w-16 h-16 rounded-2xl bg-white p-1 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
             <Image
-              src="/images/prosperity-party-logo.jpg"
+              src="/images/prosperity-party-seeklogo.png"
               alt="Prosperity Party"
-              width={56}
-              height={56}
-              className="w-full h-full object-cover"
+              width={60}
+              height={60}
+              className="w-full h-full object-contain"
               priority
             />
           </div>

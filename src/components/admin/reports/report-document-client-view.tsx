@@ -48,13 +48,13 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
       <div className="bg-white border border-gs-border rounded-xl p-8 sm:p-12 shadow-sm text-gs-text-primary print:border-none print:shadow-none print:p-0 space-y-8 font-sans">
         {/* Document Letterhead */}
         <div className="text-center space-y-2 border-b-2 border-gs-blue/30 pb-6">
-          <div className="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden border border-gs-border shadow-xs">
+          <div className="w-20 h-20 mx-auto mb-2 rounded-2xl bg-white p-1 border border-gs-border/60 shadow-xs flex items-center justify-center">
             <Image
-              src="/images/prosperity-party-logo.jpg"
+              src="/images/prosperity-party-seeklogo.png"
               alt="Prosperity Party"
-              width={64}
-              height={64}
-              className="w-full h-full object-cover"
+              width={76}
+              height={76}
+              className="w-full h-full object-contain"
               priority
             />
           </div>

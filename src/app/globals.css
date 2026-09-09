@@ -21,45 +21,48 @@
 
 @layer base {
   :root {
-    /* GovSync Institutional Layering System */
-    --gs-bg: #F5F3EE;
+    /* GovSync Institutional Layering System - Prosperity White & Dark Blue Brand */
+    --gs-bg: #F8FAFC;
     --gs-surface: #FFFFFF;
+    --gs-sidebar: #FFFFFF;
 
     /* Text */
-    --gs-text-primary: #333333;
-    --gs-text-secondary: #73777C;
-    --gs-text-tertiary: #8E969F;
+    --gs-text-primary: #0F172A;
+    --gs-text-secondary: #475569;
+    --gs-text-tertiary: #94A3B8;
 
     /* Accents */
-    --gs-blue: #0A3C6E;
-    --gs-blue-secondary: #1783C1;
-    --gs-success: #2F8F5B;
-    --gs-warning: #D89B00;
-    --gs-danger: #C93C3C;
+    --gs-blue: #0A2540;
+    --gs-blue-hover: #06182B;
+    --gs-blue-secondary: #1E88E5;
+    --gs-gold: #F59E0B;
+    --gs-success: #10B981;
+    --gs-warning: #F59E0B;
+    --gs-danger: #EF4444;
 
     /* Border */
-    --gs-border: #D9D9D6;
+    --gs-border: #E2E8F0;
 
     /* shadcn compat tokens (Light Mode) */
-    --background: 48 33% 97%; /* #F5F3EE */
-    --foreground: 0 0% 20%; /* #333333 */
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%; /* #0F172A */
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 20%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 20%;
-    --primary: 210 83% 24%; /* #0A3C6E */
+    --popover-foreground: 222 47% 11%;
+    --primary: 210 73% 15%; /* #0A2540 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 215 19% 10%;
-    --secondary-foreground: 216 33% 97%;
-    --muted: 215 19% 10%;
-    --muted-foreground: 215 14% 59%;
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 100% / 0.07;
-    --input: 0 0% 100% / 0.07;
-    --ring: 217 91% 60%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 210 73% 15%;
     --radius: 0.5rem;
   }
 }
