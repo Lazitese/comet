@@ -64,14 +64,14 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["'Benaiah'", "Batangas", "var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ["Benaiah", "Batangas", "var(--font-geist-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "monospace"],
         geist: ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
         "geist-mono": ["var(--font-geist-mono)", "monospace"],
         batangas: ["Batangas", "var(--font-geist-sans)", "sans-serif"],
         bantagas: ["Batangas", "var(--font-geist-sans)", "sans-serif"],
-        benaiah: ["'Benaiah'", "var(--font-geist-sans)", "sans-serif"],
-        hibur: ["'Benaiah'", "sans-serif"],
+        benaiah: ["Benaiah", "var(--font-geist-sans)", "sans-serif"],
+        hibur: ["Benaiah", "sans-serif"],
       },
       animation: {
         "fade-in": "fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
