@@ -121,7 +121,7 @@ export function AdminSidebar() {
           {/* Toggle Button */}
           <button
             onClick={toggleCollapse}
-            className="p-1.5 rounded-lg hover:bg-gs-hover text-gs-text-tertiary hover:text-gs-blue transition-colors shrink-0 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-gs-blue/5 text-gs-text-tertiary hover:text-gs-blue transition-all duration-200 active:scale-[0.95] shrink-0 cursor-pointer"
             title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -150,12 +150,12 @@ export function AdminSidebar() {
                       key={item.href}
                       href={item.href}
                       title={collapsed ? t(item.nameKey) : undefined}
-                      className={`relative flex items-center gap-3 py-2 rounded-lg transition-all duration-150 group overflow-hidden ${
+                      className={`relative flex items-center gap-3 py-2 rounded-lg transition-all duration-200 ease-out group overflow-hidden ${
                         collapsed ? "justify-center px-0" : "px-3"
                       } ${
                         active
                           ? "bg-gs-blue/10 text-gs-blue font-semibold"
-                          : "text-gs-text-secondary hover:bg-gs-hover hover:text-gs-text-primary"
+                          : "text-gs-text-secondary hover:bg-gs-blue/5 hover:text-gs-text-primary active:scale-[0.98]"
                       }`}
                     >
                       {active && (
@@ -163,7 +163,7 @@ export function AdminSidebar() {
                       )}
                       <Icon
                         size={19}
-                        weight={active ? "bold" : "regular"}
+                        weight={active ? "fill" : "regular"}
                         className={`shrink-0 ${
                           active
                             ? "text-gs-blue"
@@ -194,7 +194,7 @@ export function AdminSidebar() {
           onClick={handleSignOut}
           disabled={isSigningOut}
           title={collapsed ? "Sign Out" : undefined}
-          className={`w-full flex items-center gap-3 py-2 rounded-lg text-gs-text-secondary hover:bg-gs-danger/10 hover:text-gs-danger transition-colors group cursor-pointer ${
+          className={`w-full flex items-center gap-3 py-2 rounded-lg text-gs-text-secondary hover:bg-gs-danger/10 hover:text-gs-danger transition-all duration-200 ease-out group cursor-pointer active:scale-[0.98] ${
             collapsed ? "justify-center px-0" : "px-3"
           }`}
         >
@@ -214,7 +214,7 @@ export function AdminSidebar() {
         {collapsed && (
           <button
             onClick={toggleCollapse}
-            className="w-full mt-1 p-1.5 rounded-lg hover:bg-gs-hover text-gs-text-tertiary hover:text-gs-blue transition-colors flex items-center justify-center cursor-pointer"
+            className="w-full mt-1 p-1.5 rounded-lg hover:bg-gs-blue/5 text-gs-text-tertiary hover:text-gs-blue transition-all duration-200 active:scale-[0.95] flex items-center justify-center cursor-pointer"
             title={t("sidebar.expand")}
           >
             <CaretRight size={14} weight="bold" />
