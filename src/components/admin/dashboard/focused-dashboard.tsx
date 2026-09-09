@@ -75,8 +75,14 @@ export function FocusedDashboard({
               />
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gs-blue/10 text-gs-blue border border-gs-blue/20">
-              {language === "AM" ? "የአቃቂ ቃሊቲ ክ/ከተማ ሴቶች ክንፍ" : "Akaki Kality Sub-City Women's Wing"}
+              {language === "AM" ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ" : "Prosperity Party Akaki Kality Sub-City Women's Wing"}
             </span>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <span className="text-xs font-bold text-gs-blue uppercase tracking-wider font-mono">COMET</span>
+            <span className="text-xs text-gs-text-tertiary">•</span>
+            <span className="text-xs text-gs-text-secondary">Coordination & Meeting Execution Technology</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-gs-blue font-benaiah tracking-tight">

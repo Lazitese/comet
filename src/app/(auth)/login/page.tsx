@@ -17,10 +17,11 @@ export default function LoginPage() {
 
   const t = {
     AM: {
-      title: "እንኳን ደህና መጡ",
-      subtitle: "የአስተዳደር በሩን ለመድረስ መረጃዎን ያስገቡ።",
+      title: "ኮሜት (COMET)",
+      subtitle: "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ",
+      tagline: "የስብሰባ እና ተሳትፎ መከታተያ ቴክኖሎጂ",
       idLabel: "ኢሜይል ወይም የተጠቃሚ ስም",
-      idPlaceholder: "admin@govsync.org",
+      idPlaceholder: "admin@comet.et",
       pwdLabel: "የይለፍ ቃል",
       forgotPwd: "የይለፍ ቃል ረስተዋል?",
       submit: "ይግቡ",
@@ -30,10 +31,11 @@ export default function LoginPage() {
       forgotNotice: "እባክዎ የስርዓት አስተዳዳሪውን ያነጋግሩ።",
     },
     EN: {
-      title: "GovSync",
-      subtitle: "Administrative Portal",
+      title: "COMET",
+      subtitle: "Prosperity Party Akaki Kality Sub-City Women's Wing",
+      tagline: "Coordination & Meeting Execution Technology",
       idLabel: "Email or ID",
-      idPlaceholder: "admin@govsync.org",
+      idPlaceholder: "admin@comet.et",
       pwdLabel: "Password",
       forgotPwd: "Forgot password?",
       submit: "Sign in",
@@ -88,25 +90,28 @@ export default function LoginPage() {
       </div>
 
       {/* Login Form */}
-      <div className="w-full max-w-[360px] z-10">
-        <div className="bg-gs-surface border border-gs-border rounded-xl p-10 shadow-sm">
+      <div className="w-full max-w-[390px] z-10">
+        <div className="bg-gs-surface border border-gs-border rounded-xl p-8 sm:p-10 shadow-sm">
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white p-1 border border-gs-border/80 shadow-xs flex items-center justify-center">
               <Image
                 src="/images/prosperity-party-seeklogo.png"
-                alt="Prosperity Party Logo"
+                alt="Prosperity Party - COMET"
                 width={60}
                 height={60}
                 className="w-full h-full object-contain"
                 priority
               />
             </div>
-            <h1 className="text-xl font-bold text-gs-blue font-benaiah tracking-tight">
+            <h1 className="text-2xl font-black text-gs-blue font-benaiah tracking-tight">
               {t.title}
             </h1>
-            <p className="text-[13px] text-gs-text-secondary mt-1.5 font-medium">
+            <p className="text-[12px] font-semibold text-gs-blue-secondary mt-1 leading-snug">
               {t.subtitle}
+            </p>
+            <p className="text-[11px] text-gs-text-secondary mt-1 font-medium">
+              {t.tagline}
             </p>
           </div>
 
@@ -152,7 +157,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-10 mt-2 bg-gs-blue text-white text-[13px] font-semibold rounded-md hover:bg-gs-blue-hover focus:ring-4 focus:ring-gs-blue/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
+              className="w-full h-10 mt-2 bg-gs-blue text-white text-[13px] font-semibold rounded-md hover:bg-gs-blue-hover focus:ring-4 focus:ring-gs-blue/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
               {isLoading ? (
                 <>

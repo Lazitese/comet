@@ -31,7 +31,7 @@ const navigationGroups = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -79,25 +79,25 @@ export function AdminSidebar() {
   return (
     <aside
       className={`h-screen sticky top-0 border-r border-gs-border bg-gs-sidebar flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out z-30 select-none ${
-        collapsed ? "w-[72px]" : "w-[250px]"
+        collapsed ? "w-[72px]" : "w-[260px]"
       }`}
     >
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Brand & Collapse Header */}
         <div
-          className={`py-5 border-b border-gs-border/40 shrink-0 ${
-            collapsed ? "px-3 flex flex-col items-center gap-3" : "px-5 flex items-center justify-between"
+          className={`py-4 border-b border-gs-border/40 shrink-0 ${
+            collapsed ? "px-3 flex flex-col items-center gap-3" : "px-4 flex items-center justify-between"
           }`}
         >
           <Link
             href="/admin/dashboard"
-            className="flex items-center gap-3 group min-w-0 overflow-hidden"
-            title="GovSync Command Center"
+            className="flex items-center gap-2.5 group min-w-0 overflow-hidden"
+            title={language === "AM" ? "ኮሜት — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ" : "COMET — Akaki Kality Women's Wing"}
           >
             <div className="relative w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
               <Image
                 src="/images/prosperity-party-seeklogo.png"
-                alt="Prosperity Party GovSync"
+                alt="Prosperity Party - COMET"
                 width={32}
                 height={32}
                 className="w-full h-full object-contain"
@@ -107,10 +107,12 @@ export function AdminSidebar() {
             {!collapsed && (
               <div className="min-w-0 transition-opacity duration-200">
                 <div className="text-[14px] font-bold text-gs-blue tracking-tight leading-none font-benaiah truncate">
-                  GOVSYNC
+                  COMET
                 </div>
-                <div className="text-[10px] text-gs-text-secondary mt-1 leading-none font-medium truncate">
-                  Establishment Operations
+                <div className="text-[9.5px] text-gs-text-secondary mt-1 leading-snug font-medium line-clamp-2">
+                  {language === "AM"
+                    ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
+                    : "Akaki Kality Women's Wing"}
                 </div>
               </div>
             )}
@@ -182,7 +184,7 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      {/* Footer / Sign Out (Settings Removed) */}
+      {/* Footer / Sign Out */}
       <div
         className={`p-3 border-t border-gs-border/60 shrink-0 ${
           collapsed ? "flex flex-col items-center gap-2" : "space-y-1"

@@ -103,8 +103,8 @@ export function ReportsClientView({
           </div>
           <p className="text-sm text-gs-text-secondary mt-1">
             {language === "AM"
-              ? "ከአቃቂ ቃሊቲ ክ/ከተማ የብልጽግና ቤተሰቦች የቀረቡ ይፋዊ የውይይት ሪፖርቶች እና ሰነዶች መዛግብት"
-              : "Repository of official family discussion reports submitted across Akaki Kality Sub-City"}
+              ? "ከየብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ቤተሰቦች የቀረቡ ይፋዊ የውይይት ሪፖርቶች እና ሰነዶች መዛግብት"
+              : "Repository of official family discussion reports submitted across Akaki Kality Women's Wing"}
           </p>
         </div>
 

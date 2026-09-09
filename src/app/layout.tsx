@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { DevRoleSwitcher } from "@/components/shared/dev-role-switcher";
-
 import { LanguageProvider } from "@/contexts/language-context";
-import { ResponsiveDX } from 'responsive-dx';
-
+import { ResponsiveDX } from "responsive-dx";
 
 export const metadata: Metadata = {
-  title: "GovSync — Admin Console",
+  title: "COMET — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ",
   description:
-    "Operational command center for tracking group meetings and member attendance.",
+    "COMET (Coordination & Meeting Execution Technology) — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ Operational Command Center.",
 };
 
 export default function RootLayout({
@@ -28,7 +26,7 @@ export default function RootLayout({
           {children}
           <Toaster position="top-right" richColors theme="dark" />
         </LanguageProvider>
-              <ResponsiveDX />
+        <ResponsiveDX />
       </body>
     </html>
   );

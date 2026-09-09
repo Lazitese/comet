@@ -42,7 +42,7 @@ export function AdminHeader() {
     fullName: string;
     role: string;
   }>({
-    email: "admin@govsync.org",
+    email: "admin@comet.et",
     fullName: "System Administrator",
     role: "SUPER_ADMIN",
   });
@@ -80,7 +80,7 @@ export function AdminHeader() {
             .single();
 
           setUserProfile({
-            email: authData.user.email || "admin@govsync.org",
+            email: authData.user.email || "admin@comet.et",
             fullName: prof?.full_name || "System Administrator",
             role: prof?.role || "SUPER_ADMIN",
           });
@@ -209,16 +209,23 @@ export function AdminHeader() {
         <div className="w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex md:hidden items-center justify-center">
           <Image
             src="/images/prosperity-party-seeklogo.png"
-            alt="Prosperity Party"
+            alt="Prosperity Party - COMET"
             width={30}
             height={30}
             className="w-full h-full object-contain"
             priority
           />
         </div>
-        <h1 className="text-base sm:text-[18px] font-semibold text-gs-text-primary tracking-tight font-benaiah truncate">
-          {getPageTitle()}
-        </h1>
+        <div className="min-w-0">
+          <h1 className="text-base sm:text-[18px] font-semibold text-gs-text-primary tracking-tight font-benaiah truncate">
+            {getPageTitle()}
+          </h1>
+          <p className="hidden md:block text-[10.5px] text-gs-text-secondary truncate">
+            {language === "AM"
+              ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
+              : "Prosperity Party Akaki Kality Sub-City Women's Wing"}
+          </p>
+        </div>
       </div>
 
       {/* Center: Command search (hidden on small screens) */}
@@ -413,8 +420,8 @@ export function AdminHeader() {
                 </div>
                 <div className="text-gs-text-tertiary">
                   {language === "AM"
-                    ? "የአቃቂ ቃሊቲ ክ/ከተማ ብልጽግና ፓርቲ ሴቶች ክንፍ"
-                    : "Akaki Kality Sub-City Prosperity Women's Wing"}
+                    ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
+                    : "Prosperity Party Akaki Kality Sub-City Women's Wing"}
                 </div>
               </div>
 

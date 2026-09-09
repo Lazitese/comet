@@ -60,11 +60,8 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
           </div>
 
           <h1 className="text-xl sm:text-2xl font-black text-gs-blue font-benaiah tracking-tight">
-            የአቃቂ ቃሊቲ ክ/ከተማ ብልጽግና ፓርቲ
+            የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ
           </h1>
-          <h2 className="text-base sm:text-lg font-bold text-gs-text-primary font-benaiah">
-            ሴቶች ክንፍ
-          </h2>
           <h3 className="text-sm sm:text-base font-bold text-gs-blue-secondary font-benaiah tracking-wide">
             የቤተሰብ ሪፖርት ቢጋር
           </h3>
@@ -342,7 +339,7 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
                   ዲጂታል ማረጋገጫ
                 </div>
                 <div className="text-[10px] text-gs-text-tertiary font-mono">
-                  GOVSYNC-{report.id.substring(0, 8).toUpperCase()}
+                  COMET-{report.id.substring(0, 8).toUpperCase()}
                 </div>
               </div>
             </div>

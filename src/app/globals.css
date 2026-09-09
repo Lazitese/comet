@@ -3,25 +3,29 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: "Batangas";
-  src: url("/fonts/batangas.woff2") format("woff2"),
-       url("/fonts/batangas.ttf") format("truetype");
+  font-family: "Benaiah";
+  src: url("/fonts/Benaiah.ttf") format("truetype"),
+       url("/fonts/Benaiah.otf") format("opentype"),
+       url("/Benaiah.ttf") format("truetype"),
+       url("/Benaiah.otf") format("opentype");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Benaiah";
-  src: url("/fonts/Benaiah.ttf") format("truetype");
-  font-weight: normal;
+  font-family: "Batangas";
+  src: url("/fonts/Benaiah.ttf") format("truetype"),
+       url("/fonts/batangas.woff2") format("woff2"),
+       url("/fonts/batangas.ttf") format("truetype");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
 @layer base {
   :root {
-    /* GovSync Institutional Layering System - Prosperity White & Dark Blue Brand */
+    /* COMET Institutional Layering System - Prosperity White & Dark Blue Brand */
     --gs-bg: #F8FAFC;
     --gs-surface: #FFFFFF;
     --gs-sidebar: #FFFFFF;
@@ -72,13 +76,23 @@
     border-color: var(--gs-border);
   }
 
+  html,
   body {
+    font-family: "Benaiah", sans-serif;
     background-color: var(--gs-bg);
     color: var(--gs-text-primary);
     min-height: 100vh;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: "Benaiah", sans-serif;
   }
 
   ::selection {
@@ -189,4 +203,3 @@ section:nth-child(4) { animation-delay: 0.4s; }
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
-

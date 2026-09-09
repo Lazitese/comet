@@ -43,7 +43,7 @@ const config: Config = {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        // GovSync Institutional Layering System - Prosperity White & Dark Blue Brand
+        // COMET Institutional Layering System - Prosperity White & Dark Blue Brand
         gs: {
           bg: "#F8FAFC",
           surface: "#FFFFFF",
@@ -67,14 +67,14 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["'Benaiah'", "Batangas", "var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "monospace"],
-        geist: ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
-        "geist-mono": ["var(--font-geist-mono)", "monospace"],
-        batangas: ["Batangas", "var(--font-geist-sans)", "sans-serif"],
-        bantagas: ["Batangas", "var(--font-geist-sans)", "sans-serif"],
-        benaiah: ["'Benaiah'", "var(--font-geist-sans)", "sans-serif"],
+        sans: ["'Benaiah'", "sans-serif"],
+        benaiah: ["'Benaiah'", "sans-serif"],
+        batangas: ["'Benaiah'", "sans-serif"],
+        bantagas: ["'Benaiah'", "sans-serif"],
         hibur: ["'Benaiah'", "sans-serif"],
+        geist: ["'Benaiah'", "sans-serif"],
+        mono: ["'Benaiah'", "monospace"],
+        "geist-mono": ["'Benaiah'", "monospace"],
       },
       animation: {
         "fade-in": "fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
