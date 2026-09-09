@@ -49,7 +49,7 @@ export function AdminMobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gs-surface/95 backdrop-blur-md border-t border-gs-border h-16 flex items-center justify-around px-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 h-[68px] flex items-center justify-around px-2 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] safe-area-pb"
     >
       {navItems.map((item) => {
         const Icon = item.icon;
@@ -60,23 +60,25 @@ export function AdminMobileBottomNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex flex-col items-center justify-center flex-1 h-full py-1.5 transition-colors relative ${
+            className={`flex flex-col items-center justify-center flex-1 h-full py-1 transition-colors relative group ${
               active
-                ? "text-gs-blue font-bold"
-                : "text-gs-text-tertiary hover:text-gs-text-secondary"
+                ? "text-gs-blue"
+                : "text-slate-400 hover:text-slate-600"
             }`}
           >
             {active && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-gs-blue rounded-full" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-1 bg-gs-blue rounded-b-md" />
             )}
             <div
-              className={`p-1 rounded-lg transition-transform ${
-                active ? "scale-110 bg-gs-blue/10" : ""
+              className={`p-1.5 rounded-2xl transition-all duration-300 ${
+                active ? "bg-gs-blue/10 scale-110 text-gs-blue mb-0.5" : "group-hover:bg-slate-50 mb-0"
               }`}
             >
-              <Icon size={20} weight={active ? "bold" : "regular"} />
+              <Icon size={24} weight={active ? "fill" : "regular"} />
             </div>
-            <span className="text-[10px] tracking-tight leading-tight mt-0.5 truncate max-w-[68px]">
+            <span className={`text-[10px] tracking-wide truncate max-w-[72px] transition-all ${
+              active ? "font-bold" : "font-medium"
+            }`}>
               {label}
             </span>
           </Link>
