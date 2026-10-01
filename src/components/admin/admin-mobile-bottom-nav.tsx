@@ -49,7 +49,7 @@ export function AdminMobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 h-[68px] flex items-center justify-around px-2 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] safe-area-pb"
+      className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 h-[68px] flex items-center justify-around px-2 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] safe-area-pb"
     >
       {navItems.map((item) => {
         const Icon = item.icon;
@@ -61,9 +61,7 @@ export function AdminMobileBottomNav() {
             key={item.href}
             href={item.href}
             className={`flex flex-col items-center justify-center flex-1 h-full py-1 transition-colors relative group ${
-              active
-                ? "text-gs-blue"
-                : "text-slate-400 hover:text-slate-600"
+              active ? "text-gs-blue" : "text-slate-400 hover:text-slate-600"
             }`}
           >
             {active && (
@@ -71,14 +69,18 @@ export function AdminMobileBottomNav() {
             )}
             <div
               className={`p-1.5 rounded-2xl transition-all duration-300 ${
-                active ? "bg-gs-blue/10 scale-110 text-gs-blue mb-0.5" : "group-hover:bg-slate-50 mb-0"
+                active
+                  ? "bg-gs-blue/10 scale-110 text-gs-blue mb-0.5"
+                  : "group-hover:bg-slate-50 mb-0"
               }`}
             >
               <Icon size={24} weight={active ? "fill" : "regular"} />
             </div>
-            <span className={`text-[10px] tracking-wide truncate max-w-[72px] transition-all ${
-              active ? "font-bold" : "font-medium"
-            }`}>
+            <span
+              className={`text-[10px] tracking-wide truncate max-w-[72px] transition-all ${
+                active ? "font-bold" : "font-medium"
+              }`}
+            >
               {label}
             </span>
           </Link>

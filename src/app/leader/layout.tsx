@@ -24,8 +24,15 @@ export default function LeaderLayout({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-white font-mono tracking-tight text-sm">GOVSYNC LEADER</span>
-                <Badge variant="warning" className="text-[9px] px-1.5 py-0 font-mono">STUDIO</Badge>
+                <span className="font-bold text-white font-mono tracking-tight text-sm">
+                  comet LEADER
+                </span>
+                <Badge
+                  variant="warning"
+                  className="text-[9px] px-1.5 py-0 font-mono"
+                >
+                  STUDIO
+                </Badge>
               </div>
             </div>
           </Link>

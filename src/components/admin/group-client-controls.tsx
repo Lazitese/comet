@@ -14,7 +14,10 @@ interface GroupClientControlsProps {
   group?: any;
 }
 
-export function GroupClientControls({ allMembers, group }: GroupClientControlsProps) {
+export function GroupClientControls({
+  allMembers,
+  group,
+}: GroupClientControlsProps) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [description, setDescription] = useState("");
@@ -56,7 +59,9 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
         className="gap-1.5"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>{group ? t("group.action.edit") : t("group.modal.create_btn")}</span>
+        <span>
+          {group ? t("group.action.edit") : t("group.modal.create_btn")}
+        </span>
       </Button>
 
       {/* Create/Edit Group Modal */}
@@ -65,7 +70,9 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
           <div className="bg-gs-surface border border-gs-border max-w-md w-full rounded-xl p-5 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-gs-border">
               <h3 className="text-sm font-semibold text-gs-text-primary">
-                {group ? t("group.modal.edit_title") : t("group.modal.create_title")}
+                {group
+                  ? t("group.modal.edit_title")
+                  : t("group.modal.create_title")}
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
@@ -109,12 +116,10 @@ export function GroupClientControls({ allMembers, group }: GroupClientControlsPr
                 >
                   {t("group.modal.cancel")}
                 </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  isLoading={isSubmitting}
-                >
-                  {group ? t("group.modal.save_btn") : t("group.modal.create_btn")}
+                <Button type="submit" size="sm" isLoading={isSubmitting}>
+                  {group
+                    ? t("group.modal.save_btn")
+                    : t("group.modal.create_btn")}
                 </Button>
               </div>
             </form>

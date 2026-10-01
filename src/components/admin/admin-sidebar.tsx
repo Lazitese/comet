@@ -37,7 +37,7 @@ export function AdminSidebar() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("govsync_sidebar_collapsed");
+      const saved = localStorage.getItem("comet_sidebar_collapsed");
       if (saved !== null) {
         setCollapsed(saved === "true");
       }
@@ -50,7 +50,7 @@ export function AdminSidebar() {
     setCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("govsync_sidebar_collapsed", String(next));
+        localStorage.setItem("comet_sidebar_collapsed", String(next));
       } catch {
         // ignore
       }
@@ -78,7 +78,7 @@ export function AdminSidebar() {
 
   return (
     <aside
-      className={`h-screen sticky top-0 border-r border-gs-border bg-gs-sidebar flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out z-30 select-none ${
+      className={`print:hidden h-screen sticky top-0 border-r border-gs-border bg-gs-sidebar flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out z-30 select-none ${
         collapsed ? "w-[72px]" : "w-[260px]"
       }`}
     >
@@ -86,18 +86,24 @@ export function AdminSidebar() {
         {/* Brand & Collapse Header */}
         <div
           className={`py-4 border-b border-gs-border/40 shrink-0 ${
-            collapsed ? "px-3 flex flex-col items-center gap-3" : "px-4 flex items-center justify-between"
+            collapsed
+              ? "px-3 flex flex-col items-center gap-3"
+              : "px-4 flex items-center justify-between"
           }`}
         >
           <Link
             href="/admin/dashboard"
             className="flex items-center gap-2.5 group min-w-0 overflow-hidden"
-            title={language === "AM" ? "ኮሜት — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ" : "COMET — Akaki Kality Women's Wing"}
+            title={
+              language === "AM"
+                ? "ኮሜት — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
+                : "COMET — Akaki Kality Women's Wing"
+            }
           >
             <div className="relative w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
               <Image
-                src="/images/prosperity-party-seeklogo.png"
-                alt="Prosperity Party - COMET"
+                src="/images/comet-logo.png"
+                alt="COMET Logo"
                 width={32}
                 height={32}
                 className="w-full h-full object-contain"
@@ -130,7 +136,9 @@ export function AdminSidebar() {
         </div>
 
         {/* Navigation */}
-        <nav className={`py-3 space-y-5 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}>
+        <nav
+          className={`py-3 space-y-5 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}
+        >
           {navigationGroups.map((group, gIdx) => (
             <div key={group.titleKey} className="space-y-1">
               {!collapsed ? (

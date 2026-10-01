@@ -20,18 +20,33 @@ import {
   Buildings,
   Key,
   Copy,
+  PencilSimple,
+  Trash,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
-import { addMemberToFamilyAction, resetLeaderPasswordAction } from "@/actions/families";
+import {
+  addMemberToFamilyAction,
+  resetLeaderPasswordAction,
+  updateFamilyAction,
+  deleteFamilyAction,
+  removeMemberFromFamilyAction,
+} from "@/actions/families";
+import { deleteReportAction } from "@/actions/reports";
 import { toast } from "sonner";
 
 interface MemberItem {
   id: string;
   full_name: string;
+  grandfather_name?: string | null;
   unique_member_id: string;
   phone_number: string | null;
   woreda: string | null;
   gender: string | null;
+  age?: number | null;
+  ethnicity?: string | null;
+  membership_year?: string | null;
+  membership_level?: string | null;
+  role_in_family?: string | null;
   status: string;
 }
 
@@ -66,30 +81,140 @@ export function FamilyDetailClientView({
   group,
   members: initialMembers,
   leader: initialLeader,
-  reports,
+  reports: initialReports,
 }: FamilyDetailProps) {
   const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"members" | "reports">("members");
   const [members, setMembers] = useState<MemberItem[]>(initialMembers);
+  const [reportsList, setReportsList] = useState<ReportItem[]>(initialReports);
   const [leader, setLeader] = useState<LeaderItem | null>(initialLeader);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Edit Family Modal State
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editName, setEditName] = useState(group.name || "");
+  const [editUnionName, setEditUnionName] = useState(group.union_name || "");
+  const [editWoreda, setEditWoreda] = useState(group.woreda || "");
+  const [editSubcity, setEditSubcity] = useState(group.subcity || "");
+  const [editFamilyType, setEditFamilyType] = useState(group.family_type || "");
+  const [editMeetingDay, setEditMeetingDay] = useState(group.meeting_day || "ማክሰኞ");
+  const [editMeetingTime, setEditMeetingTime] = useState(group.meeting_time || "10:00 ሰዓት");
+  const [editMeetingPlace, setEditMeetingPlace] = useState(group.meeting_place || "");
+  const [isUpdatingFamily, setIsUpdatingFamily] = useState(false);
 
-  // Add Member form state
+  // Add Member Form States (Full Form 06 Specification)
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("+251-9");
+  const [newGrandfatherName, setNewGrandfatherName] = useState("");
+  const [phone, setPhone] = useState("");
   const [woreda, setWoreda] = useState(group.woreda || "ወረዳ 04");
   const [gender, setGender] = useState<"M" | "F">("F");
+  const [newAge, setNewAge] = useState<number | "">("");
+  const [newEthnicity, setNewEthnicity] = useState("");
+  const [newEducationLevel, setNewEducationLevel] = useState("");
+  const [newEducationType, setNewEducationType] = useState("");
+  const [newMembershipYear, setNewMembershipYear] = useState("");
+  const [newMembershipLevel, setNewMembershipLevel] = useState("ሙሉ አባል");
+  const [newRoleInFamily, setNewRoleInFamily] = useState("አባል");
+  const [newMonthlyFee, setNewMonthlyFee] = useState<number | "">(6);
   const [isLeader, setIsLeader] = useState(false);
 
   // Reset Password State
-  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
-  const [resetPasswordValue, setResetPasswordValue] = useState("Govsync@2026");
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
+    useState(false);
+  const [resetPasswordValue, setResetPasswordValue] = useState("comet@2026");
   const [isResetting, setIsResetting] = useState(false);
-  const [resetSuccessData, setResetSuccessData] = useState<{ phone: string; password: string } | null>(null);
+  const [resetSuccessData, setResetSuccessData] = useState<{
+    phone: string;
+    password: string;
+  } | null>(null);
 
   const memberCount = members.length;
   const isTargetSize = memberCount >= 11 && memberCount <= 35;
+
+
+  const handleUpdateFamily = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editName.trim()) {
+      toast.error("የቤተሰብ ስም ያስፈልጋል (Family name required)");
+      return;
+    }
+    setIsUpdatingFamily(true);
+    try {
+      const res = await updateFamilyAction({
+        id: group.id,
+        name: editName,
+        unionName: editUnionName,
+        woreda: editWoreda,
+        subcity: editSubcity,
+        familyType: editFamilyType,
+        meetingDay: editMeetingDay,
+        meetingTime: editMeetingTime,
+        meetingPlace: editMeetingPlace,
+      });
+      if (res.success) {
+        toast.success("የቤተሰብ መረጃ በተሳካ ሁኔታ ተሻሽሏል! (Family updated)");
+        setIsEditModalOpen(false);
+        window.location.reload();
+      } else {
+        toast.error(res.error || "ማሻሻል አልተቻለም");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update");
+    } finally {
+      setIsUpdatingFamily(false);
+    }
+  };
+
+  const handleDeleteFamily = async () => {
+    if (!confirm(language === "AM" ? "እርግጠኛ ነዎት ይህን ቤተሰብ መሰረዝ ይፈልጋሉ? (Are you sure you want to delete this family?)" : "Are you sure you want to delete this family?")) {
+      return;
+    }
+    try {
+      const res = await deleteFamilyAction(group.id);
+      if (res.success) {
+        toast.success(language === "AM" ? "ቤተሰቡ ተሰርዟል (Family deleted)" : "Family deleted successfully");
+        window.location.href = "/admin/families";
+      } else {
+        toast.error(res.error || "መሰረዝ አልተቻለም");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete");
+    }
+  };
+
+  const handleRemoveMember = async (memberId: string, memberName: string) => {
+    if (!confirm(language === "AM" ? `እርግጠኛ ነዎት "${memberName}" የተሰኙትን አባል ከዚህ ቤተሰብ መሰረዝ ይፈልጋሉ?` : `Are you sure you want to remove "${memberName}" from this family?`)) {
+      return;
+    }
+    try {
+      const res = await removeMemberFromFamilyAction(memberId, group.id);
+      if (res.success) {
+        toast.success(language === "AM" ? "አባሉ ከቤተሰቡ ተሰርዟል" : "Member removed from family");
+        setMembers((prev) => prev.filter((m) => m.id !== memberId));
+      } else {
+        toast.error(res.error || "Failed to remove member");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to remove member");
+    }
+  };
+
+  const handleDeleteFamilyReport = async (reportId: string) => {
+    if (!confirm(language === "AM" ? "እርግጠኛ ነዎት ይህን ሪፖርት መሰረዝ ይፈልጋሉ? (Are you sure you want to delete this report?)" : "Are you sure you want to delete this report?")) {
+      return;
+    }
+    try {
+      const res = await deleteReportAction(reportId);
+      if (res.success) {
+        toast.success(language === "AM" ? "ሪፖርቱ ተሰርዟል" : "Report deleted successfully");
+        setReportsList((prev) => prev.filter((r) => r.id !== reportId));
+      } else {
+        toast.error(res.error || "Failed to delete report");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete report");
+    }
+  };
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +226,11 @@ export function FamilyDetailClientView({
         newPassword: resetPasswordValue,
       });
       if (res.success) {
-        toast.success(language === "AM" ? "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል" : "Password reset successfully");
+        toast.success(
+          language === "AM"
+            ? "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል"
+            : "Password reset successfully",
+        );
         setResetSuccessData({
           phone: res.phone || leader.phone_number,
           password: res.newPassword || resetPasswordValue,
@@ -119,7 +248,9 @@ export function FamilyDetailClientView({
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
-      toast.error(language === "AM" ? "እባክዎ የአባል ስም ያስገቡ" : "Member name is required");
+      toast.error(
+        language === "AM" ? "እባክዎ የአባል ስም ያስገቡ" : "Member name is required",
+      );
       return;
     }
 
@@ -128,14 +259,27 @@ export function FamilyDetailClientView({
       const res = await addMemberToFamilyAction({
         groupId: group.id,
         fullName,
+        grandfatherName: newGrandfatherName || undefined,
         phone: phone || undefined,
         woreda,
         gender,
-        isLeader,
+        age: typeof newAge === "number" ? newAge : undefined,
+        ethnicity: newEthnicity || undefined,
+        educationLevel: newEducationLevel || undefined,
+        educationType: newEducationType || undefined,
+        membershipYear: newMembershipYear || undefined,
+        membershipLevel: newMembershipLevel || undefined,
+        roleInFamily: newRoleInFamily,
+        monthlyFee: typeof newMonthlyFee === "number" ? newMonthlyFee : undefined,
+        isLeader: isLeader || newRoleInFamily === "ሰብሳቢ" || newRoleInFamily === "የቤተሰብ ሰባሳቢ",
       });
 
       if (res.success && res.member) {
-        toast.success(language === "AM" ? "አባሉ በተሳካ ሁኔታ ተመዝግቧል" : "Member added successfully");
+        toast.success(
+          language === "AM"
+            ? "አባሉ በተሳካ ሁኔታ ተመዝግቧል"
+            : "Member added successfully",
+        );
         const newMem: MemberItem = {
           id: res.member.id,
           full_name: res.member.full_name,
@@ -150,6 +294,17 @@ export function FamilyDetailClientView({
           setLeader(newMem);
         }
         setFullName("");
+        setNewGrandfatherName("");
+        setPhone("");
+        setNewAge("");
+        setNewEthnicity("");
+        setNewEducationLevel("");
+        setNewEducationType("");
+        setNewMembershipYear("");
+        setNewMembershipLevel("ሙሉ አባል");
+        setNewRoleInFamily("አባል");
+        setNewMonthlyFee(6);
+        setIsLeader(false);
         setIsAddModalOpen(false);
       } else {
         toast.error(res.error || "Failed to add member");
@@ -174,16 +329,39 @@ export function FamilyDetailClientView({
           className="inline-flex items-center gap-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-blue transition-colors"
         >
           <ArrowLeft size={16} />
-          <span>{language === "AM" ? "← ወደ ቤተሰቦች ዝርዝር" : "Back to Families"}</span>
+          <span>
+            {language === "AM" ? "← ወደ ቤተሰቦች ዝርዝር" : "Back to Families"}
+          </span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
+            type="button"
+            onClick={() => setIsEditModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-gs-surface border border-gs-border hover:bg-gs-hover text-gs-text-primary transition-colors shadow-xs"
+          >
+            <PencilSimple size={15} />
+            <span>{language === "AM" ? "አስተካክል (Edit)" : "Edit"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteFamily}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 transition-colors shadow-xs"
+          >
+            <Trash size={15} />
+            <span>{language === "AM" ? "ሰርዝ (Delete)" : "Delete Family"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handlePrint}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-gs-surface border border-gs-border hover:bg-gs-hover text-gs-text-primary transition-colors shadow-xs"
           >
             <Printer size={15} />
-            <span>{language === "AM" ? "ሰነድ አትም (Print)" : "Print Document"}</span>
+            <span>
+              {language === "AM" ? "ሰነድ አትም (Print)" : "Print Document"}
+            </span>
           </button>
 
           <button
@@ -204,8 +382,8 @@ export function FamilyDetailClientView({
         <div className="flex items-center gap-4 border-b border-gs-border/60 pb-5">
           <div className="w-16 h-16 rounded-2xl bg-white p-1 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
             <Image
-              src="/images/prosperity-party-seeklogo.png"
-              alt="Prosperity Party"
+              src="/images/comet-logo.png"
+              alt="COMET Logo"
               width={60}
               height={60}
               className="w-full h-full object-contain"
@@ -226,32 +404,52 @@ export function FamilyDetailClientView({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="space-y-2.5 bg-gs-bg/60 p-4 rounded-lg border border-gs-border/60">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gs-text-secondary">{t("family.union_name")}:</span>
+              <span className="font-semibold text-gs-text-secondary">
+                {t("family.union_name")}:
+              </span>
               <span className="font-bold text-gs-text-primary text-sm font-benaiah">
                 {group.union_name || "ህብረት 1 (አቃቂ ቃሊቲ)"}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gs-text-secondary">{t("family.family_name")}:</span>
-              <span className="font-bold text-gs-blue text-sm font-benaiah">{group.name}</span>
+              <span className="font-semibold text-gs-text-secondary">
+                {t("family.family_name")}:
+              </span>
+              <span className="font-bold text-gs-blue text-sm font-benaiah">
+                {group.name}
+              </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gs-text-secondary">{t("family.woreda")}:</span>
-              <span className="font-medium text-gs-text-primary">{group.woreda || "ወረዳ 04"}</span>
+              <span className="font-semibold text-gs-text-secondary">
+                {t("family.woreda")}:
+              </span>
+              <span className="font-medium text-gs-text-primary">
+                {group.woreda || "ወረዳ 04"}
+              </span>
             </div>
           </div>
 
           <div className="space-y-2.5 bg-gs-bg/60 p-4 rounded-lg border border-gs-border/60">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gs-text-secondary">{t("family.meeting_day")}:</span>
-              <span className="font-medium text-gs-text-primary">{group.meeting_day || "ማክሰኞ"}</span>
+              <span className="font-semibold text-gs-text-secondary">
+                {t("family.meeting_day")}:
+              </span>
+              <span className="font-medium text-gs-text-primary">
+                {group.meeting_day || "ማክሰኞ"}
+              </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gs-text-secondary">{t("family.meeting_time")}:</span>
-              <span className="font-medium text-gs-text-primary">{group.meeting_time || "10:00 ሰዓት"}</span>
+              <span className="font-semibold text-gs-text-secondary">
+                {t("family.meeting_time")}:
+              </span>
+              <span className="font-medium text-gs-text-primary">
+                {group.meeting_time || "10:00 ሰዓት"}
+              </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gs-text-secondary">{t("family.meeting_place")}:</span>
+              <span className="font-semibold text-gs-text-secondary">
+                {t("family.meeting_place")}:
+              </span>
               <span className="font-medium text-gs-text-primary truncate max-w-[220px]">
                 {group.meeting_place || "የቀበሌ መሰብሰቢያ አዳራሽ"}
               </span>
@@ -270,7 +468,11 @@ export function FamilyDetailClientView({
                 {t("family.sebsabi_name")}
               </div>
               <div className="text-sm font-bold text-gs-blue font-benaiah">
-                {leader ? leader.full_name : language === "AM" ? "ሰብሳቢ አልተመደበም" : "No leader assigned"}
+                {leader
+                  ? leader.full_name
+                  : language === "AM"
+                    ? "ሰብሳቢ አልተመደበም"
+                    : "No leader assigned"}
               </div>
             </div>
           </div>
@@ -286,14 +488,16 @@ export function FamilyDetailClientView({
                   type="button"
                   onClick={() => {
                     setResetSuccessData(null);
-                    setResetPasswordValue("Govsync@2026");
+                    setResetPasswordValue("comet@2026");
                     setIsResetPasswordModalOpen(true);
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-gs-blue bg-gs-blue/10 hover:bg-gs-blue/20 rounded-md transition-colors"
                   title="የይለፍ ቃል ቀይር / Reset Password"
                 >
                   <Key size={13} weight="bold" />
-                  <span>{language === "AM" ? "የይለፍ ቃል ቀይር" : "Reset Password"}</span>
+                  <span>
+                    {language === "AM" ? "የይለፍ ቃል ቀይር" : "Reset Password"}
+                  </span>
                 </button>
               </div>
             )}
@@ -307,7 +511,10 @@ export function FamilyDetailClientView({
             >
               <UsersFour size={14} />
               <span>
-                {memberCount} {language === "AM" ? "አባላት (ዒላማ 11-35)" : "Members (11-35 Target)"}
+                {memberCount}{" "}
+                {language === "AM"
+                  ? "አባላት (ዒላማ 11-35)"
+                  : "Members (11-35 Target)"}
               </span>
             </div>
           </div>
@@ -325,7 +532,11 @@ export function FamilyDetailClientView({
           }`}
         >
           <UsersFour size={16} />
-          <span>{language === "AM" ? `የተሳታፊዎች ዝርዝር (${memberCount})` : `Members Roster (${memberCount})`}</span>
+          <span>
+            {language === "AM"
+              ? `የተሳታፊዎች ዝርዝር (${memberCount})`
+              : `Members Roster (${memberCount})`}
+          </span>
         </button>
 
         <button
@@ -337,7 +548,11 @@ export function FamilyDetailClientView({
           }`}
         >
           <FileText size={16} />
-          <span>{language === "AM" ? `ያለፉ የውይይት ሪፖርቶች (${reports.length})` : `Submitted Reports (${reports.length})`}</span>
+          <span>
+            {language === "AM"
+              ? `ያለፉ የውይይት ሪፖርቶች (${reportsList.length})`
+              : `Submitted Reports (${reportsList.length})`}
+          </span>
         </button>
       </div>
 
@@ -346,10 +561,13 @@ export function FamilyDetailClientView({
         <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xs overflow-hidden">
           <div className="p-4 border-b border-gs-border/60 flex items-center justify-between">
             <h3 className="text-sm font-bold text-gs-text-primary font-benaiah">
-              {language === "AM" ? "የቤተሰብ ውይይት ተሳታፊ አባላት ሙሉ መረጃ" : "Registered Family Members Roster"}
+              {language === "AM"
+                ? "የቤተሰብ ውይይት ተሳታፊ አባላት ሙሉ መረጃ"
+                : "Registered Family Members Roster"}
             </h3>
             <span className="text-xs text-gs-text-tertiary">
-              {members.length} {language === "AM" ? "የተመዘገቡ አባላት" : "members enrolled"}
+              {members.length}{" "}
+              {language === "AM" ? "የተመዘገቡ አባላት" : "members enrolled"}
             </span>
           </div>
 
@@ -363,13 +581,19 @@ export function FamilyDetailClientView({
                   <th className="py-3 px-4">ወረዳ</th>
                   <th className="py-3 px-4">ስልክ</th>
                   <th className="py-3 px-4 text-center">ፊርማ</th>
+                  <th className="py-3 px-4 text-center">ተግባር</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gs-border/60 text-gs-text-primary">
                 {members.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-gs-text-tertiary">
-                      {language === "AM" ? "በዚህ ቤተሰብ ውስጥ የተመዘገበ አባል የለም።" : "No members registered in this family yet."}
+                    <td
+                      colSpan={7}
+                      className="py-12 text-center text-gs-text-tertiary"
+                    >
+                      {language === "AM"
+                        ? "በዚህ ቤተሰብ ውስጥ የተመዘገበ አባል የለም።"
+                        : "No members registered in this family yet."}
                     </td>
                   </tr>
                 ) : (
@@ -377,7 +601,10 @@ export function FamilyDetailClientView({
                     const isSebsabi = leader?.id === mem.id;
 
                     return (
-                      <tr key={mem.id} className="hover:bg-gs-hover/60 transition-colors">
+                      <tr
+                        key={mem.id}
+                        className="hover:bg-gs-hover/60 transition-colors"
+                      >
                         <td className="py-3 px-4 text-center font-mono text-gs-text-tertiary">
                           {index + 1}
                         </td>
@@ -390,16 +617,58 @@ export function FamilyDetailClientView({
                           </div>
                         </td>
                         <td className="py-3 px-4">
-                          {isSebsabi ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gs-blue text-white shadow-xs">
-                              <ShieldCheck size={12} weight="fill" />
-                              ሰብሳቢ
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-gs-bg text-gs-text-secondary border border-gs-border">
-                              አባል
-                            </span>
-                          )}
+                          {(() => {
+                            const r = mem.role_in_family || (isSebsabi ? "ሰብሳቢ" : "አባል");
+                            if (r === "ሰብሳቢ" || r === "የቤተሰብ ሰባሳቢ") {
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gs-blue text-white shadow-xs">
+                                  <ShieldCheck size={12} weight="fill" />
+                                  ሰብሳቢ
+                                </span>
+                              );
+                            }
+                            if (r === "ም/ሰብሰብ" || r === "ምክትል ሰብሳቢ" || r === "ም/ሰብሳቢ") {
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shadow-xs">
+                                  <ShieldCheck size={12} weight="fill" />
+                                  ም/ሰብሳቢ
+                                </span>
+                              );
+                            }
+                            if (r === "ፖለቲካ ዘርፍ") {
+                              return (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                  ፖለቲካ ዘርፍ
+                                </span>
+                              );
+                            }
+                            if (r === "አደረጃጀት ዘርፍ") {
+                              return (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  አደረጃጀት ዘርፍ
+                                </span>
+                              );
+                            }
+                            if (r === "ፋይናንስ ዘርፍ" || r === "ገንዘብ ያዥ") {
+                              return (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                  {r}
+                                </span>
+                              );
+                            }
+                            if (r === "ህ/ ፀሀፊ") {
+                              return (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
+                                  ህ/ ፀሀፊ
+                                </span>
+                              );
+                            }
+                            return (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-gs-bg text-gs-text-secondary border border-gs-border">
+                                አባል
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="py-3 px-4 font-medium">
                           {mem.woreda || group.woreda || "ወረዳ 04"}
@@ -412,6 +681,17 @@ export function FamilyDetailClientView({
                             <CheckCircle size={13} weight="fill" />
                             {language === "AM" ? "የተረጋገጠ" : "Verified"}
                           </span>
+                        </td>
+                        <td className="py-3 px-4 text-center">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMember(mem.id, mem.full_name)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg text-gs-danger hover:bg-gs-danger/10 hover:text-gs-danger transition-colors"
+                            title={language === "AM" ? "አባል ሰርዝ (Delete Member)" : "Delete Member"}
+                          >
+                            <Trash size={14} />
+                            <span>{language === "AM" ? "ሰርዝ" : "Delete"}</span>
+                          </button>
                         </td>
                       </tr>
                     );
@@ -428,24 +708,32 @@ export function FamilyDetailClientView({
         <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xs overflow-hidden">
           <div className="p-4 border-b border-gs-border/60 flex items-center justify-between">
             <h3 className="text-sm font-bold text-gs-text-primary font-benaiah">
-              {language === "AM" ? "በዚህ ቤተሰብ የተካሄዱ የውይይት ሪፖርቶች ታሪክ" : "Submitted Discussion Reports History"}
+              {language === "AM"
+                ? "በዚህ ቤተሰብ የተካሄዱ የውይይት ሪፖርቶች ታሪክ"
+                : "Submitted Discussion Reports History"}
             </h3>
             <span className="text-xs text-gs-text-tertiary">
-              {reports.length} {language === "AM" ? "የገቡ ሪፖርቶች" : "reports logged"}
+              {reportsList.length}{" "}
+              {language === "AM" ? "የገቡ ሪፖርቶች" : "reports logged"}
             </span>
           </div>
 
           <div className="divide-y divide-gs-border/60">
-            {reports.length === 0 ? (
+            {reportsList.length === 0 ? (
               <div className="py-12 text-center text-gs-text-tertiary">
                 <FileText size={36} className="mx-auto mb-2 opacity-50" />
                 <p className="text-xs">
-                  {language === "AM" ? "እስካሁን ምንም የተላከ የውይይት ሪፖርት የለም።" : "No reports submitted by this family yet."}
+                  {language === "AM"
+                    ? "እስካሁን ምንም የተላከ የውይይት ሪፖርት የለም።"
+                    : "No reports submitted by this family yet."}
                 </p>
               </div>
             ) : (
-              reports.map((rep) => (
-                <div key={rep.id} className="p-5 hover:bg-gs-hover/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              reportsList.map((rep) => (
+                <div
+                  key={rep.id}
+                  className="p-5 hover:bg-gs-hover/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-gs-bg text-gs-text-secondary border border-gs-border">
@@ -460,22 +748,40 @@ export function FamilyDetailClientView({
                     </h4>
                     <div className="flex items-center gap-4 text-xs text-gs-text-secondary pt-0.5">
                       <span>
-                        {language === "AM" ? "ተሳታፊዎች:" : "Attendance:"} <b className="text-gs-blue">{rep.discussed_total_count} / {rep.members_total_count}</b>
+                        {language === "AM" ? "ተሳታፊዎች:" : "Attendance:"}{" "}
+                        <b className="text-gs-blue">
+                          {rep.discussed_total_count} /{" "}
+                          {rep.members_total_count}
+                        </b>
                       </span>
                       <span>•</span>
                       <span>
-                        {language === "AM" ? "ያዘጋጀው:" : "Prepared by:"} {rep.prepared_by}
+                        {language === "AM" ? "ያዘጋጀው:" : "Prepared by:"}{" "}
+                        {rep.prepared_by}
                       </span>
                     </div>
                   </div>
 
-                  <Link
-                    href={`/admin/reports/${rep.id}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gs-blue/10 text-gs-blue hover:bg-gs-blue hover:text-white transition-all shrink-0"
-                  >
-                    <span>{language === "AM" ? "ሙሉ ሪፖርት ይመልከቱ" : "View Full Report"}</span>
-                    <span>→</span>
-                  </Link>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      href={`/admin/reports/${rep.id}`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gs-blue/10 text-gs-blue hover:bg-gs-blue hover:text-white transition-all shrink-0"
+                    >
+                      <span>
+                        {language === "AM" ? "ሙሉ ሪፖርት ይመልከቱ" : "View Full Report"}
+                      </span>
+                      <span>→</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteFamilyReport(rep.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg text-gs-danger bg-gs-danger/10 hover:bg-gs-danger hover:text-white transition-all shrink-0"
+                      title={language === "AM" ? "ሪፖርት ሰርዝ" : "Delete Report"}
+                    >
+                      <Trash size={14} />
+                      <span>{language === "AM" ? "ሰርዝ" : "Delete"}</span>
+                    </button>
+                  </div>
                 </div>
               ))
             )}
@@ -489,7 +795,9 @@ export function FamilyDetailClientView({
           <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xl w-full max-w-md p-6 animate-slide-up">
             <div className="flex items-center justify-between pb-4 border-b border-gs-border/60">
               <h2 className="text-base font-bold text-gs-blue font-benaiah">
-                {language === "AM" ? "አዲስ አባል ወደ ቤተሰቡ ጨምር" : "Add Member to Family"}
+                {language === "AM"
+                  ? "አዲስ አባል ወደ ቤተሰቡ ጨምር"
+                  : "Add Member to Family"}
               </h2>
               <button
                 onClick={() => setIsAddModalOpen(false)}
@@ -499,88 +807,217 @@ export function FamilyDetailClientView({
               </button>
             </div>
 
-            <form onSubmit={handleAddMember} className="space-y-4 mt-4 text-xs">
-              <div>
-                <label className="block font-semibold text-gs-text-secondary uppercase mb-1">
-                  {language === "AM" ? "ሙሉ ስም *" : "Full Name *"}
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="ምሳሌ፡ ማርታ በቀለ"
-                  className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+                        <form onSubmit={handleAddMember} className="space-y-3.5 mt-4 text-xs max-h-[75vh] overflow-y-auto pr-1">
+              {/* Full Name & Grandfather Name */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary uppercase mb-1">
-                    {t("family.phone")}
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "ሙሉ ስም" : "Full Name"}
                   </label>
                   <input
                     type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+251-911-000000"
-                    className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder={language === "AM" ? "ስም ከአባት" : "First & Father name"}
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    required
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary uppercase mb-1">
-                    {t("family.woreda")}
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "የአያት ስም" : "Grandfather Name"}
+                  </label>
+                  <input
+                    type="text"
+                    value={newGrandfatherName}
+                    onChange={(e) => setNewGrandfatherName(e.target.value)}
+                    placeholder={language === "AM" ? "የአያት ስም" : "Grandfather name"}
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Role in Family & Monthly Fee */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "በቤተሰብ ያለው ኃላፊነት (ሚና)" : "Role in Family"}
+                  </label>
+                  <select
+                    value={newRoleInFamily}
+                    onChange={(e) => {
+                      setNewRoleInFamily(e.target.value);
+                      if (e.target.value === "ሰብሳቢ" || e.target.value === "የቤተሰብ ሰባሳቢ") {
+                        setIsLeader(true);
+                      } else {
+                        setIsLeader(false);
+                      }
+                    }}
+                    className="w-full h-9 px-3 text-xs bg-gs-bg border border-gs-border rounded-md text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  >
+                    <option value="አባል">አባል</option>
+                    <option value="ሰብሳቢ">ሰብሳቢ</option>
+                    <option value="ም/ሰብሰብ">ም/ሰብሰብ (ምክትል ሰብሳቢ)</option>
+                    <option value="ፖለቲካ ዘርፍ">ፖለቲካ ዘርፍ</option>
+                    <option value="አደረጃጀት ዘርፍ">አደረጃጀት ዘርፍ</option>
+                    <option value="ፋይናንስ ዘርፍ">ፋይናንስ ዘርፍ</option>
+                    <option value="ገንዘብ ያዥ">ገንዘብ ያዥ</option>
+                    <option value="ህ/ ፀሀፊ">ህ/ ፀሀፊ</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "የወርሃዊ መዋጮ" : "Monthly Fee"}
+                  </label>
+                  <input
+                    type="number"
+                    value={newMonthlyFee}
+                    onChange={(e) => setNewMonthlyFee(e.target.value ? Number(e.target.value) : "")}
+                    placeholder="6"
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Gender & Age */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "ጾታ" : "Gender"}
+                  </label>
+                  <div className="flex items-center gap-3 h-9">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-xs">
+                      <input
+                        type="radio"
+                        name="gender"
+                        checked={gender === "F"}
+                        onChange={() => setGender("F")}
+                        className="accent-gs-blue"
+                      />
+                      <span>{language === "AM" ? "ሴት" : "Female"}</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-xs">
+                      <input
+                        type="radio"
+                        name="gender"
+                        checked={gender === "M"}
+                        onChange={() => setGender("M")}
+                        className="accent-gs-blue"
+                      />
+                      <span>{language === "AM" ? "ወንድ" : "Male"}</span>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "ዕድሜ" : "Age"}
+                  </label>
+                  <input
+                    type="number"
+                    value={newAge}
+                    onChange={(e) => setNewAge(e.target.value ? Number(e.target.value) : "")}
+                    placeholder="25"
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Ethnicity & Woreda */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "ብሄር" : "Ethnicity"}
+                  </label>
+                  <input
+                    type="text"
+                    value={newEthnicity}
+                    onChange={(e) => setNewEthnicity(e.target.value)}
+                    placeholder="አማራ፣ ኦሮሞ፣ ጉራጌ..."
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "ወረዳ" : "Woreda"}
                   </label>
                   <input
                     type="text"
                     value={woreda}
                     onChange={(e) => setWoreda(e.target.value)}
-                    placeholder="ወረዳ 04"
-                    className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    placeholder="ወረዳ 06"
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block font-semibold text-gs-text-secondary uppercase mb-1">
-                  {language === "AM" ? "ጾታ" : "Gender"}
-                </label>
-                <div className="flex items-center gap-4 pt-1">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="gender"
-                      checked={gender === "F"}
-                      onChange={() => setGender("F")}
-                      className="accent-gs-blue"
-                    />
-                    <span>{language === "AM" ? "ሴት (Female)" : "Female"}</span>
+              {/* Education Level & Type */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "የትምህርት ደረጃ" : "Education Level"}
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="gender"
-                      checked={gender === "M"}
-                      onChange={() => setGender("M")}
-                      className="accent-gs-blue"
-                    />
-                    <span>{language === "AM" ? "ወንድ (Male)" : "Male"}</span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-gs-border/60">
-                <label className="flex items-center gap-2 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={isLeader}
-                    onChange={(e) => setIsLeader(e.target.checked)}
-                    className="accent-gs-blue w-4 h-4 rounded"
+                    type="text"
+                    value={newEducationLevel}
+                    onChange={(e) => setNewEducationLevel(e.target.value)}
+                    placeholder="8፣ 10፣ 12፣ ዲፕሎማ..."
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
-                  <span className="font-semibold text-gs-blue">
-                    {language === "AM" ? "የቤተሰቡ ሰብሳቢ አድርግ (Designate as Sebsabi/Leader)" : "Designate as Family Leader"}
-                  </span>
+                </div>
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "የትምህርት ዓይነት" : "Education Type"}
+                  </label>
+                  <input
+                    type="text"
+                    value={newEducationType}
+                    onChange={(e) => setNewEducationType(e.target.value)}
+                    placeholder="ቀለም፣ ሙያ..."
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Membership Year & Level */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "የአባልነት ዘመን" : "Membership Year"}
+                  </label>
+                  <input
+                    type="text"
+                    value={newMembershipYear}
+                    onChange={(e) => setNewMembershipYear(e.target.value)}
+                    placeholder="2014"
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gs-text-secondary mb-1">
+                    {language === "AM" ? "የአባልነት ደረጃ" : "Membership Level"}
+                  </label>
+                  <input
+                    type="text"
+                    value={newMembershipLevel}
+                    onChange={(e) => setNewMembershipLevel(e.target.value)}
+                    placeholder="ሙሉ አባል፣ መካከለኛ..."
+                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block font-semibold text-gs-text-secondary mb-1">
+                  {language === "AM" ? "ስልክ ቁጥር" : "Phone Number"}
                 </label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0911000000"
+                  className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-gs-border/60">
@@ -617,7 +1054,9 @@ export function FamilyDetailClientView({
                   <Key size={18} weight="bold" />
                 </div>
                 <h3 className="text-base font-bold text-gs-blue font-benaiah">
-                  {language === "AM" ? "የሰብሳቢ የይለፍ ቃል መቀየሪያ" : "Reset Leader Password"}
+                  {language === "AM"
+                    ? "የሰብሳቢ የይለፍ ቃል መቀየሪያ"
+                    : "Reset Leader Password"}
                 </h3>
               </div>
               <button
@@ -636,7 +1075,11 @@ export function FamilyDetailClientView({
                 <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-lg space-y-2">
                   <div className="flex items-center gap-2 text-emerald-700 font-semibold text-xs">
                     <CheckCircle size={16} weight="fill" />
-                    <span>{language === "AM" ? "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!" : "Password successfully updated!"}</span>
+                    <span>
+                      {language === "AM"
+                        ? "የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!"
+                        : "Password successfully updated!"}
+                    </span>
                   </div>
                   <p className="text-xs text-gs-text-secondary">
                     {language === "AM"
@@ -644,12 +1087,20 @@ export function FamilyDetailClientView({
                       : "Share this updated password with the leader so they can log in to the mobile app."}
                   </p>
                   <div className="p-2.5 bg-gs-surface rounded border border-gs-border flex items-center justify-between text-xs mt-2">
-                    <span className="font-medium text-gs-text-secondary">ስልክ / Phone:</span>
-                    <span className="font-mono font-bold text-gs-blue">{resetSuccessData.phone}</span>
+                    <span className="font-medium text-gs-text-secondary">
+                      ስልክ / Phone:
+                    </span>
+                    <span className="font-mono font-bold text-gs-blue">
+                      {resetSuccessData.phone}
+                    </span>
                   </div>
                   <div className="p-2.5 bg-gs-surface rounded border border-gs-border flex items-center justify-between text-xs">
-                    <span className="font-medium text-gs-text-secondary">አዲስ የይለፍ ቃል:</span>
-                    <span className="font-mono font-bold text-emerald-600">{resetSuccessData.password}</span>
+                    <span className="font-medium text-gs-text-secondary">
+                      አዲስ የይለፍ ቃል:
+                    </span>
+                    <span className="font-mono font-bold text-emerald-600">
+                      {resetSuccessData.password}
+                    </span>
                   </div>
                 </div>
 
@@ -658,18 +1109,20 @@ export function FamilyDetailClientView({
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(
-                        `GovSync New Password for ${leader.full_name}:\nPhone: ${resetSuccessData.phone}\nPassword: ${resetSuccessData.password}`
+                        `comet New Password for ${leader.full_name}:\nPhone: ${resetSuccessData.phone}\nPassword: ${resetSuccessData.password}`,
                       );
                       toast.success(
                         language === "AM"
                           ? "የይለፍ ቃል ተገልብጧል (Copied)"
-                          : "Password copied to clipboard!"
+                          : "Password copied to clipboard!",
                       );
                     }}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gs-bg hover:bg-gs-border/40 text-gs-blue border border-gs-border rounded-lg text-xs font-semibold transition-all"
                   >
                     <Copy size={16} weight="bold" />
-                    <span>{language === "AM" ? "ኮፒ አድርግ" : "Copy Password"}</span>
+                    <span>
+                      {language === "AM" ? "ኮፒ አድርግ" : "Copy Password"}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -687,34 +1140,47 @@ export function FamilyDetailClientView({
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div className="p-3 bg-gs-bg rounded-lg border border-gs-border/80 text-xs space-y-1.5">
                   <div className="flex justify-between">
-                    <span className="text-gs-text-secondary">{language === "AM" ? "ሰብሳቢ ስም" : "Leader"}:</span>
-                    <span className="font-bold text-gs-text-primary">{leader.full_name}</span>
+                    <span className="text-gs-text-secondary">
+                      {language === "AM" ? "ሰብሳቢ ስም" : "Leader"}:
+                    </span>
+                    <span className="font-bold text-gs-text-primary">
+                      {leader.full_name}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gs-text-secondary">{language === "AM" ? "ስልክ ቁጥር" : "Phone"}:</span>
-                    <span className="font-mono font-bold text-gs-blue">{leader.phone_number}</span>
+                    <span className="text-gs-text-secondary">
+                      {language === "AM" ? "ስልክ ቁጥር" : "Phone"}:
+                    </span>
+                    <span className="font-mono font-bold text-gs-blue">
+                      {leader.phone_number}
+                    </span>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "አዲስ የይለፍ ቃል (New Password)" : "New Password"}
+                    {language === "AM"
+                      ? "አዲስ የይለፍ ቃል (New Password)"
+                      : "New Password"}
                   </label>
                   <div className="relative">
-                    <Key size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary" />
+                    <Key
+                      size={16}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary"
+                    />
                     <input
                       type="text"
                       value={resetPasswordValue}
                       onChange={(e) => setResetPasswordValue(e.target.value)}
-                      placeholder="Govsync@2026"
+                      placeholder="comet@2026"
                       className="w-full h-10 pl-9 pr-3 text-sm font-mono bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
                       required
                     />
                   </div>
                   <p className="text-[11px] text-gs-text-tertiary mt-1">
                     {language === "AM"
-                      ? "ነባሪው 'Govsync@2026' ነው፤ ወይም የሚፈልጉትን ብጁ የይለፍ ቃል ይጻፉ።"
-                      : "Default is 'Govsync@2026' or type a custom password."}
+                      ? "ነባሪው 'comet@2026' ነው፤ ወይም የሚፈልጉትን ብጁ የይለፍ ቃል ይጻፉ።"
+                      : "Default is 'comet@2026' or type a custom password."}
                   </p>
                 </div>
 
@@ -734,11 +1200,154 @@ export function FamilyDetailClientView({
                     {isResetting && (
                       <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                     )}
-                    <span>{language === "AM" ? "የይለፍ ቃል ቀይር" : "Reset Password"}</span>
+                    <span>
+                      {language === "AM" ? "የይለፍ ቃል ቀይር" : "Reset Password"}
+                    </span>
                   </button>
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Edit Family Modal ── */}
+      {isEditModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-gs-surface border border-gs-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-scale-up">
+            <div className="p-5 border-b border-gs-border flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-gs-text-primary text-base">
+                  የቤተሰብ መረጃ ማስተካከያ (Edit Family)
+                </h3>
+                <p className="text-xs text-gs-text-secondary mt-0.5">
+                  የቤተሰቡን ስም፣ ህብረት፣ ክፍለ ከተማ እና የስብሰባ መረጃዎችን ያሻሽሉ
+                </p>
+              </div>
+              <button
+                onClick={() => setIsEditModalOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-gs-bg text-gs-text-tertiary hover:text-gs-text-primary"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateFamily} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+              <div>
+                <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                  የቤተሰብ ስም (Family Name) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                  የህብረት ስም (Union Name)
+                </label>
+                <input
+                  type="text"
+                  value={editUnionName}
+                  onChange={(e) => setEditUnionName(e.target.value)}
+                  className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    ክፍለ ከተማ (Sub-city)
+                  </label>
+                  <input
+                    type="text"
+                    value={editSubcity}
+                    onChange={(e) => setEditSubcity(e.target.value)}
+                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    ወረዳ (Woreda)
+                  </label>
+                  <input
+                    type="text"
+                    value={editWoreda}
+                    onChange={(e) => setEditWoreda(e.target.value)}
+                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                  የቤተሰብ ዓይነት (Social Base Type)
+                </label>
+                <input
+                  type="text"
+                  value={editFamilyType}
+                  onChange={(e) => setEditFamilyType(e.target.value)}
+                  className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    የስብሰባ ዕለት
+                  </label>
+                  <input
+                    type="text"
+                    value={editMeetingDay}
+                    onChange={(e) => setEditMeetingDay(e.target.value)}
+                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    ሰዓት
+                  </label>
+                  <input
+                    type="text"
+                    value={editMeetingTime}
+                    onChange={(e) => setEditMeetingTime(e.target.value)}
+                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    ቦታ
+                  </label>
+                  <input
+                    type="text"
+                    value={editMeetingPlace}
+                    onChange={(e) => setEditMeetingPlace(e.target.value)}
+                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gs-border">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-text-primary"
+                >
+                  ይቅር (Cancel)
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdatingFamily}
+                  className="px-4 py-2 text-xs font-semibold bg-gs-blue text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+                >
+                  {isUpdatingFamily ? "በማሻሻል ላይ..." : "አሻሽል (Save Changes)"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -4,8 +4,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRightLeft, Camera, X, Check, Fingerprint } from "lucide-react";
-import { moveMemberAction, updateMemberStatusAction } from "@/actions/admin";
+import { ArrowRightLeft, Camera, X, Check, Fingerprint, Trash2 } from "lucide-react";
+import {
+  moveMemberAction,
+  updateMemberStatusAction,
+  deleteMemberAction,
+} from "@/actions/admin";
 import { activeVerificationProvider } from "@/lib/verification/face-provider";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -31,9 +35,11 @@ export function MemberClientControls({
 
   // Form states for move/transfer
   const [targetGroupId, setTargetGroupId] = useState(
-    groups.find((g) => g.id !== currentGroupId)?.id || groups[0]?.id || ""
+    groups.find((g) => g.id !== currentGroupId)?.id || groups[0]?.id || "",
   );
-  const [assignmentType, setAssignmentType] = useState<"PERMANENT" | "TEMPORARY">("PERMANENT");
+  const [assignmentType, setAssignmentType] = useState<
+    "PERMANENT" | "TEMPORARY"
+  >("PERMANENT");
   const [endDate, setEndDate] = useState("");
   const [moveReason, setMoveReason] = useState("");
 
@@ -47,11 +53,13 @@ export function MemberClientControls({
   const [mockCaptureProgress, setMockCaptureProgress] = useState(0);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleMove = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!member) return;
-    if (!moveReason.trim()) return toast.error("A reason is mandatory for audit logging");
+    if (!moveReason.trim())
+      return toast.error("A reason is mandatory for audit logging");
 
     setIsSubmitting(true);
     try {
@@ -59,7 +67,10 @@ export function MemberClientControls({
         memberId: member.id,
         newGroupId: targetGroupId,
         assignmentType,
-        endsAt: assignmentType === "TEMPORARY" && endDate ? new Date(endDate).toISOString() : undefined,
+        endsAt:
+          assignmentType === "TEMPORARY" && endDate
+            ? new Date(endDate).toISOString()
+            : undefined,
         reason: moveReason,
       });
 
@@ -85,7 +96,11 @@ export function MemberClientControls({
 
     setIsSubmitting(true);
     try {
-      const res = await updateMemberStatusAction(member.id, targetStatus, statusReason);
+      const res = await updateMemberStatusAction(
+        member.id,
+        targetStatus,
+        statusReason,
+      );
       if (res.success) {
         toast.success(`Status updated to ${targetStatus}`);
         setShowStatusModal(false);
@@ -101,10 +116,35 @@ export function MemberClientControls({
     }
   };
 
+  const handleDeleteMember = async () => {
+    if (
+      !confirm(
+        `Are you sure you want to permanently delete "${member.full_name}"? This action will remove all their records and cannot be undone.`
+      )
+    ) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const res = await deleteMemberAction(member.id);
+      if (res.success) {
+        toast.success("Member permanently deleted");
+        router.refresh();
+      } else {
+        toast.error(res.error || "Failed to delete member");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete member");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const handleBiometricEnroll = async () => {
     setIsCapturing(true);
     setMockCaptureProgress(0);
-    
+
     const interval = setInterval(() => {
       setMockCaptureProgress((prev) => {
         if (prev >= 100) {
@@ -116,9 +156,12 @@ export function MemberClientControls({
     }, 400);
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      const res = await activeVerificationProvider.enrollFace(member.id, "data:image/jpeg;base64,real-base64-data-would-go-here");
-      
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const res = await activeVerificationProvider.enrollFace(
+        member.id,
+        "data:image/jpeg;base64,real-base64-data-would-go-here",
+      );
+
       if (res.success) {
         setEnrollmentComplete(true);
         toast.success("Biometric face template verified!");
@@ -173,44 +216,69 @@ export function MemberClientControls({
         {member.status === "ACTIVE" ? "Suspend" : "Activate"}
       </Button>
 
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={isDeleting}
+        className="h-8 px-2.5 text-[12px] font-medium rounded-full text-gs-danger hover:text-white hover:bg-gs-danger transition-colors gap-1"
+        onClick={handleDeleteMember}
+        title="Delete member"
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+        <span>Delete</span>
+      </Button>
+
       {/* Transfer Modal */}
       {showMoveModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gs-bg/80 backdrop-blur-sm animate-fade-in text-left">
           <div className="bg-gs-surface border border-gs-border max-w-md w-full rounded-xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-4 border-b border-gs-border">
               <div>
-                <h3 className="text-[15px] font-bold text-gs-text-primary">Transfer Member</h3>
-                <p className="text-[13px] text-gs-text-secondary mt-1">{member.full_name} ({member.unique_member_id})</p>
+                <h3 className="text-[15px] font-bold text-gs-text-primary">
+                  Transfer Member
+                </h3>
+                <p className="text-[13px] text-gs-text-secondary mt-1">
+                  {member.full_name} ({member.unique_member_id})
+                </p>
               </div>
-              <button onClick={() => setShowMoveModal(false)} className="text-gs-text-tertiary hover:text-gs-text-primary p-1">
+              <button
+                onClick={() => setShowMoveModal(false)}
+                className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleMove} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-gs-text-secondary block">Target Group *</label>
+                <label className="text-[13px] font-medium text-gs-text-secondary block">
+                  Destination Group *
+                </label>
                 <select
-                  className="w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
+                  className="w-full h-10 px-3 rounded-lg border border-gs-border bg-gs-bg text-[14px] text-gs-text-primary outline-none focus:border-gs-blue/50"
                   value={targetGroupId}
                   onChange={(e) => setTargetGroupId(e.target.value)}
                   required
                 >
-                  {groups.map((g) => (
-                    <option key={g.id} value={g.id} disabled={g.id === currentGroupId}>
-                      {g.name} {g.id === currentGroupId ? "(Current)" : ""}
-                    </option>
-                  ))}
+                  {groups
+                    .filter((g) => g.id !== currentGroupId)
+                    .map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                      </option>
+                    ))}
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-gs-text-secondary block">Type</label>
+                  <label className="text-[13px] font-medium text-gs-text-secondary block">
+                    Type
+                  </label>
                   <select
-                    className="w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
+                    className="w-full h-10 px-3 rounded-lg border border-gs-border bg-gs-bg text-[14px] text-gs-text-primary outline-none focus:border-gs-blue/50"
                     value={assignmentType}
-                    onChange={(e) => setAssignmentType(e.target.value as any)}
+                    onChange={(e: any) => setAssignmentType(e.target.value)}
                   >
                     <option value="PERMANENT">Permanent</option>
                     <option value="TEMPORARY">Temporary</option>
@@ -219,7 +287,9 @@ export function MemberClientControls({
 
                 {assignmentType === "TEMPORARY" && (
                   <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-gs-text-secondary block">End Date *</label>
+                    <label className="text-[13px] font-medium text-gs-text-secondary block">
+                      End Date *
+                    </label>
                     <Input
                       type="date"
                       value={endDate}
@@ -232,7 +302,9 @@ export function MemberClientControls({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-gs-text-secondary block">Audit Reason *</label>
+                <label className="text-[13px] font-medium text-gs-text-secondary block">
+                  Audit Reason *
+                </label>
                 <textarea
                   className="w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary placeholder:text-gs-text-tertiary h-24 outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
                   placeholder="e.g. Member relocated to another district..."
@@ -243,8 +315,20 @@ export function MemberClientControls({
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gs-border">
-                <Button type="button" variant="ghost" onClick={() => setShowMoveModal(false)}>Cancel</Button>
-                <Button type="submit" isLoading={isSubmitting} className="bg-gs-blue hover:bg-gs-blue-secondary text-white font-semibold">Execute Transfer</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowMoveModal(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  isLoading={isSubmitting}
+                  className="bg-gs-blue hover:bg-gs-blue-secondary text-white font-semibold"
+                >
+                  Execute Transfer
+                </Button>
               </div>
             </form>
           </div>
@@ -254,50 +338,48 @@ export function MemberClientControls({
       {/* Biometric Enrollment Modal */}
       {showEnrollModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gs-bg/80 backdrop-blur-sm animate-fade-in text-left">
-          <div className="bg-gs-surface border border-gs-border max-w-md w-full rounded-2xl p-6 shadow-2xl space-y-4 text-center">
-            <div className="flex items-center justify-between pb-4 border-b border-gs-border/50 text-left">
-              <div>
-                <h3 className="text-[16px] font-bold text-gs-text-primary flex items-center gap-2">
-                  <Fingerprint className="w-4 h-4 text-gs-blue" />
-                  Identity Face Enrollment
-                </h3>
-                <p className="text-[13px] text-gs-text-secondary mt-1">{member.full_name}</p>
-              </div>
-              <button onClick={() => setShowEnrollModal(false)} className="text-gs-text-tertiary hover:text-gs-text-primary p-1.5 bg-gs-bg rounded-full">
+          <div className="bg-gs-surface border border-gs-border max-w-sm w-full rounded-xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-4 border-b border-gs-border">
+              <h3 className="text-[15px] font-bold text-gs-text-primary">
+                Face Biometrics Enrollment
+              </h3>
+              <button
+                onClick={() => setShowEnrollModal(false)}
+                className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="relative aspect-square w-48 mx-auto rounded-full bg-gs-bg border-4 border-gs-surface flex flex-col items-center justify-center overflow-hidden shadow-inner">
-              {enrollmentComplete ? (
-                <div className="flex flex-col items-center gap-2 text-gs-success animate-in zoom-in-95">
-                  <Check className="w-12 h-12" />
-                </div>
-              ) : (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  {isCapturing && (
-                    <div className="absolute inset-0 z-10">
-                      <div className="absolute w-full h-[3px] bg-gs-blue shadow-[0_0_15px_5px_rgba(10,60,110,0.4)] animate-[scan_2s_ease-in-out_infinite]" />
-                    </div>
-                  )}
-                  <Camera className={`w-12 h-12 ${isCapturing ? "text-gs-blue opacity-20" : "text-gs-text-tertiary opacity-50"}`} />
-                </div>
+            <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gs-border rounded-xl bg-gs-bg gap-4">
+              <div className="relative w-32 h-32 rounded-full overflow-hidden bg-gs-surface border-2 border-gs-blue flex items-center justify-center">
+                {isCapturing ? (
+                  <div className="absolute inset-0 bg-gs-blue/10 flex flex-col items-center justify-center">
+                    <Camera className="w-8 h-8 text-gs-blue animate-pulse mb-2" />
+                    <span className="text-[11px] font-mono text-gs-blue font-bold">
+                      {mockCaptureProgress}%
+                    </span>
+                  </div>
+                ) : enrollmentComplete ? (
+                  <Check className="w-12 h-12 text-gs-success" />
+                ) : (
+                  <Camera className="w-10 h-10 text-gs-text-tertiary" />
+                )}
+              </div>
+              <span className="text-[12px] text-gs-text-secondary text-center">
+                Position face cleanly within frame for biometric vector extraction.
+              </span>
+              {enrollmentComplete && (
+                <span className="text-xs font-semibold text-gs-success">
+                  Enrolled Successfully
+                </span>
               )}
-            </div>
-            
-            <div className="h-4">
-              {isCapturing && !enrollmentComplete && (
-                <div className="w-32 h-1.5 bg-gs-bg rounded-full overflow-hidden mx-auto">
-                  <div className="h-full bg-gs-blue transition-all duration-300" style={{ width: `${mockCaptureProgress}%` }} />
-                </div>
-              )}
-              {enrollmentComplete && <span className="font-bold text-[14px] text-gs-success animate-fade-in">Enrolled Successfully</span>}
             </div>
 
             {!enrollmentComplete && (
               <div className="flex flex-col gap-2 pt-4">
-                <Button 
-                  onClick={handleBiometricEnroll} 
+                <Button
+                  onClick={handleBiometricEnroll}
                   isLoading={isCapturing}
                   className="w-full bg-gs-blue hover:bg-gs-blue-secondary font-bold h-12 text-base rounded-xl text-white"
                 >
@@ -315,23 +397,36 @@ export function MemberClientControls({
           <div className="bg-gs-surface border border-gs-border max-w-md w-full rounded-xl p-6 shadow-2xl space-y-4 text-sm">
             <div className="flex items-center justify-between pb-4 border-b border-gs-border">
               <h3 className="text-[16px] font-bold text-gs-text-primary">
-                {targetStatus === "SUSPENDED" ? "Suspend Member" : "Reactivate Member"}
+                {targetStatus === "SUSPENDED"
+                  ? "Suspend Member"
+                  : "Reactivate Member"}
               </h3>
-              <button onClick={() => setShowStatusModal(false)} className="text-gs-text-tertiary hover:text-gs-text-primary p-1">
+              <button
+                onClick={() => setShowStatusModal(false)}
+                className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleStatusChange} className="space-y-4">
               <p className="text-[14px] text-gs-text-secondary leading-relaxed">
-                Adjusting status for <strong className="text-gs-text-primary">{member.full_name}</strong> to{" "}
-                <Badge variant={targetStatus === "SUSPENDED" ? "danger" : "success"}>
+                Adjusting status for{" "}
+                <strong className="text-gs-text-primary">
+                  {member.full_name}
+                </strong>{" "}
+                to{" "}
+                <Badge
+                  variant={targetStatus === "SUSPENDED" ? "danger" : "success"}
+                >
                   {targetStatus}
                 </Badge>
               </p>
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-gs-text-secondary block">Audit Reason *</label>
+                <label className="text-[13px] font-medium text-gs-text-secondary block">
+                  Audit Reason *
+                </label>
                 <textarea
                   className="w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary placeholder:text-gs-text-tertiary h-24 outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
                   placeholder="Official reason for status change..."
@@ -342,8 +437,21 @@ export function MemberClientControls({
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gs-border">
-                <Button type="button" variant="ghost" onClick={() => setShowStatusModal(false)}>Cancel</Button>
-                <Button type="submit" variant={targetStatus === "SUSPENDED" ? "danger" : "primary"} isLoading={isSubmitting} className="font-semibold px-6">Confirm</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowStatusModal(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant={targetStatus === "SUSPENDED" ? "danger" : "primary"}
+                  isLoading={isSubmitting}
+                  className="font-semibold px-6"
+                >
+                  Confirm
+                </Button>
               </div>
             </form>
           </div>

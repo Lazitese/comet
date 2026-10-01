@@ -1,8 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, ChatTeardropText, CheckCircle, Archive, Calendar, FileText, X } from "@phosphor-icons/react";
-import { createTopicAction, toggleTopicStatusAction } from "@/actions/topics";
+import {
+  Plus,
+  ChatTeardropText,
+  CheckCircle,
+  Archive,
+  Calendar,
+  FileText,
+  X,
+  Trash,
+} from "@phosphor-icons/react";
+import { createTopicAction, toggleTopicStatusAction, deleteTopicAction } from "@/actions/topics";
 import { useLanguage } from "@/contexts/language-context";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -14,10 +23,18 @@ interface TopicItem {
   round_name: string;
   status: string;
   created_at: string;
-  discussion_reports?: Array<{ id: string; status: string; report_date: string }>;
+  discussion_reports?: Array<{
+    id: string;
+    status: string;
+    report_date: string;
+  }>;
 }
 
-export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[] }) {
+export function TopicsClientView({
+  initialTopics,
+}: {
+  initialTopics: TopicItem[];
+}) {
   const { language, t } = useLanguage();
   const [topics, setTopics] = useState<TopicItem[]>(initialTopics);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,15 +46,21 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
   const [description, setDescription] = useState("");
   const [roundName, setRoundName] = useState("2018 ዓ.ም - ዙር 1");
 
-  const filteredTopics = topics.filter((top) =>
-    top.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (top.description && top.description.toLowerCase().includes(searchQuery.toLowerCase()))
+  const filteredTopics = topics.filter(
+    (top) =>
+      top.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (top.description &&
+        top.description.toLowerCase().includes(searchQuery.toLowerCase())),
   );
 
   const handleCreateTopic = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      toast.error(language === "AM" ? "እባክዎ የመወያያ አጀንዳ ርዕስ ያስገቡ" : "Topic title is required");
+      toast.error(
+        language === "AM"
+          ? "እባክዎ የመወያያ አጀንዳ ርዕስ ያስገቡ"
+          : "Topic title is required",
+      );
       return;
     }
 
@@ -50,7 +73,11 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
       });
 
       if (res.success && res.topic) {
-        toast.success(language === "AM" ? "አጀንዳው በተሳካ ሁኔታ ተፈጥሯል" : "Discussion topic created successfully");
+        toast.success(
+          language === "AM"
+            ? "አጀንዳው በተሳካ ሁኔታ ተፈጥሯል"
+            : "Discussion topic created successfully",
+        );
         setTopics([res.topic, ...topics]);
         setTitle("");
         setDescription("");
@@ -70,14 +97,43 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
       const res = await toggleTopicStatusAction(topicId, currentStatus);
       if (res.success && res.newStatus) {
         setTopics(
-          topics.map((top) => (top.id === topicId ? { ...top, status: res.newStatus } : top))
+          topics.map((top) =>
+            top.id === topicId ? { ...top, status: res.newStatus } : top,
+          ),
         );
         toast.success(
-          language === "AM" ? `ሁኔታው ወደ ${res.newStatus} ተቀይሯል` : `Status updated to ${res.newStatus}`
+          language === "AM"
+            ? `ሁኔታው ወደ ${res.newStatus} ተቀይሯል`
+            : `Status updated to ${res.newStatus}`,
         );
       }
     } catch {
       toast.error("Failed to update status");
+    }
+  };
+
+  const handleDeleteTopic = async (topicId: string, title: string) => {
+    if (
+      !confirm(
+        language === "AM"
+          ? `እርግጠኛ ነዎት "${title}" የተሰኘውን አጀንዳ መሰረዝ ይፈልጋሉ? (Are you sure you want to delete this topic?)`
+          : `Are you sure you want to delete topic "${title}"?`
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await deleteTopicAction(topicId);
+      if (res.success) {
+        toast.success(
+          language === "AM" ? "አጀንዳው ተሰርዟል" : "Topic deleted successfully"
+        );
+        setTopics((prev) => prev.filter((top) => top.id !== topicId));
+      } else {
+        toast.error(res.error || "Failed to delete topic");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete topic");
     }
   };
 
@@ -117,7 +173,11 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={language === "AM" ? "አጀንዳ ፈልግ..." : "Search topics by title or keywords..."}
+            placeholder={
+              language === "AM"
+                ? "አጀንዳ ፈልግ..."
+                : "Search topics by title or keywords..."
+            }
             className="w-full h-10 px-3.5 text-sm bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none shadow-xs transition-all"
           />
         </div>
@@ -127,7 +187,10 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredTopics.length === 0 ? (
           <div className="col-span-full text-center py-16 bg-gs-surface border border-dashed border-gs-border rounded-xl">
-            <ChatTeardropText size={42} className="mx-auto text-gs-text-tertiary mb-3 opacity-60" />
+            <ChatTeardropText
+              size={42}
+              className="mx-auto text-gs-text-tertiary mb-3 opacity-60"
+            />
             <h3 className="text-base font-semibold text-gs-text-primary">
               {language === "AM" ? "ምንም አጀንዳ አልተገኘም" : "No topics found"}
             </h3>
@@ -190,12 +253,14 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
                   <div className="flex items-center gap-1.5 text-gs-blue font-medium">
                     <FileText size={15} />
                     <span>
-                      {reportCount} {language === "AM" ? "የገቡ ሪፖርቶች" : "submitted reports"}
+                      {reportCount}{" "}
+                      {language === "AM" ? "የገቡ ሪፖርቶች" : "submitted reports"}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => handleToggleStatus(item.id, item.status)}
                       className="px-2.5 py-1 text-[11px] font-medium rounded hover:bg-gs-hover text-gs-text-secondary transition-colors"
                     >
@@ -204,8 +269,8 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
                           ? "ዝጋ"
                           : "Archive"
                         : language === "AM"
-                        ? "አንቃ"
-                        : "Activate"}
+                          ? "አንቃ"
+                          : "Activate"}
                     </button>
 
                     <Link
@@ -214,6 +279,16 @@ export function TopicsClientView({ initialTopics }: { initialTopics: TopicItem[]
                     >
                       {language === "AM" ? "ሪፖርቶች ይመልከቱ →" : "View Reports →"}
                     </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteTopic(item.id, item.title)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-gs-danger hover:bg-gs-danger/10 rounded transition-colors"
+                      title={language === "AM" ? "አጀንዳ ሰርዝ" : "Delete Topic"}
+                    >
+                      <Trash size={13} />
+                      <span>{language === "AM" ? "ሰርዝ" : "Delete"}</span>
+                    </button>
                   </div>
                 </div>
               </div>

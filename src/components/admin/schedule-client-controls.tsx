@@ -16,7 +16,12 @@ interface ScheduleClientControlsProps {
   isTableRowAction?: boolean;
 }
 
-export function ScheduleClientControls({ groups, schedules = [], schedule, isTableRowAction = false }: ScheduleClientControlsProps) {
+export function ScheduleClientControls({
+  groups,
+  schedules = [],
+  schedule,
+  isTableRowAction = false,
+}: ScheduleClientControlsProps) {
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -25,8 +30,12 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
   // Form states
   const [groupId, setGroupId] = useState(groups[0]?.id || "");
   const [title, setTitle] = useState("Weekly Development & Savings Review");
-  const [scheduleType, setScheduleType] = useState<"RECURRING" | "ONE_TIME">("RECURRING");
-  const [startDate, setStartDate] = useState(new Date().toISOString().split("T")[0]);
+  const [scheduleType, setScheduleType] = useState<"RECURRING" | "ONE_TIME">(
+    "RECURRING",
+  );
+  const [startDate, setStartDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
   const [selectedDay, setSelectedDay] = useState("WEDNESDAY");
   const [meetingTime, setMeetingTime] = useState("16:30");
 
@@ -73,7 +82,9 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
         });
         if (typeof data === "number") totalCreated += data;
       }
-      toast.success(`Generation completed! ${totalCreated} new occurrences projected.`);
+      toast.success(
+        `Generation completed! ${totalCreated} new occurrences projected.`,
+      );
       router.refresh();
     } catch {
       toast.error("Failed to generate occurrences");
@@ -88,7 +99,9 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
         variant="ghost"
         size="sm"
         className="h-7 px-2 text-[11px] text-gs-text-tertiary hover:text-gs-red"
-        onClick={() => toast.info("Schedule modification not implemented in this demo")}
+        onClick={() =>
+          toast.info("Schedule modification not implemented in this demo")
+        }
       >
         Archive
       </Button>
@@ -108,11 +121,7 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
         <span>Generate</span>
       </Button>
 
-      <Button
-        size="sm"
-        className="gap-2"
-        onClick={() => setShowModal(true)}
-      >
+      <Button size="sm" className="gap-2" onClick={() => setShowModal(true)}>
         <Plus className="w-4 h-4" />
         <span>Create Schedule</span>
       </Button>
@@ -126,14 +135,19 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
                 <Calendar className="w-4 h-4 text-gs-blue" />
                 Configure Schedule
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-gs-text-tertiary hover:text-gs-text-primary p-1">
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="text-xs font-medium text-gs-text-secondary block mb-1">Target Group *</label>
+                <label className="text-xs font-medium text-gs-text-secondary block mb-1">
+                  Target Group *
+                </label>
                 <select
                   className="w-full rounded-lg border border-gs-border bg-gs-elevated p-2.5 text-sm text-gs-text-primary outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
                   value={groupId}
@@ -141,13 +155,17 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
                   required
                 >
                   {groups.map((g) => (
-                    <option key={g.id} value={g.id}>{g.name}</option>
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gs-text-secondary block mb-1">Schedule Title *</label>
+                <label className="text-xs font-medium text-gs-text-secondary block mb-1">
+                  Schedule Title *
+                </label>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -158,7 +176,9 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-gs-text-secondary block mb-1">Recurring Day *</label>
+                  <label className="text-xs font-medium text-gs-text-secondary block mb-1">
+                    Recurring Day *
+                  </label>
                   <select
                     className="w-full rounded-lg border border-gs-border bg-gs-elevated p-2.5 text-sm text-gs-text-primary outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
                     value={selectedDay}
@@ -175,19 +195,42 @@ export function ScheduleClientControls({ groups, schedules = [], schedule, isTab
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-gs-text-secondary block mb-1">Time *</label>
-                  <Input type="time" value={meetingTime} onChange={(e) => setMeetingTime(e.target.value)} required />
+                  <label className="text-xs font-medium text-gs-text-secondary block mb-1">
+                    Time *
+                  </label>
+                  <Input
+                    type="time"
+                    value={meetingTime}
+                    onChange={(e) => setMeetingTime(e.target.value)}
+                    required
+                  />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gs-text-secondary block mb-1">Start Date *</label>
-                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+                <label className="text-xs font-medium text-gs-text-secondary block mb-1">
+                  Start Date *
+                </label>
+                <Input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  required
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-gs-border">
-                <Button type="button" variant="ghost" size="sm" onClick={() => setShowModal(false)}>Cancel</Button>
-                <Button type="submit" size="sm" isLoading={isSubmitting}>Save & Generate</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" isLoading={isSubmitting}>
+                  Save & Generate
+                </Button>
               </div>
             </form>
           </div>

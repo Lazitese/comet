@@ -1,7 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ShieldCheck, QrCode, MapPin, Radio, CheckCircle2, Lock, Activity, Sparkles } from "lucide-react";
+import {
+  ShieldCheck,
+  QrCode,
+  MapPin,
+  Radio,
+  CheckCircle2,
+  Lock,
+  Activity,
+  Sparkles,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export function HeroPreviewRadar() {
@@ -17,7 +26,10 @@ export function HeroPreviewRadar() {
     const timer = setInterval(() => {
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
-          const randHex = Math.floor(Math.random() * 0xffffff).toString(16).toUpperCase().padStart(6, "0");
+          const randHex = Math.floor(Math.random() * 0xffffff)
+            .toString(16)
+            .toUpperCase()
+            .padStart(6, "0");
           setActiveToken(`GS-${randHex.slice(0, 4)}-${randHex.slice(4)}`);
           return 25;
         }
@@ -72,7 +84,9 @@ export function HeroPreviewRadar() {
           <div className="lg:col-span-4 rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-950/80 p-5 border border-white/[0.06] flex flex-col items-center justify-between text-center relative group">
             <div className="w-full flex items-center justify-between text-[11px] text-slate-400 font-mono">
               <span>ROTATING QR</span>
-              <span className="text-emerald-400 font-bold">{secondsRemaining}s remaining</span>
+              <span className="text-emerald-400 font-bold">
+                {secondsRemaining}s remaining
+              </span>
             </div>
 
             <div className="relative my-4 p-3 rounded-2xl bg-white shadow-2xl flex items-center justify-center">
@@ -108,7 +122,7 @@ export function HeroPreviewRadar() {
               <div className="absolute inset-0 rounded-full border border-emerald-500/20 animate-ping opacity-25" />
               <div className="absolute inset-3 rounded-full border border-emerald-500/30" />
               <div className="absolute inset-8 rounded-full border border-teal-500/40" />
-              
+
               {/* Radar beam line */}
               <div className="absolute inset-0 rounded-full border border-emerald-500/10 flex items-center justify-center">
                 <div className="w-1/2 h-[1px] bg-gradient-to-r from-transparent via-emerald-400/80 to-teal-300 absolute right-0 origin-left animate-spin" />
@@ -126,8 +140,12 @@ export function HeroPreviewRadar() {
             </div>
 
             <div className="w-full text-center">
-              <span className="text-xs font-semibold text-slate-200">Haversine Distance Engine</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">Device GPS must be within 0.05 km of origin</p>
+              <span className="text-xs font-semibold text-slate-200">
+                Haversine Distance Engine
+              </span>
+              <p className="text-[10px] text-slate-400 mt-0.5">
+                Device GPS must be within 0.05 km of origin
+              </p>
             </div>
           </div>
 
@@ -152,8 +170,12 @@ export function HeroPreviewRadar() {
                       {ping.name[0]}
                     </div>
                     <div>
-                      <div className="font-semibold text-slate-200 text-[11px]">{ping.name}</div>
-                      <div className="text-[10px] text-slate-400">{ping.dist} from centroid</div>
+                      <div className="font-semibold text-slate-200 text-[11px]">
+                        {ping.name}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        {ping.dist} from centroid
+                      </div>
                     </div>
                   </div>
 
@@ -161,7 +183,9 @@ export function HeroPreviewRadar() {
                     <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">
                       {ping.status}
                     </span>
-                    <div className="text-[9px] text-slate-500 font-mono mt-0.5">{ping.time}</div>
+                    <div className="text-[9px] text-slate-500 font-mono mt-0.5">
+                      {ping.time}
+                    </div>
                   </div>
                 </div>
               ))}

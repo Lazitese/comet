@@ -23,8 +23,13 @@ export default function MemberLayout({
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-white font-mono tracking-tight text-sm">GOVSYNC MEMBER</span>
-              <Badge variant="outline" className="text-[9px] px-1 py-0 border-blue-500/30 text-blue-300 font-mono">
+              <span className="font-bold text-white font-mono tracking-tight text-sm">
+                comet MEMBER
+              </span>
+              <Badge
+                variant="outline"
+                className="text-[9px] px-1 py-0 border-blue-500/30 text-blue-300 font-mono"
+              >
                 APP
               </Badge>
             </div>
@@ -41,7 +46,9 @@ export default function MemberLayout({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 space-y-5 overflow-y-auto relative z-10">{children}</main>
+      <main className="flex-1 p-4 space-y-5 overflow-y-auto relative z-10">
+        {children}
+      </main>
 
       {/* Bottom Tab Navigation Dock */}
       <nav className="border-t border-white/[0.08] bg-slate-950/85 backdrop-blur-xl sticky bottom-0 z-30 px-6 py-2.5 flex items-center justify-around">

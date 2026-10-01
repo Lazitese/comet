@@ -12,8 +12,11 @@ import {
   ArrowRight,
   Printer,
   TrendUp,
+  Trash,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
+import { toast } from "sonner";
+import { deleteReportAction } from "@/actions/reports";
 
 interface ReportSummary {
   id: string;
@@ -57,32 +60,73 @@ export function ReportsClientView({
   initialWoreda,
 }: ReportsClientViewProps) {
   const { language, t } = useLanguage();
-  const [reports] = useState<ReportSummary[]>(initialReports);
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(initialTopicId || "ALL");
-  const [selectedWoreda, setSelectedWoreda] = useState<string>(initialWoreda || "ALL");
+  const [reports, setReports] = useState<ReportSummary[]>(initialReports);
+
+  const handleDeleteReport = async (reportId: string) => {
+    if (
+      !confirm(
+        language === "AM"
+          ? "እርግጠኛ ነዎት ይህን ሪፖርት መሰረዝ ይፈልጋሉ? (Are you sure you want to delete this report?)"
+          : "Are you sure you want to delete this report?"
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await deleteReportAction(reportId);
+      if (res.success) {
+        toast.success(
+          language === "AM" ? "ሪፖርቱ ተሰርዟል" : "Report deleted successfully"
+        );
+        setReports((prev) => prev.filter((r) => r.id !== reportId));
+      } else {
+        toast.error(res.error || "Failed to delete report");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete report");
+    }
+  };
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    initialTopicId || "ALL",
+  );
+  const [selectedWoreda, setSelectedWoreda] = useState<string>(
+    initialWoreda || "ALL",
+  );
   const [searchQuery, setSearchQuery] = useState("");
 
   const woredas = Array.from(
-    new Set(reports.map((r) => r.group?.woreda).filter(Boolean))
+    new Set(reports.map((r) => r.group?.woreda).filter(Boolean)),
   ) as string[];
 
   const filteredReports = reports.filter((rep) => {
     const matchesSearch =
       rep.agenda_topic.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (rep.group?.name && rep.group.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (rep.group?.name &&
+        rep.group.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
       rep.prepared_by.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesTopic = selectedTopicId === "ALL" || rep.topic?.id === selectedTopicId;
-    const matchesWoreda = selectedWoreda === "ALL" || rep.group?.woreda === selectedWoreda;
+    const matchesTopic =
+      selectedTopicId === "ALL" || rep.topic?.id === selectedTopicId;
+    const matchesWoreda =
+      selectedWoreda === "ALL" || rep.group?.woreda === selectedWoreda;
 
     return matchesSearch && matchesTopic && matchesWoreda;
   });
 
   // Calculate high-level summary KPIs
   const totalReports = reports.length;
-  const totalFamiliesDiscussed = reports.reduce((sum, r) => sum + (r.families_discussed || 0), 0);
-  const totalMembersDiscussed = reports.reduce((sum, r) => sum + (r.discussed_total_count || 0), 0);
-  const totalMembersExpected = reports.reduce((sum, r) => sum + (r.members_total_count || 0), 0);
+  const totalFamiliesDiscussed = reports.reduce(
+    (sum, r) => sum + (r.families_discussed || 0),
+    0,
+  );
+  const totalMembersDiscussed = reports.reduce(
+    (sum, r) => sum + (r.discussed_total_count || 0),
+    0,
+  );
+  const totalMembersExpected = reports.reduce(
+    (sum, r) => sum + (r.members_total_count || 0),
+    0,
+  );
   const avgAttendancePercent =
     totalMembersExpected > 0
       ? ((totalMembersDiscussed / totalMembersExpected) * 100).toFixed(1)
@@ -182,7 +226,9 @@ export function ReportsClientView({
             onChange={(e) => setSelectedTopicId(e.target.value)}
             className="h-10 px-3 text-xs bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border outline-none focus:border-gs-blue/40 max-w-[220px] truncate"
           >
-            <option value="ALL">{language === "AM" ? "ሁሉም አጀንዳዎች" : "All Topics"}</option>
+            <option value="ALL">
+              {language === "AM" ? "ሁሉም አጀንዳዎች" : "All Topics"}
+            </option>
             {topics.map((top) => (
               <option key={top.id} value={top.id}>
                 {top.title}
@@ -196,7 +242,9 @@ export function ReportsClientView({
             onChange={(e) => setSelectedWoreda(e.target.value)}
             className="h-10 px-3 text-xs bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border outline-none focus:border-gs-blue/40"
           >
-            <option value="ALL">{language === "AM" ? "ሁሉም ወረዳዎች" : "All Woredas"}</option>
+            <option value="ALL">
+              {language === "AM" ? "ሁሉም ወረዳዎች" : "All Woredas"}
+            </option>
             {woredas.map((w) => (
               <option key={w} value={w}>
                 {w}
@@ -210,7 +258,9 @@ export function ReportsClientView({
       <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xs overflow-hidden">
         <div className="p-4 border-b border-gs-border/60 flex items-center justify-between">
           <h3 className="text-sm font-bold text-gs-text-primary font-benaiah">
-            {language === "AM" ? "የተረከቡ የቤተሰብ ውይይት ሪፖርቶች መዝገብ" : "Submitted Reports Registry"}
+            {language === "AM"
+              ? "የተረከቡ የቤተሰብ ውይይት ሪፖርቶች መዝገብ"
+              : "Submitted Reports Registry"}
           </h3>
           <span className="text-xs text-gs-text-tertiary">
             {filteredReports.length} {language === "AM" ? "ሪፖርቶች" : "entries"}
@@ -234,10 +284,15 @@ export function ReportsClientView({
             <tbody className="divide-y divide-gs-border/60 text-gs-text-primary">
               {filteredReports.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-14 text-center text-gs-text-tertiary">
+                  <td
+                    colSpan={8}
+                    className="py-14 text-center text-gs-text-tertiary"
+                  >
                     <FileText size={38} className="mx-auto mb-2 opacity-50" />
                     <p className="text-xs">
-                      {language === "AM" ? "ምንም የተላከ ሪፖርት አልተገኘም።" : "No submitted reports found."}
+                      {language === "AM"
+                        ? "ምንም የተላከ ሪፖርት አልተገኘም።"
+                        : "No submitted reports found."}
                     </p>
                   </td>
                 </tr>
@@ -245,11 +300,18 @@ export function ReportsClientView({
                 filteredReports.map((rep) => {
                   const rate =
                     rep.members_total_count > 0
-                      ? Math.round((rep.discussed_total_count / rep.members_total_count) * 100)
+                      ? Math.round(
+                          (rep.discussed_total_count /
+                            rep.members_total_count) *
+                            100,
+                        )
                       : 0;
 
                   return (
-                    <tr key={rep.id} className="hover:bg-gs-hover/60 transition-colors">
+                    <tr
+                      key={rep.id}
+                      className="hover:bg-gs-hover/60 transition-colors"
+                    >
                       <td className="py-3.5 px-4 whitespace-nowrap font-medium text-gs-text-secondary">
                         <div className="flex items-center gap-1.5">
                           <Calendar size={13} className="text-gs-blue" />
@@ -287,14 +349,19 @@ export function ReportsClientView({
                         <span className="font-bold text-gs-text-primary">
                           {rep.discussed_total_count}
                         </span>
-                        <span className="text-gs-text-tertiary"> / {rep.members_total_count}</span>
+                        <span className="text-gs-text-tertiary">
+                          {" "}
+                          / {rep.members_total_count}
+                        </span>
                         <span className="ml-2 text-[10px] font-bold text-gs-success bg-gs-success/10 px-1.5 py-0.5 rounded">
                           {rate}%
                         </span>
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="font-medium text-gs-text-primary">{rep.prepared_by}</div>
+                        <div className="font-medium text-gs-text-primary">
+                          {rep.prepared_by}
+                        </div>
                         <div className="text-[10px] text-gs-text-tertiary">
                           {rep.responsibility_role}
                         </div>
@@ -308,13 +375,24 @@ export function ReportsClientView({
                       </td>
 
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <Link
-                          href={`/admin/reports/${rep.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-gs-blue bg-gs-blue/10 rounded-lg hover:bg-gs-blue hover:text-white transition-all"
-                        >
-                          <Eye size={14} />
-                          <span>{language === "AM" ? "ይመልከቱ" : "View"}</span>
-                        </Link>
+                        <div className="flex items-center justify-end gap-2">
+                          <Link
+                            href={`/admin/reports/${rep.id}`}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-gs-blue bg-gs-blue/10 rounded-lg hover:bg-gs-blue hover:text-white transition-all"
+                          >
+                            <Eye size={14} />
+                            <span>{language === "AM" ? "ይመልከቱ" : "View"}</span>
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReport(rep.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-gs-danger bg-gs-danger/10 rounded-lg hover:bg-gs-danger hover:text-white transition-all"
+                            title={language === "AM" ? "ሪፖርት ሰርዝ" : "Delete Report"}
+                          >
+                            <Trash size={14} />
+                            <span>{language === "AM" ? "ሰርዝ" : "Delete"}</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

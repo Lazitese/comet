@@ -32,7 +32,7 @@ export default function LoginPage() {
     },
     EN: {
       title: "COMET",
-      subtitle: "Prosperity Party Akaki Kality Sub-City Women's Wing",
+      subtitle: "COMET Logo Akaki Kality Sub-City Women's Wing",
       tagline: "Coordination & Meeting Execution Technology",
       idLabel: "Email or ID",
       idPlaceholder: "admin@comet.et",
@@ -69,8 +69,8 @@ export default function LoginPage() {
           <button
             onClick={() => setLanguage("EN")}
             className={`px-3 py-1 text-[11px] font-semibold rounded-sm transition-colors ${
-              language === "EN" 
-                ? "bg-gs-bg text-gs-blue shadow-sm" 
+              language === "EN"
+                ? "bg-gs-bg text-gs-blue shadow-sm"
                 : "text-gs-text-tertiary hover:text-gs-text-secondary"
             }`}
           >
@@ -79,8 +79,8 @@ export default function LoginPage() {
           <button
             onClick={() => setLanguage("AM")}
             className={`px-3 py-1 text-[11px] font-semibold rounded-sm transition-colors font-hibur ${
-              language === "AM" 
-                ? "bg-gs-bg text-gs-blue shadow-sm" 
+              language === "AM"
+                ? "bg-gs-bg text-gs-blue shadow-sm"
                 : "text-gs-text-tertiary hover:text-gs-text-secondary"
             }`}
           >
@@ -96,8 +96,8 @@ export default function LoginPage() {
           <div className="text-center mb-8">
             <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white p-1 border border-gs-border/80 shadow-xs flex items-center justify-center">
               <Image
-                src="/images/prosperity-party-seeklogo.png"
-                alt="Prosperity Party - COMET"
+                src="/images/comet-logo.png"
+                alt="COMET Logo"
                 width={60}
                 height={60}
                 className="w-full h-full object-contain"
@@ -173,9 +173,9 @@ export default function LoginPage() {
             </button>
           </form>
         </div>
-        
+
         <div className="text-center mt-6">
-          <button 
+          <button
             className="text-[12px] text-gs-text-tertiary hover:text-gs-text-secondary transition-colors"
             onClick={() => toast.info(t.forgotNotice)}
           >

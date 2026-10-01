@@ -2,7 +2,15 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { MemberClientControls } from "@/components/admin/member-client-controls";
-import { Plus, User, IdentificationCard, Phone, CheckCircle, WarningCircle, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import {
+  Plus,
+  User,
+  IdentificationCard,
+  Phone,
+  CheckCircle,
+  WarningCircle,
+  ArrowRight,
+} from "@phosphor-icons/react/dist/ssr";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -17,7 +25,8 @@ export default async function AdminMembersPage({
 
   let query = supabase
     .from("members")
-    .select(`
+    .select(
+      `
       id,
       full_name,
       unique_member_id,
@@ -37,7 +46,8 @@ export default async function AdminMembersPage({
         status,
         enrolled_at
       )
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   const { data: members, error: queryError } = await query;
@@ -57,14 +67,17 @@ export default async function AdminMembersPage({
     .select("member_id, attendance_percentage");
 
   const attendanceMap = new Map(
-    attendanceSummary?.map((a) => [a.member_id, a.attendance_percentage]) || []
+    attendanceSummary?.map((a) => [a.member_id, a.attendance_percentage]) || [],
   );
 
   const filteredMembers = group_id
     ? members?.filter((m: any) =>
         m.member_group_assignments?.some(
-          (a: any) => a.ends_at === null && (Array.isArray(a.group) ? a.group[0]?.id : a.group?.id) === group_id
-        )
+          (a: any) =>
+            a.ends_at === null &&
+            (Array.isArray(a.group) ? a.group[0]?.id : a.group?.id) ===
+              group_id,
+        ),
       )
     : members;
 
@@ -77,11 +90,12 @@ export default async function AdminMembersPage({
             Members Directory
           </h1>
           <p className="text-[14px] text-gs-text-secondary mt-1">
-            Manage {filteredMembers?.length || 0} registered personnel across all active groups.
+            Manage {filteredMembers?.length || 0} registered personnel across
+            all active groups.
           </p>
         </div>
-        <Link 
-          href="/admin/members/new" 
+        <Link
+          href="/admin/members/new"
           className="inline-flex items-center gap-2 bg-gs-blue hover:bg-gs-blue-secondary text-white text-[13px] font-bold px-5 py-2.5 rounded-full transition-all shadow-[0_0_15px_rgba(10,60,110,0.2)] hover:shadow-[0_0_20px_rgba(10,60,110,0.4)]"
         >
           <Plus size={16} weight="bold" />
@@ -94,14 +108,14 @@ export default async function AdminMembersPage({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 stagger-2">
           {filteredMembers.map((member, i) => {
             const activeAssignment = member.member_group_assignments?.find(
-              (a: { ends_at: string | null }) => a.ends_at === null
+              (a: { ends_at: string | null }) => a.ends_at === null,
             );
             const group = Array.isArray(activeAssignment?.group)
               ? activeAssignment.group[0]
               : activeAssignment?.group;
             const hasFaceEnrollment = member.identity_enrollments?.some(
               (e: { enrollment_type: string; status: string }) =>
-                e.enrollment_type === "FACE" && e.status === "ACTIVE"
+                e.enrollment_type === "FACE" && e.status === "ACTIVE",
             );
             const attendance = attendanceMap.get(member.id);
 
@@ -109,8 +123,8 @@ export default async function AdminMembersPage({
             const delay = `delay-[${i * 50}ms]`;
 
             return (
-              <div 
-                key={member.id} 
+              <div
+                key={member.id}
                 className={`bg-gs-surface border border-gs-border rounded-2xl p-5 card-interactive animate-slide-up flex flex-col justify-between h-full ${delay}`}
               >
                 <div>
@@ -121,7 +135,10 @@ export default async function AdminMembersPage({
                         {member.full_name.charAt(0)}
                       </div>
                       <div>
-                        <Link href={`/admin/members/${member.id}`} className="font-semibold text-[15px] text-gs-text-primary hover:text-gs-blue transition-colors block">
+                        <Link
+                          href={`/admin/members/${member.id}`}
+                          className="font-semibold text-[15px] text-gs-text-primary hover:text-gs-blue transition-colors block"
+                        >
                           {member.full_name}
                         </Link>
                         <div className="text-[12px] font-mono text-gs-text-tertiary mt-0.5">
@@ -135,40 +152,71 @@ export default async function AdminMembersPage({
                   {/* Member Details */}
                   <div className="space-y-3 mb-6 bg-gs-bg p-3.5 rounded-xl border border-gs-border/40">
                     <div className="flex items-center gap-3 text-[13px]">
-                      <IdentificationCard size={18} className="text-gs-text-tertiary" />
-                      <span className="text-gs-text-secondary w-16">Group:</span>
+                      <IdentificationCard
+                        size={18}
+                        className="text-gs-text-tertiary"
+                      />
+                      <span className="text-gs-text-secondary w-16">
+                        Group:
+                      </span>
                       {group ? (
-                        <span className="font-medium text-gs-text-primary truncate">{group.name}</span>
+                        <span className="font-medium text-gs-text-primary truncate">
+                          {group.name}
+                        </span>
                       ) : (
-                        <span className="text-gs-warning italic font-medium">Unassigned</span>
+                        <span className="text-gs-warning italic font-medium">
+                          Unassigned
+                        </span>
                       )}
                     </div>
-                    
+
                     <div className="flex items-center gap-3 text-[13px]">
                       <Phone size={18} className="text-gs-text-tertiary" />
-                      <span className="text-gs-text-secondary w-16">Phone:</span>
-                      <span className="font-medium text-gs-text-primary">{member.phone_number || "—"}</span>
+                      <span className="text-gs-text-secondary w-16">
+                        Phone:
+                      </span>
+                      <span className="font-medium text-gs-text-primary">
+                        {member.phone_number || "—"}
+                      </span>
                     </div>
 
                     <div className="flex items-center justify-between pt-2 mt-2 border-t border-gs-border/40">
                       <div className="flex items-center gap-1.5">
                         {hasFaceEnrollment ? (
-                          <CheckCircle size={16} weight="fill" className="text-gs-success" />
+                          <CheckCircle
+                            size={16}
+                            weight="fill"
+                            className="text-gs-success"
+                          />
                         ) : (
-                          <WarningCircle size={16} weight="fill" className="text-gs-warning" />
+                          <WarningCircle
+                            size={16}
+                            weight="fill"
+                            className="text-gs-warning"
+                          />
                         )}
-                        <span className={`text-[12px] font-bold tracking-wide uppercase ${hasFaceEnrollment ? 'text-gs-success' : 'text-gs-warning'}`}>
-                          {hasFaceEnrollment ? 'ID Enrolled' : 'Pending ID'}
+                        <span
+                          className={`text-[12px] font-bold tracking-wide uppercase ${hasFaceEnrollment ? "text-gs-success" : "text-gs-warning"}`}
+                        >
+                          {hasFaceEnrollment ? "ID Enrolled" : "Pending ID"}
                         </span>
                       </div>
-                      
+
                       <div className="flex items-center gap-2">
-                        <span className="text-[12px] text-gs-text-tertiary uppercase tracking-wider font-bold">ATT:</span>
-                        <span className={`text-[13px] font-mono font-bold ${
-                          attendance == null ? "text-gs-text-tertiary" :
-                          attendance >= 80 ? "text-gs-success" : 
-                          attendance >= 60 ? "text-gs-warning" : "text-gs-danger"
-                        }`}>
+                        <span className="text-[12px] text-gs-text-tertiary uppercase tracking-wider font-bold">
+                          ATT:
+                        </span>
+                        <span
+                          className={`text-[13px] font-mono font-bold ${
+                            attendance == null
+                              ? "text-gs-text-tertiary"
+                              : attendance >= 80
+                                ? "text-gs-success"
+                                : attendance >= 60
+                                  ? "text-gs-warning"
+                                  : "text-gs-danger"
+                          }`}
+                        >
                           {attendance != null ? `${attendance}%` : "—"}
                         </span>
                       </div>
@@ -178,8 +226,8 @@ export default async function AdminMembersPage({
 
                 {/* Card Footer Actions */}
                 <div className="pt-4 border-t border-gs-border flex justify-between items-center">
-                  <Link 
-                    href={`/admin/members/${member.id}`} 
+                  <Link
+                    href={`/admin/members/${member.id}`}
                     className="text-[12px] font-bold text-gs-text-secondary hover:text-gs-blue flex items-center gap-1 transition-colors"
                   >
                     View Profile <ArrowRight size={12} weight="bold" />
@@ -200,11 +248,14 @@ export default async function AdminMembersPage({
           <div className="w-20 h-20 bg-gs-bg rounded-full border-2 border-dashed border-gs-border flex items-center justify-center mb-6">
             <User size={32} className="text-gs-text-tertiary" />
           </div>
-          <h3 className="text-xl font-bold text-gs-text-primary mb-2">No Members Found</h3>
+          <h3 className="text-xl font-bold text-gs-text-primary mb-2">
+            No Members Found
+          </h3>
           <p className="text-[14px] text-gs-text-secondary max-w-md mb-8">
-            Your directory is currently empty. Get started by registering your first member into the system and assigning them to a group.
+            Your directory is currently empty. Get started by registering your
+            first member into the system and assigning them to a group.
           </p>
-          <Link 
+          <Link
             href="/admin/members/new"
             className="inline-flex items-center gap-2 bg-gs-blue hover:bg-gs-blue-secondary text-white text-[14px] font-bold px-6 py-3 rounded-full transition-all shadow-lg"
           >

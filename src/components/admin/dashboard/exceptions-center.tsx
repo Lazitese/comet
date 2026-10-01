@@ -10,43 +10,55 @@ interface ExceptionsCenterProps {
   compliance: any[];
 }
 
-export function ExceptionsCenter({ occurrences, compliance }: ExceptionsCenterProps) {
+export function ExceptionsCenter({
+  occurrences,
+  compliance,
+}: ExceptionsCenterProps) {
   const { t, language } = useLanguage();
   const exceptions: any[] = [];
 
   // Find missed meetings
-  const missedOccs = occurrences.filter(o => o.status === "MISSED" || o.status === "UNRECORDED");
-  missedOccs.forEach(o => {
+  const missedOccs = occurrences.filter(
+    (o) => o.status === "MISSED" || o.status === "UNRECORDED",
+  );
+  missedOccs.forEach((o) => {
     exceptions.push({
       id: `missed-${o.id}`,
       type: "MISSED_MEETING",
       title: language === "AM" ? "ያመለጠ ስብሰባ" : "Missed Meeting",
       group: Array.isArray(o.group) ? o.group[0] : o.group,
       expectedTime: format(new Date(o.expected_start_at), "MMM d · HH:mm"),
-      description: language === "AM" ? "ስብሰባው አልተጀመረም" : "Meeting was never started.",
+      description:
+        language === "AM" ? "ስብሰባው አልተጀመረም" : "Meeting was never started.",
       actionText: t("action.review"),
       actionLink: `/admin/groups/${Array.isArray(o.group) ? o.group[0]?.id : o.group?.id}`,
       icon: XCircle,
       color: "text-gs-danger",
-      bg: "bg-gs-danger/10 border-gs-danger/20"
+      bg: "bg-gs-danger/10 border-gs-danger/20",
     });
   });
 
   // Find low attendance groups (e.g. below 70%)
-  const lowAttendance = compliance.filter(c => (c.compliance_percentage || 0) < 70 && (c.compliance_percentage || 0) > 0);
-  lowAttendance.forEach(c => {
+  const lowAttendance = compliance.filter(
+    (c) =>
+      (c.compliance_percentage || 0) < 70 && (c.compliance_percentage || 0) > 0,
+  );
+  lowAttendance.forEach((c) => {
     exceptions.push({
       id: `low-att-${c.group_id}`,
       type: "LOW_ATTENDANCE",
       title: language === "AM" ? "የተሳትፎ ስጋት" : "Attendance concern",
       group: { id: c.group_id, name: c.group_name },
       expectedTime: "",
-      description: language === "AM" ? `${Math.round(c.compliance_percentage)}% ተሳትፎ። ከ 70% በታች።` : `${Math.round(c.compliance_percentage)}% attendance. Consistently below 70%.`,
+      description:
+        language === "AM"
+          ? `${Math.round(c.compliance_percentage)}% ተሳትፎ። ከ 70% በታች።`
+          : `${Math.round(c.compliance_percentage)}% attendance. Consistently below 70%.`,
       actionText: t("action.review"),
       actionLink: `/admin/groups/${c.group_id}`,
       icon: Users,
       color: "text-gs-warning",
-      bg: "bg-gs-warning/10 border-gs-warning/20"
+      bg: "bg-gs-warning/10 border-gs-warning/20",
     });
   });
 
@@ -67,17 +79,20 @@ export function ExceptionsCenter({ occurrences, compliance }: ExceptionsCenterPr
             {language === "EN" ? "All Clear" : "ምንም ችግር የለም"}
           </h3>
           <p className="text-[12px] text-gs-text-secondary">
-            {language === "EN" 
-              ? "No missed meetings or anomalies require attention." 
+            {language === "EN"
+              ? "No missed meetings or anomalies require attention."
               : "ምንም ያመለጡ ስብሰባዎች ወይም ያልተለመዱ ነገሮች ትኩረት አይፈልጉም።"}
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {exceptions.slice(0, 5).map(ex => {
+          {exceptions.slice(0, 5).map((ex) => {
             const Icon = ex.icon;
             return (
-              <div key={ex.id} className={`flex items-start gap-3 p-4 rounded-lg border transition-colors group ${ex.bg}`}>
+              <div
+                key={ex.id}
+                className={`flex items-start gap-3 p-4 rounded-lg border transition-colors group ${ex.bg}`}
+              >
                 <div className={`mt-0.5 shrink-0 ${ex.color}`}>
                   <Icon size={20} weight="fill" />
                 </div>
@@ -98,7 +113,10 @@ export function ExceptionsCenter({ occurrences, compliance }: ExceptionsCenterPr
                   <div className="text-[13px] text-gs-text-secondary mb-3">
                     {ex.description}
                   </div>
-                  <Link href={ex.actionLink} className="inline-flex items-center gap-1.5 text-[12px] font-bold text-gs-blue hover:text-gs-blue-secondary transition-colors">
+                  <Link
+                    href={ex.actionLink}
+                    className="inline-flex items-center gap-1.5 text-[12px] font-bold text-gs-blue hover:text-gs-blue-secondary transition-colors"
+                  >
                     {ex.actionText}
                   </Link>
                 </div>

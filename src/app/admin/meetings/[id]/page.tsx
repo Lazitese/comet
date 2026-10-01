@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MapPinned } from "lucide-react";
 import { formatDateTime, formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ export default async function AdminMeetingDetailsPage({
 
   const { data: meeting } = await supabase
     .from("meetings")
-    .select(`
+    .select(
+      `
       *,
       group:groups (id, name),
       leader:members!meetings_leader_id_fkey (id, full_name, unique_member_id),
@@ -26,21 +28,37 @@ export default async function AdminMeetingDetailsPage({
       meeting_action_items (*, assigned_member:members(full_name, unique_member_id)),
       meeting_participants (*, member:members(id, full_name, unique_member_id, phone_number)),
       attendance_records (*, member:members(id, full_name, unique_member_id))
-    `)
+    `,
+    )
     .eq("id", id)
     .single();
 
   if (!meeting) notFound();
 
   const group = Array.isArray(meeting.group) ? meeting.group[0] : meeting.group;
-  const leader = Array.isArray(meeting.leader) ? meeting.leader[0] : meeting.leader;
-  const summary = Array.isArray(meeting.meeting_summaries) ? meeting.meeting_summaries[0] : meeting.meeting_summaries;
+  const leader = Array.isArray(meeting.leader)
+    ? meeting.leader[0]
+    : meeting.leader;
+  const summary = Array.isArray(meeting.meeting_summaries)
+    ? meeting.meeting_summaries[0]
+    : meeting.meeting_summaries;
 
   const totalParticipants = meeting.meeting_participants?.length || 0;
-  const completed = meeting.attendance_records?.filter((a: any) => a.status === "COMPLETED").length || 0;
-  const checkedIn = meeting.attendance_records?.filter((a: any) => a.status === "CHECKED_IN").length || 0;
-  const incomplete = meeting.attendance_records?.filter((a: any) => a.status === "INCOMPLETE" || a.status === "CHECKOUT_PENDING").length || 0;
+  const completed =
+    meeting.attendance_records?.filter((a: any) => a.status === "COMPLETED")
+      .length || 0;
+  const checkedIn =
+    meeting.attendance_records?.filter((a: any) => a.status === "CHECKED_IN")
+      .length || 0;
+  const incomplete =
+    meeting.attendance_records?.filter(
+      (a: any) => a.status === "INCOMPLETE" || a.status === "CHECKOUT_PENDING",
+    ).length || 0;
   const absent = totalParticipants - (completed + checkedIn + incomplete);
+
+  const googleMapsUrl = meeting.latitude && meeting.longitude 
+    ? `https://www.google.com/maps/search/?api=1&query=${meeting.latitude},${meeting.longitude}`
+    : null;
 
   return (
     <div className="space-y-6 max-w-5xl animate-fade-in">
@@ -70,44 +88,65 @@ export default async function AdminMeetingDetailsPage({
       </div>
 
       {/* Meta Strip */}
-      <div className="flex flex-wrap gap-6 py-3 border-y border-gs-border text-xs">
+      <div className="flex flex-wrap gap-x-8 gap-y-4 py-3 border-y border-gs-border text-xs">
         <div>
           <span className="text-gs-text-tertiary block text-[11px]">Started</span>
-          <span className="text-gs-text-primary font-mono">
+          <span className="text-gs-text-primary font-mono whitespace-nowrap">
             {formatDateTime(meeting.actual_start_at || meeting.created_at)}
           </span>
         </div>
         <div>
           <span className="text-gs-text-tertiary block text-[11px]">Ended</span>
-          <span className="text-gs-text-primary font-mono">
-            {meeting.actual_end_at ? formatDateTime(meeting.actual_end_at) : "In Progress"}
+          <span className="text-gs-text-primary font-mono whitespace-nowrap">
+            {meeting.actual_end_at
+              ? formatDateTime(meeting.actual_end_at)
+              : "In Progress"}
           </span>
         </div>
-        <div>
-          <span className="text-gs-text-tertiary block text-[11px]">Location</span>
-          <span className="text-gs-text-primary font-mono">
-            {meeting.latitude ? `${meeting.latitude.toFixed(4)}, ${meeting.longitude.toFixed(4)}` : "Not recorded"}
-          </span>
-        </div>
-        <div>
-          <span className="text-gs-text-tertiary block text-[11px]">Radius</span>
-          <span className="text-gs-blue font-mono">{meeting.location_radius_meters}m</span>
+        
+        {/* Administrative Location Area */}
+        
+        
+        {/* Exact GPS and Map Action */}
+        <div className="flex items-center gap-4">
+          <div>
+            <span className="text-gs-text-tertiary block text-[11px]">Location Coordinates</span>
+            <span className="text-gs-text-primary font-mono whitespace-nowrap">
+              {meeting.latitude && meeting.longitude
+                ? `${Number(meeting.latitude).toFixed(4)}, ${Number(meeting.longitude).toFixed(4)}`
+                : "Not recorded"}
+            </span>
+          </div>
+          {googleMapsUrl && (
+            <div className="translate-y-1">
+              <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center justify-center rounded-md border border-gs-border bg-transparent px-3 text-[11px] font-medium transition-colors hover:bg-gs-hover gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50">
+                  <MapPinned className="w-3.5 h-3.5 text-blue-500" />
+                  ካርታ ላይ ይመልከቱ (Open in Map)
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Attendance Summary Strip */}
       <div className="flex items-center gap-6 text-xs">
         <div>
-          <span className="text-2xl font-semibold text-gs-text-primary">{totalParticipants}</span>
+          <span className="text-2xl font-semibold text-gs-text-primary">
+            {totalParticipants}
+          </span>
           <span className="text-gs-text-tertiary ml-1.5">expected</span>
         </div>
         <div>
-          <span className="text-2xl font-semibold text-gs-green">{completed + checkedIn}</span>
+          <span className="text-2xl font-semibold text-gs-green">
+            {completed + checkedIn}
+          </span>
           <span className="text-gs-text-tertiary ml-1.5">present</span>
         </div>
         {incomplete > 0 && (
           <div>
-            <span className="text-2xl font-semibold text-gs-yellow">{incomplete}</span>
+            <span className="text-2xl font-semibold text-gs-yellow">
+              {incomplete}
+            </span>
             <span className="text-gs-text-tertiary ml-1.5">incomplete</span>
           </div>
         )}
@@ -138,7 +177,10 @@ export default async function AdminMeetingDetailsPage({
           {meeting.meeting_decisions && meeting.meeting_decisions.length > 0 ? (
             <div className="space-y-1.5">
               {meeting.meeting_decisions.map((dec: any) => (
-                <div key={dec.id} className="py-2 px-3 rounded-lg bg-gs-surface border border-gs-border text-xs text-gs-text-primary flex items-start gap-2">
+                <div
+                  key={dec.id}
+                  className="py-2 px-3 rounded-lg bg-gs-surface border border-gs-border text-xs text-gs-text-primary flex items-start gap-2"
+                >
                   <span className="text-gs-blue mt-0.5">•</span>
                   <span>{dec.content}</span>
                 </div>
@@ -153,42 +195,52 @@ export default async function AdminMeetingDetailsPage({
       </div>
 
       {/* Action Items */}
-      {meeting.meeting_action_items && meeting.meeting_action_items.length > 0 && (
-        <div>
-          <h2 className="text-xs font-mono font-medium text-gs-text-tertiary uppercase tracking-widest mb-3">
-            Action Items
-          </h2>
-          <div className="rounded-lg border border-gs-border overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-gs-surface text-gs-text-tertiary border-b border-gs-border text-[10px] font-mono uppercase tracking-wider">
-                <tr>
-                  <th className="py-2 px-4 font-medium">Description</th>
-                  <th className="py-2 px-3 font-medium">Assignee</th>
-                  <th className="py-2 px-3 font-medium">Due</th>
-                  <th className="py-2 px-3 font-medium text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gs-border">
-                {meeting.meeting_action_items.map((ai: any) => {
-                  const assignee = Array.isArray(ai.assigned_member) ? ai.assigned_member[0] : ai.assigned_member;
-                  return (
-                    <tr key={ai.id} className="hover:bg-gs-hover transition-colors">
-                      <td className="py-2.5 px-4 text-gs-text-primary">{ai.description}</td>
-                      <td className="py-2.5 px-3 text-gs-text-secondary">
-                        {assignee ? assignee.full_name : "Unassigned"}
-                      </td>
-                      <td className="py-2.5 px-3 text-gs-text-secondary font-mono">{formatDate(ai.due_date)}</td>
-                      <td className="py-2.5 px-3 text-right">
-                        <Badge status={ai.status} variant="status" />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {meeting.meeting_action_items &&
+        meeting.meeting_action_items.length > 0 && (
+          <div>
+            <h2 className="text-xs font-mono font-medium text-gs-text-tertiary uppercase tracking-widest mb-3">
+              Action Items
+            </h2>
+            <div className="rounded-lg border border-gs-border overflow-hidden">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gs-surface text-gs-text-tertiary border-b border-gs-border text-[10px] font-mono uppercase tracking-wider">
+                  <tr>
+                    <th className="py-2 px-4 font-medium">Description</th>
+                    <th className="py-2 px-3 font-medium">Assignee</th>
+                    <th className="py-2 px-3 font-medium">Due</th>
+                    <th className="py-2 px-3 font-medium text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gs-border">
+                  {meeting.meeting_action_items.map((ai: any) => {
+                    const assignee = Array.isArray(ai.assigned_member)
+                      ? ai.assigned_member[0]
+                      : ai.assigned_member;
+                    return (
+                      <tr
+                        key={ai.id}
+                        className="hover:bg-gs-hover transition-colors"
+                      >
+                        <td className="py-2.5 px-4 text-gs-text-primary">
+                          {ai.description}
+                        </td>
+                        <td className="py-2.5 px-3 text-gs-text-secondary">
+                          {assignee ? assignee.full_name : "Unassigned"}
+                        </td>
+                        <td className="py-2.5 px-3 text-gs-text-secondary font-mono">
+                          {formatDate(ai.due_date)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <Badge status={ai.status} variant="status" />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* Participant Attendance */}
       <div>
@@ -212,10 +264,13 @@ export default async function AdminMeetingDetailsPage({
                 {meeting.meeting_participants?.map((p: any) => {
                   const mem = Array.isArray(p.member) ? p.member[0] : p.member;
                   const att = meeting.attendance_records?.find(
-                    (a: any) => a.member_id === p.member_id
+                    (a: any) => a.member_id === p.member_id,
                   );
                   return (
-                    <tr key={p.id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={p.id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-2.5 px-4 font-mono font-medium text-gs-blue">
                         {mem?.unique_member_id}
                       </td>
@@ -226,13 +281,20 @@ export default async function AdminMeetingDetailsPage({
                         {att?.check_in_method || "—"}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-gs-text-secondary">
-                        {att?.check_in_at ? formatDateTime(att.check_in_at) : "—"}
+                        {att?.check_in_at
+                          ? formatDateTime(att.check_in_at)
+                          : "—"}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-gs-text-secondary">
-                        {att?.check_out_at ? formatDateTime(att.check_out_at) : "—"}
+                        {att?.check_out_at
+                          ? formatDateTime(att.check_out_at)
+                          : "—"}
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        <Badge status={att?.status || "INVITED"} variant="status" />
+                        <Badge
+                          status={att?.status || "INVITED"}
+                          variant="status"
+                        />
                       </td>
                     </tr>
                   );

@@ -52,6 +52,14 @@ export interface Profile {
   full_name: string;
   unique_member_id: string | null;
   phone_number: string | null;
+
+  grandfather_name?: string | null;
+  gender?: string | null;
+  age?: number | null;
+  ethnicity?: string | null;
+  membership_year?: string | null;
+  membership_level?: string | null;
+
   role: UserRole;
   status: MemberStatus;
   created_at: string;
@@ -64,6 +72,14 @@ export interface Member {
   full_name: string;
   unique_member_id: string;
   phone_number: string | null;
+
+  grandfather_name?: string | null;
+  gender?: string | null;
+  age?: number | null;
+  ethnicity?: string | null;
+  membership_year?: string | null;
+  membership_level?: string | null;
+
   status: MemberStatus;
   created_at: string;
   updated_at: string;
@@ -73,7 +89,18 @@ export interface Group {
   id: string;
   name: string;
   description: string | null;
+
+  subcity?: string | null;
+  woreda?: string | null;
+  union_name?: string | null;
+  family_type?: string | null;
+
   status: GroupStatus;
+  default_region?: string | null;
+  default_city?: string | null;
+  default_sub_city?: string | null;
+  default_woreda?: string | null;
+  default_kebele?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -155,6 +182,13 @@ export interface Meeting {
   actual_start_at: string | null;
   actual_end_at: string | null;
   status: MeetingStatus;
+  region?: string | null;
+  city?: string | null;
+  sub_city?: string | null;
+  woreda?: string | null;
+  kebele?: string | null;
+  location_source?: string | null;
+  location_resolved_at?: string | null;
   created_at: string;
   updated_at: string;
   group?: Group;

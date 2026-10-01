@@ -22,17 +22,20 @@ interface AttendanceParticipationProps {
   members: MemberRecord[];
 }
 
-export function AttendanceParticipation({ members }: AttendanceParticipationProps) {
+export function AttendanceParticipation({
+  members,
+}: AttendanceParticipationProps) {
   const { t, language } = useLanguage();
 
   // Early state — no meetings have started yet, so all members have 0 expected
-  const hasAnyData = members.some(m => m.totalExpected > 0);
+  const hasAnyData = members.some((m) => m.totalExpected > 0);
 
   // Sort members: most reliable at top, needs attention at bottom
   const sortedMembers = useMemo(() => {
     return [...members].sort((a, b) => {
       // If no data, sort alphabetically
-      if (a.totalExpected === 0 && b.totalExpected === 0) return a.name.localeCompare(b.name);
+      if (a.totalExpected === 0 && b.totalExpected === 0)
+        return a.name.localeCompare(b.name);
       // Members with data first
       if (a.totalExpected === 0) return 1;
       if (b.totalExpected === 0) return -1;
@@ -43,7 +46,7 @@ export function AttendanceParticipation({ members }: AttendanceParticipationProp
   // Group members by their groups
   const groupedMembers = useMemo(() => {
     const map = new Map<string, MemberRecord[]>();
-    members.forEach(m => {
+    members.forEach((m) => {
       const list = map.get(m.groupName) || [];
       list.push(m);
       map.set(m.groupName, list);
@@ -75,20 +78,23 @@ export function AttendanceParticipation({ members }: AttendanceParticipationProp
             <h3 className="text-[11px] font-bold text-gs-text-secondary uppercase tracking-widest mb-3 flex items-center gap-2">
               <Circle size={8} weight="fill" className="text-gs-blue" />
               {groupName}
-              <span className="text-gs-text-tertiary font-mono">({groupMembers.length})</span>
+              <span className="text-gs-text-tertiary font-mono">
+                ({groupMembers.length})
+              </span>
             </h3>
-            
+
             <div className="space-y-1">
-              {groupMembers.map(m => {
+              {groupMembers.map((m) => {
                 // Determine status styling based on real data
                 const hasData = m.totalExpected > 0;
                 const pct = m.attendancePercent;
-                
+
                 let statusColor = "text-gs-text-tertiary";
                 let bgColor = "";
-                let statusLabel = language === "AM" ? "ገና ያልጀመረ" : "Awaiting first session";
+                let statusLabel =
+                  language === "AM" ? "ገና ያልጀመረ" : "Awaiting first session";
                 let StatusIcon = Minus;
-                
+
                 if (hasData) {
                   if (pct >= 85) {
                     statusColor = "text-gs-success";
@@ -109,8 +115,8 @@ export function AttendanceParticipation({ members }: AttendanceParticipationProp
                 }
 
                 return (
-                  <div 
-                    key={m.id} 
+                  <div
+                    key={m.id}
                     className="flex items-center justify-between group py-2 px-2 -mx-2 rounded-lg hover:bg-gs-bg transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -119,8 +125,8 @@ export function AttendanceParticipation({ members }: AttendanceParticipationProp
                         {m.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <Link 
-                          href={`/admin/members/${m.id}`} 
+                        <Link
+                          href={`/admin/members/${m.id}`}
                           className="text-[13px] font-semibold text-gs-text-primary group-hover:text-gs-blue transition-colors truncate block"
                         >
                           {m.name}
@@ -130,8 +136,10 @@ export function AttendanceParticipation({ members }: AttendanceParticipationProp
                         </span>
                       </div>
                     </div>
-                    
-                    <div className={`flex items-center gap-1.5 text-[12px] font-medium ${statusColor} ${bgColor} px-2 py-0.5 rounded-md shrink-0`}>
+
+                    <div
+                      className={`flex items-center gap-1.5 text-[12px] font-medium ${statusColor} ${bgColor} px-2 py-0.5 rounded-md shrink-0`}
+                    >
                       {hasData && <StatusIcon size={12} weight="bold" />}
                       <span>{statusLabel}</span>
                     </div>
@@ -148,10 +156,9 @@ export function AttendanceParticipation({ members }: AttendanceParticipationProp
         <div className="mt-6 pt-4 border-t border-gs-border/40">
           <div className="bg-gs-bg/70 border border-gs-border/40 rounded-lg p-4 text-center">
             <p className="text-[13px] text-gs-text-secondary">
-              {language === "AM" 
+              {language === "AM"
                 ? "ስብሰባዎች ሲጀምሩ የአባላት ተሳትፎ መረጃ እዚህ ይታያል።"
-                : "Member participation data will populate once meetings begin."
-              }
+                : "Member participation data will populate once meetings begin."}
             </p>
           </div>
         </div>

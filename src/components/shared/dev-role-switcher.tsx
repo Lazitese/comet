@@ -6,13 +6,14 @@ import { ShieldCheck, UserCheck, Smartphone, Sparkles, X } from "lucide-react";
 
 export function DevRoleSwitcher() {
   // CRITICAL ARCHITECTURE RULE 5: Strictly gated to development/demo mode
-  const isDev = process.env.NODE_ENV === "development" || typeof window !== "undefined";
+  const isDev =
+    process.env.NODE_ENV === "development" || typeof window !== "undefined";
   const [isOpen, setIsOpen] = useState(false);
   const [activeRole, setActiveRole] = useState<string>("admin");
   const router = useRouter();
 
   useEffect(() => {
-    const saved = localStorage.getItem("govsync_demo_role") || "admin";
+    const saved = localStorage.getItem("comet_demo_role") || "admin";
     setActiveRole(saved);
   }, []);
 
@@ -20,7 +21,7 @@ export function DevRoleSwitcher() {
 
   const handleSwitch = (role: string, targetPath: string) => {
     setActiveRole(role);
-    localStorage.setItem("govsync_demo_role", role);
+    localStorage.setItem("comet_demo_role", role);
     router.push(targetPath);
     setIsOpen(false);
   };
@@ -53,8 +54,12 @@ export function DevRoleSwitcher() {
             >
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <div>
-                <div className="font-semibold text-slate-100">Super Admin Portal</div>
-                <div className="text-[10px] text-slate-400">Executive dashboard & registry</div>
+                <div className="font-semibold text-slate-100">
+                  Super Admin Portal
+                </div>
+                <div className="text-[10px] text-slate-400">
+                  Executive dashboard & registry
+                </div>
               </div>
             </button>
 
@@ -68,8 +73,12 @@ export function DevRoleSwitcher() {
             >
               <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <div>
-                <div className="font-semibold text-slate-100">Group Leader Studio</div>
-                <div className="text-[10px] text-slate-400">Tigist Abebe (Addis Unity)</div>
+                <div className="font-semibold text-slate-100">
+                  Group Leader Studio
+                </div>
+                <div className="text-[10px] text-slate-400">
+                  Tigist Abebe (Addis Unity)
+                </div>
               </div>
             </button>
 
@@ -83,8 +92,12 @@ export function DevRoleSwitcher() {
             >
               <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
               <div>
-                <div className="font-semibold text-slate-100">Member Mobile View</div>
-                <div className="text-[10px] text-slate-400">Almaz Kebede (QR & GPS)</div>
+                <div className="font-semibold text-slate-100">
+                  Member Mobile View
+                </div>
+                <div className="text-[10px] text-slate-400">
+                  Almaz Kebede (QR & GPS)
+                </div>
               </div>
             </button>
           </div>

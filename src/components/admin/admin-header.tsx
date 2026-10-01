@@ -53,10 +53,16 @@ export function AdminHeader() {
   // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+      if (
+        notifRef.current &&
+        !notifRef.current.contains(event.target as Node)
+      ) {
         setShowNotifications(false);
       }
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
         setShowProfile(false);
       }
     }
@@ -124,14 +130,10 @@ export function AdminHeader() {
     loadData();
   }, []);
 
-  const unreadCount = notifications.filter(
-    (n) => n.status !== "READ"
-  ).length;
+  const unreadCount = notifications.filter((n) => n.status !== "READ").length;
 
   const markAllAsRead = async () => {
-    setNotifications((prev) =>
-      prev.map((n) => ({ ...n, status: "READ" }))
-    );
+    setNotifications((prev) => prev.map((n) => ({ ...n, status: "READ" })));
     try {
       const supabase = createClient();
       await supabase
@@ -145,7 +147,7 @@ export function AdminHeader() {
 
   const markOneAsRead = async (id: string) => {
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, status: "READ" } : n))
+      prev.map((n) => (n.id === id ? { ...n, status: "READ" } : n)),
     );
     try {
       const supabase = createClient();
@@ -196,20 +198,22 @@ export function AdminHeader() {
       case "REPORT_SUBMITTED":
         return <ClipboardText size={16} className="text-gs-blue shrink-0" />;
       case "TOPIC_PUBLISHED":
-        return <ChatCircleText size={16} className="text-gs-success shrink-0" />;
+        return (
+          <ChatCircleText size={16} className="text-gs-success shrink-0" />
+        );
       default:
         return <UsersFour size={16} className="text-gs-warning shrink-0" />;
     }
   };
 
   return (
-    <header className="h-16 border-b border-gs-border bg-gs-surface sticky top-0 z-20 px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-xs">
+    <header className="print:hidden h-16 border-b border-gs-border bg-gs-surface sticky top-0 z-20 px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-xs">
       {/* Left: Brand Logo (mobile) + Page title */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex md:hidden items-center justify-center">
           <Image
-            src="/images/prosperity-party-seeklogo.png"
-            alt="Prosperity Party - COMET"
+            src="/images/comet-logo.png"
+            alt="COMET Logo"
             width={30}
             height={30}
             className="w-full h-full object-contain"
@@ -223,7 +227,7 @@ export function AdminHeader() {
           <p className="hidden md:block text-[10.5px] text-gs-text-secondary truncate">
             {language === "AM"
               ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
-              : "Prosperity Party Akaki Kality Sub-City Women's Wing"}
+              : "COMET Logo Akaki Kality Sub-City Women's Wing"}
           </p>
         </div>
       </div>
@@ -329,7 +333,9 @@ export function AdminHeader() {
                         key={item.id}
                         onClick={() => markOneAsRead(item.id)}
                         className={`p-3 text-xs transition-colors cursor-pointer flex gap-3 items-start ${
-                          isUnread ? "bg-gs-blue/5 hover:bg-gs-blue/10" : "hover:bg-gs-hover"
+                          isUnread
+                            ? "bg-gs-blue/5 hover:bg-gs-blue/10"
+                            : "hover:bg-gs-hover"
                         }`}
                       >
                         <div className="p-1.5 rounded-md bg-gs-bg border border-gs-border shrink-0 mt-0.5">
@@ -339,7 +345,9 @@ export function AdminHeader() {
                           <div className="flex items-center justify-between gap-1">
                             <h4
                               className={`text-xs font-semibold truncate ${
-                                isUnread ? "text-gs-blue" : "text-gs-text-primary"
+                                isUnread
+                                  ? "text-gs-blue"
+                                  : "text-gs-text-primary"
                               }`}
                             >
                               {item.title}
@@ -408,7 +416,10 @@ export function AdminHeader() {
                       <ShieldCheck size={11} weight="bold" />
                       <span>{userProfile.role}</span>
                     </span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-gs-success" title="Online" />
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-gs-success"
+                      title="Online"
+                    />
                   </div>
                 </div>
               </div>
@@ -421,7 +432,7 @@ export function AdminHeader() {
                 <div className="text-gs-text-tertiary">
                   {language === "AM"
                     ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
-                    : "Prosperity Party Akaki Kality Sub-City Women's Wing"}
+                    : "COMET Logo Akaki Kality Sub-City Women's Wing"}
                 </div>
               </div>
 
@@ -429,8 +440,12 @@ export function AdminHeader() {
               <div className="p-2 rounded-lg bg-gs-bg border border-gs-border flex items-center gap-2 text-[10px] text-gs-text-secondary my-1">
                 <Database size={13} className="text-gs-success shrink-0" />
                 <div className="truncate">
-                  <span className="font-bold text-gs-success">Supabase Live</span>
-                  <span className="text-gs-text-tertiary ml-1">• mplsbaioqeyqzwoxwkyo</span>
+                  <span className="font-bold text-gs-success">
+                    Supabase Live
+                  </span>
+                  <span className="text-gs-text-tertiary ml-1">
+                    • mplsbaioqeyqzwoxwkyo
+                  </span>
                 </div>
               </div>
 

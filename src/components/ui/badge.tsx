@@ -2,11 +2,21 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "default" | "secondary" | "outline" | "success" | "warning" | "danger" | "status";
+  variant?:
+    | "default"
+    | "secondary"
+    | "outline"
+    | "success"
+    | "warning"
+    | "danger"
+    | "status";
   status?: string;
 }
 
-const statusConfig: Record<string, { dot: string; text: string; label?: string }> = {
+const statusConfig: Record<
+  string,
+  { dot: string; text: string; label?: string }
+> = {
   ACTIVE: { dot: "bg-gs-green", text: "text-gs-green" },
   COMPLETED: { dot: "bg-gs-green", text: "text-gs-green" },
   CHECKED_IN: { dot: "bg-gs-green", text: "text-gs-green" },
@@ -33,7 +43,13 @@ const statusConfig: Record<string, { dot: string; text: string; label?: string }
   DRAFT: { dot: "bg-gs-text-tertiary", text: "text-gs-text-tertiary" },
 };
 
-export function Badge({ className, variant = "default", status, children, ...props }: BadgeProps) {
+export function Badge({
+  className,
+  variant = "default",
+  status,
+  children,
+  ...props
+}: BadgeProps) {
   // Status badge: dot + label
   if (variant === "status" && status) {
     const cfg = statusConfig[status.toUpperCase()] || {
@@ -45,7 +61,7 @@ export function Badge({ className, variant = "default", status, children, ...pro
         className={cn(
           "inline-flex items-center gap-1.5 text-[11px] font-medium",
           cfg.text,
-          className
+          className,
         )}
         {...props}
       >
@@ -69,7 +85,7 @@ export function Badge({ className, variant = "default", status, children, ...pro
       className={cn(
         "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium",
         variants[variant] || variants.default,
-        className
+        className,
       )}
       {...props}
     >

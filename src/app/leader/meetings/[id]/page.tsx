@@ -14,7 +14,8 @@ export default async function LeaderLiveMeetingPage({
 
   const { data: meeting } = await supabase
     .from("meetings")
-    .select(`
+    .select(
+      `
       *,
       group:groups (id, name),
       leader:members!meetings_leader_id_fkey (id, full_name, unique_member_id),
@@ -23,7 +24,8 @@ export default async function LeaderLiveMeetingPage({
       meeting_summaries (*),
       meeting_decisions (*),
       meeting_action_items (*)
-    `)
+    `,
+    )
     .eq("id", id)
     .single();
 
@@ -32,13 +34,11 @@ export default async function LeaderLiveMeetingPage({
   }
 
   const group = Array.isArray(meeting.group) ? meeting.group[0] : meeting.group;
-  const leader = Array.isArray(meeting.leader) ? meeting.leader[0] : meeting.leader;
+  const leader = Array.isArray(meeting.leader)
+    ? meeting.leader[0]
+    : meeting.leader;
 
   return (
-    <LiveMeetingStudio
-      initialMeeting={meeting}
-      group={group}
-      leader={leader}
-    />
+    <LiveMeetingStudio initialMeeting={meeting} group={group} leader={leader} />
   );
 }

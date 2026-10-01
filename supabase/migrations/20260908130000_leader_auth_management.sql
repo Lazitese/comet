@@ -45,7 +45,7 @@ BEGIN
       email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
       created_at, updated_at, confirmation_token
     ) VALUES (
-      target_user_id, '00000000-0000-00-00-00-00-00000000-0000',
+      target_user_id, '00000000-0000-0000-0000-000000000000',
       'authenticated', 'authenticated', auth_email, hashed_pwd,
       now_ts, '{"provider":"email","providers":["email"]}'::jsonb,
       jsonb_build_object('full_name', p_full_name, 'phone_number', clean_phone),

@@ -9,10 +9,12 @@ export default async function AdminTopicsPage() {
   // Fetch all discussion topics
   const { data: topics } = await supabase
     .from("discussion_topics")
-    .select(`
+    .select(
+      `
       *,
       discussion_reports (id, status, report_date)
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   return <TopicsClientView initialTopics={topics || []} />;

@@ -14,7 +14,8 @@ export default async function AdminReportsPage({
   // Fetch reports with related family group and topic
   let query = supabase
     .from("discussion_reports")
-    .select(`
+    .select(
+      `
       *,
       group:groups (
         id,
@@ -27,7 +28,8 @@ export default async function AdminReportsPage({
         title,
         round_name
       )
-    `)
+    `,
+    )
     .order("report_date", { ascending: false });
 
   if (topic_id) {

@@ -1,5 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +31,8 @@ export default async function LeaderDashboardPage() {
   // 1. Fetch Group A (Default Demo Leader: Tigist Abebe, Addis Unity Circle)
   const { data: group } = await supabase
     .from("groups")
-    .select(`
+    .select(
+      `
       id,
       name,
       description,
@@ -40,12 +47,13 @@ export default async function LeaderDashboardPage() {
         ends_at,
         member:members (id, full_name, unique_member_id, phone_number, status)
       )
-    `)
+    `,
+    )
     .eq("name", "Addis Unity Women Circle")
     .single();
 
   const activeLeaderAssign = group?.group_leadership_assignments?.find(
-    (la: { ends_at: string | null }) => la.ends_at === null
+    (la: { ends_at: string | null }) => la.ends_at === null,
   );
   const leaderMember = Array.isArray(activeLeaderAssign?.member)
     ? activeLeaderAssign.member[0]
@@ -54,18 +62,22 @@ export default async function LeaderDashboardPage() {
   const activeMembers =
     group?.member_group_assignments
       ?.filter((mga: { ends_at: string | null }) => mga.ends_at === null)
-      ?.map((mga: any) => (Array.isArray(mga.member) ? mga.member[0] : mga.member)) || [];
+      ?.map((mga: any) =>
+        Array.isArray(mga.member) ? mga.member[0] : mga.member,
+      ) || [];
 
   // 2. Fetch expected occurrences for this group
   const { data: occurrences } = await supabase
     .from("meeting_occurrences")
-    .select(`
+    .select(
+      `
       id,
       expected_start_at,
       expected_end_at,
       status,
       schedule:meeting_schedules (title)
-    `)
+    `,
+    )
     .eq("group_id", group?.id)
     .in("status", ["UPCOMING", "DUE", "ACTIVE"])
     .order("expected_start_at", { ascending: true })
@@ -74,14 +86,16 @@ export default async function LeaderDashboardPage() {
   // 3. Fetch active meeting if one is currently in progress
   const { data: activeMeetings } = await supabase
     .from("meetings")
-    .select(`
+    .select(
+      `
       id,
       title,
       actual_start_at,
       status,
       attendance_records (id, status),
       meeting_participants (id)
-    `)
+    `,
+    )
     .eq("group_id", group?.id)
     .in("status", ["ACTIVE", "CHECKOUT_PENDING"])
     .order("created_at", { ascending: false });
@@ -105,7 +119,8 @@ export default async function LeaderDashboardPage() {
                 {group?.name || "Addis Unity Women Circle"}
               </h1>
               <p className="text-xs text-slate-300 mt-1">
-                Leader: <strong>{leaderMember?.full_name || "Tigist Abebe"}</strong> (
+                Leader:{" "}
+                <strong>{leaderMember?.full_name || "Tigist Abebe"}</strong> (
                 {leaderMember?.unique_member_id || "MEM-1001"})
               </p>
             </div>
@@ -113,7 +128,9 @@ export default async function LeaderDashboardPage() {
             <div className="flex items-center gap-3">
               <div className="text-right">
                 <div className="text-[11px] text-slate-400">Active Members</div>
-                <div className="text-xl font-bold text-white font-mono">{activeMembers.length}</div>
+                <div className="text-xl font-bold text-white font-mono">
+                  {activeMembers.length}
+                </div>
               </div>
             </div>
           </div>
@@ -133,10 +150,14 @@ export default async function LeaderDashboardPage() {
                   <span className="text-sm font-bold text-white">
                     LIVE SESSION IN PROGRESS: {currentActiveMeeting.title}
                   </span>
-                  <Badge status={currentActiveMeeting.status} variant="status" />
+                  <Badge
+                    status={currentActiveMeeting.status}
+                    variant="status"
+                  />
                 </div>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  Started {formatTime(currentActiveMeeting.actual_start_at)} • Attendance Window Open
+                  Started {formatTime(currentActiveMeeting.actual_start_at)} •
+                  Attendance Window Open
                 </p>
               </div>
             </div>
@@ -169,7 +190,9 @@ export default async function LeaderDashboardPage() {
       <div className="space-y-3">
         {occurrences && occurrences.length > 0 ? (
           occurrences.map((occ) => {
-            const schedule = Array.isArray(occ.schedule) ? occ.schedule[0] : occ.schedule;
+            const schedule = Array.isArray(occ.schedule)
+              ? occ.schedule[0]
+              : occ.schedule;
             return (
               <Card key={occ.id} className="glass-panel border-slate-800">
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -178,7 +201,11 @@ export default async function LeaderDashboardPage() {
                       <span className="font-bold text-sm text-slate-100">
                         {schedule?.title || "Regular Weekly Meeting"}
                       </span>
-                      <Badge status={occ.status} variant="status" className="text-[10px]" />
+                      <Badge
+                        status={occ.status}
+                        variant="status"
+                        className="text-[10px]"
+                      />
                     </div>
                     <div className="flex items-center gap-3 text-xs text-slate-400 font-mono">
                       <span className="flex items-center gap-1 text-amber-300">
@@ -214,25 +241,33 @@ export default async function LeaderDashboardPage() {
             <span>Group Member Roster ({activeMembers.length} Members)</span>
           </CardTitle>
           <CardDescription>
-            These members will be automatically snapshotted when you start a session.
+            These members will be automatically snapshotted when you start a
+            session.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <div className="divide-y divide-slate-800/60 text-xs">
             {activeMembers.map((m: any) => (
-              <div key={m.id} className="py-3 px-6 flex items-center justify-between hover:bg-slate-900/40">
+              <div
+                key={m.id}
+                className="py-3 px-6 flex items-center justify-between hover:bg-slate-900/40"
+              >
                 <div className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-slate-300 text-[11px]">
                     {m.full_name?.charAt(0)}
                   </div>
                   <div>
-                    <span className="font-semibold text-slate-200">{m.full_name}</span>
+                    <span className="font-semibold text-slate-200">
+                      {m.full_name}
+                    </span>
                     <span className="text-[11px] text-slate-400 font-mono ml-2">
                       {m.phone_number || "No Phone"}
                     </span>
                   </div>
                 </div>
-                <span className="font-mono text-emerald-400 text-xs">{m.unique_member_id}</span>
+                <span className="font-mono text-emerald-400 text-xs">
+                  {m.unique_member_id}
+                </span>
               </div>
             ))}
           </div>

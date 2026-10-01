@@ -66,8 +66,8 @@ export function FocusedDashboard({
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-white p-1 border border-gs-border/80 shadow-xs shrink-0 flex items-center justify-center">
               <Image
-                src="/images/prosperity-party-seeklogo.png"
-                alt="Prosperity Party Logo"
+                src="/images/comet-logo.png"
+                alt="COMET Logo"
                 width={40}
                 height={40}
                 className="w-full h-full object-contain"
@@ -75,14 +75,20 @@ export function FocusedDashboard({
               />
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gs-blue/10 text-gs-blue border border-gs-blue/20">
-              {language === "AM" ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ" : "Prosperity Party Akaki Kality Sub-City Women's Wing"}
+              {language === "AM"
+                ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
+                : "COMET Logo Akaki Kality Sub-City Women's Wing"}
             </span>
           </div>
 
           <div className="flex items-center gap-2 pt-1">
-            <span className="text-xs font-bold text-gs-blue uppercase tracking-wider font-mono">COMET</span>
+            <span className="text-xs font-bold text-gs-blue uppercase tracking-wider font-mono">
+              COMET
+            </span>
             <span className="text-xs text-gs-text-tertiary">•</span>
-            <span className="text-xs text-gs-text-secondary">Coordination & Meeting Execution Technology</span>
+            <span className="text-xs text-gs-text-secondary">
+              Coordination & Meeting Execution Technology
+            </span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-gs-blue font-benaiah tracking-tight">
@@ -145,7 +151,9 @@ export function FocusedDashboard({
             {membersCount}
           </div>
           <div className="text-[11px] text-gs-text-tertiary mt-1">
-            {language === "AM" ? "ዒላማ፦ 11 - 35 በቤተሰብ" : "Target 11–35 per family"}
+            {language === "AM"
+              ? "ዒላማ፦ 11 - 35 በቤተሰብ"
+              : "Target 11–35 per family"}
           </div>
         </div>
 
@@ -188,10 +196,14 @@ export function FocusedDashboard({
           <div className="flex items-center justify-between pb-3 border-b border-gs-border/60">
             <div>
               <h2 className="text-base font-bold text-gs-blue font-benaiah">
-                {language === "AM" ? "የብልጽግና ቤተሰቦች ሁኔታ" : "Prosperity Families Status"}
+                {language === "AM"
+                  ? "የብልጽግና ቤተሰቦች ሁኔታ"
+                  : "Prosperity Families Status"}
               </h2>
               <p className="text-xs text-gs-text-secondary">
-                {language === "AM" ? "የቡድኖች አባላት እና የአመራር መረጃ" : "Family circles, leadership & schedules"}
+                {language === "AM"
+                  ? "የቡድኖች አባላት እና የአመራር መረጃ"
+                  : "Family circles, leadership & schedules"}
               </p>
             </div>
 
@@ -223,7 +235,8 @@ export function FocusedDashboard({
                   <div className="flex items-center gap-3 text-xs text-gs-text-secondary">
                     <span className="flex items-center gap-1 text-gs-text-tertiary">
                       <User size={13} />
-                      {fam.leaderName || (language === "AM" ? "ሰብሳቢ አልተመደበም" : "No leader")}
+                      {fam.leaderName ||
+                        (language === "AM" ? "ሰብሳቢ አልተመደበም" : "No leader")}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1 text-gs-text-tertiary">
@@ -261,10 +274,14 @@ export function FocusedDashboard({
           <div className="flex items-center justify-between pb-3 border-b border-gs-border/60">
             <div>
               <h2 className="text-base font-bold text-gs-blue font-benaiah">
-                {language === "AM" ? "የቅርብ ጊዜ የገቡ ሪፖርቶች" : "Recent Submitted Reports"}
+                {language === "AM"
+                  ? "የቅርብ ጊዜ የገቡ ሪፖርቶች"
+                  : "Recent Submitted Reports"}
               </h2>
               <p className="text-xs text-gs-text-secondary">
-                {language === "AM" ? "በቢጋሩ መሰረት የቀረቡ ሪፖርቶች" : "Official reports per format"}
+                {language === "AM"
+                  ? "በቢጋሩ መሰረት የቀረቡ ሪፖርቶች"
+                  : "Official reports per format"}
               </p>
             </div>
 
@@ -282,12 +299,17 @@ export function FocusedDashboard({
               <div className="py-12 text-center text-gs-text-tertiary">
                 <ClipboardText size={36} className="mx-auto mb-2 opacity-50" />
                 <p className="text-xs">
-                  {language === "AM" ? "እስካሁን ምንም ሪፖርት አልቀረበም።" : "No submitted reports yet."}
+                  {language === "AM"
+                    ? "እስካሁን ምንም ሪፖርት አልቀረበም።"
+                    : "No submitted reports yet."}
                 </p>
               </div>
             ) : (
               recentReports.map((rep) => (
-                <div key={rep.id} className="py-3.5 space-y-1.5 first:pt-1 last:pb-1">
+                <div
+                  key={rep.id}
+                  className="py-3.5 space-y-1.5 first:pt-1 last:pb-1"
+                >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-gs-text-primary text-[13px] font-benaiah">
                       {rep.familyName}
@@ -304,14 +326,17 @@ export function FocusedDashboard({
                   <div className="flex items-center justify-between text-xs text-gs-text-secondary pt-1">
                     <span>
                       {language === "AM" ? "ተሳትፎ፦" : "Attendance:"}{" "}
-                      <b className="text-gs-success">{rep.discussedCount}</b> / {rep.totalCount}
+                      <b className="text-gs-success">{rep.discussedCount}</b> /{" "}
+                      {rep.totalCount}
                     </span>
 
                     <Link
                       href={`/admin/reports/${rep.id}`}
                       className="text-xs font-bold text-gs-blue hover:underline inline-flex items-center gap-1"
                     >
-                      <span>{language === "AM" ? "ሰነዱን ይመልከቱ" : "View Doc"}</span>
+                      <span>
+                        {language === "AM" ? "ሰነዱን ይመልከቱ" : "View Doc"}
+                      </span>
                       <span>→</span>
                     </Link>
                   </div>

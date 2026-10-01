@@ -40,16 +40,25 @@ export default async function AdminAuditPage() {
             <tbody className="divide-y divide-gs-border">
               {auditEvents && auditEvents.length > 0 ? (
                 auditEvents.map((event) => {
-                  const isError = event.event_type.includes("FAILED") || event.event_type.includes("ERROR");
+                  const isError =
+                    event.event_type.includes("FAILED") ||
+                    event.event_type.includes("ERROR");
                   return (
-                    <tr key={event.id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={event.id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-2.5 px-4 font-mono text-gs-text-secondary">
                         {formatDateTime(event.created_at)}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-medium ${
-                          isError ? "bg-gs-red/10 text-gs-red" : "bg-gs-blue/10 text-gs-blue"
-                        }`}>
+                        <span
+                          className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-medium ${
+                            isError
+                              ? "bg-gs-red/10 text-gs-red"
+                              : "bg-gs-blue/10 text-gs-blue"
+                          }`}
+                        >
                           {event.event_type}
                         </span>
                       </td>
@@ -67,7 +76,10 @@ export default async function AdminAuditPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gs-text-tertiary">
+                  <td
+                    colSpan={5}
+                    className="py-8 text-center text-gs-text-tertiary"
+                  >
                     No audit events recorded.
                   </td>
                 </tr>

@@ -9,6 +9,13 @@ export async function createMemberAction(formData: {
   phone?: string;
   groupId?: string;
   uniqueMemberId?: string;
+  grandfatherName?: string;
+  gender?: string;
+  age?: number;
+  ethnicity?: string;
+  membershipYear?: string;
+  membershipLevel?: string;
+  roleInFamily?: string;
 }) {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -24,6 +31,12 @@ export async function createMemberAction(formData: {
     .from("members")
     .insert({
       full_name: formData.fullName,
+      grandfather_name: formData.grandfatherName || null,
+      gender: formData.gender || null,
+      age: formData.age || null,
+      ethnicity: formData.ethnicity || null,
+      membership_year: formData.membershipYear || null,
+      membership_level: formData.membershipLevel || null,
       unique_member_id: uniqueId,
       phone_number: formData.phone || null,
       status: "ACTIVE",
@@ -162,7 +175,7 @@ export async function updateMemberStatusAction(
   return { success: true };
 }
 
-export async function createGroupAction(params: { name: string; description?: string }) {
+export async function createGroupAction(params: { name: string; description?: string; subcity?: string; woreda?: string; unionName?: string; familyType?: string; }) {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   const actorId = userData.user?.id || null;
@@ -172,6 +185,10 @@ export async function createGroupAction(params: { name: string; description?: st
     .insert({
       name: params.name,
       description: params.description || null,
+      subcity: params.subcity || null,
+      woreda: params.woreda || null,
+      union_name: params.unionName || null,
+      family_type: params.familyType || null,
       status: "ACTIVE",
     })
     .select()
@@ -301,4 +318,31 @@ export async function createScheduleAction(params: {
 
   revalidatePath("/admin/schedules");
   return { success: true, schedule: sched };
+}
+
+export async function deleteMemberAction(memberId: string) {
+  try {
+    const supabase = await createClient();
+    if (!memberId) return { success: false, error: "Member ID is required" };
+
+    // Clean up dependent child rows
+    await supabase.from("group_leadership_assignments").delete().eq("member_id", memberId);
+    await supabase.from("member_group_assignments").delete().eq("member_id", memberId);
+    await supabase.from("attendance_records").delete().eq("member_id", memberId);
+    await supabase.from("identity_enrollments").delete().eq("member_id", memberId);
+
+    const { error } = await supabase.from("members").delete().eq("id", memberId);
+    if (error) {
+      console.error("deleteMemberAction error:", error);
+      return { success: false, error: error.message };
+    }
+
+    revalidatePath("/admin/members");
+    revalidatePath("/admin/families");
+    revalidatePath("/admin/dashboard");
+    return { success: true };
+  } catch (err: any) {
+    console.error("deleteMemberAction exception:", err);
+    return { success: false, error: err?.message || "Failed to delete member" };
+  }
 }

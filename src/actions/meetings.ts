@@ -13,6 +13,12 @@ export async function startMeetingAction(params: {
   latitude?: number | null;
   longitude?: number | null;
   radiusMeters?: number;
+  region?: string | null;
+  city?: string | null;
+  subCity?: string | null;
+  woreda?: string | null;
+  kebele?: string | null;
+  locationSource?: string | null;
 }) {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -33,6 +39,19 @@ export async function startMeetingAction(params: {
 
   if (error) {
     return { success: false, error: error.message };
+  }
+
+  // Update administrative location details if provided
+  if (params.region || params.city || params.subCity || params.woreda || params.kebele) {
+    await supabase.from("meetings").update({
+      region: params.region || null,
+      city: params.city || null,
+      sub_city: params.subCity || null,
+      woreda: params.woreda || null,
+      kebele: params.kebele || null,
+      location_source: params.locationSource || null,
+      location_resolved_at: new Date().toISOString()
+    }).eq("id", meetingId);
   }
 
   revalidatePath(`/leader/meetings/${meetingId}`);

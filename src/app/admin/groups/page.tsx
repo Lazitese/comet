@@ -9,7 +9,8 @@ export default async function AdminGroupsPage() {
 
   const { data: groups } = await supabase
     .from("groups")
-    .select(`
+    .select(
+      `
       id,
       name,
       description,
@@ -20,7 +21,8 @@ export default async function AdminGroupsPage() {
         id, ends_at,
         member:members (id, full_name, unique_member_id)
       )
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   const { data: complianceSummary } = await supabase
@@ -34,7 +36,7 @@ export default async function AdminGroupsPage() {
     .order("full_name");
 
   const complianceMap = new Map(
-    complianceSummary?.map((c) => [c.group_id, c]) || []
+    complianceSummary?.map((c) => [c.group_id, c]) || [],
   );
 
   return (
@@ -70,11 +72,11 @@ export default async function AdminGroupsPage() {
                 groups.map((group) => {
                   const activeMembers =
                     group.member_group_assignments?.filter(
-                      (a: { ends_at: string | null }) => a.ends_at === null
+                      (a: { ends_at: string | null }) => a.ends_at === null,
                     ).length || 0;
                   const currentLeaderAssignment =
                     group.group_leadership_assignments?.find(
-                      (l: { ends_at: string | null }) => l.ends_at === null
+                      (l: { ends_at: string | null }) => l.ends_at === null,
                     );
                   const leader = currentLeaderAssignment
                     ? Array.isArray(currentLeaderAssignment.member)
@@ -84,7 +86,10 @@ export default async function AdminGroupsPage() {
                   const compliance = complianceMap.get(group.id);
 
                   return (
-                    <tr key={group.id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={group.id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-3 px-4">
                         <Link
                           href={`/admin/groups/${group.id}`}
@@ -99,7 +104,9 @@ export default async function AdminGroupsPage() {
                         )}
                       </td>
                       <td className="py-3 px-3 text-gs-text-secondary">
-                        {leader ? leader.full_name : (
+                        {leader ? (
+                          leader.full_name
+                        ) : (
                           <span className="text-gs-yellow italic">ያልተመደበ</span>
                         )}
                       </td>
@@ -108,13 +115,15 @@ export default async function AdminGroupsPage() {
                       </td>
                       <td className="py-3 px-3 font-mono text-right">
                         {compliance ? (
-                          <span className={
-                            (compliance.compliance_percentage || 0) >= 75
-                              ? "text-gs-text-primary"
-                              : (compliance.compliance_percentage || 0) >= 50
-                              ? "text-gs-yellow"
-                              : "text-gs-red"
-                          }>
+                          <span
+                            className={
+                              (compliance.compliance_percentage || 0) >= 75
+                                ? "text-gs-text-primary"
+                                : (compliance.compliance_percentage || 0) >= 50
+                                  ? "text-gs-yellow"
+                                  : "text-gs-red"
+                            }
+                          >
                             {compliance.compliance_percentage}%
                           </span>
                         ) : (
@@ -122,12 +131,20 @@ export default async function AdminGroupsPage() {
                         )}
                       </td>
                       <td className="py-3 px-3 text-center">
-                        <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                          group.status === "ACTIVE" ? "text-gs-green" : "text-gs-text-tertiary"
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${
-                            group.status === "ACTIVE" ? "bg-gs-green" : "bg-gs-text-tertiary"
-                          }`} />
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                            group.status === "ACTIVE"
+                              ? "text-gs-green"
+                              : "text-gs-text-tertiary"
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              group.status === "ACTIVE"
+                                ? "bg-gs-green"
+                                : "bg-gs-text-tertiary"
+                            }`}
+                          />
                           {group.status === "ACTIVE" ? "ንቁ" : "ያልተሰራ"}
                         </span>
                       </td>
@@ -136,7 +153,10 @@ export default async function AdminGroupsPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gs-text-tertiary">
+                  <td
+                    colSpan={5}
+                    className="py-8 text-center text-gs-text-tertiary"
+                  >
                     እስካሁን ምንም ቡድኖች አልተፈጠሩም።
                   </td>
                 </tr>

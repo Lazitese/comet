@@ -9,7 +9,7 @@ export default async function AdminAnalyticsPage() {
 
   const [complianceResponse, attendanceResponse] = await Promise.all([
     supabase.from("v_group_compliance_summary").select("*"),
-    supabase.from("v_member_attendance_summary").select("*")
+    supabase.from("v_member_attendance_summary").select("*"),
   ]);
 
   const groupCompliance = complianceResponse.data || [];
@@ -46,15 +46,24 @@ export default async function AdminAnalyticsPage() {
               <thead className="bg-gs-surface text-gs-text-tertiary border-b border-gs-border text-[10px] font-mono uppercase tracking-wider">
                 <tr>
                   <th className="py-2.5 px-4 font-medium">Group Name</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Compliance</th>
+                  <th className="py-2.5 px-3 font-medium text-right">
+                    Compliance
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gs-border">
                 {groupCompliance
-                  .sort((a, b) => (b.compliance_percentage || 0) - (a.compliance_percentage || 0))
+                  .sort(
+                    (a, b) =>
+                      (b.compliance_percentage || 0) -
+                      (a.compliance_percentage || 0),
+                  )
                   .slice(0, 5)
                   .map((g) => (
-                    <tr key={g.group_id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={g.group_id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-2.5 px-4 font-medium text-gs-text-primary">
                         {g.group_name}
                       </td>
@@ -79,30 +88,52 @@ export default async function AdminAnalyticsPage() {
               <thead className="bg-gs-surface text-gs-text-tertiary border-b border-gs-border text-[10px] font-mono uppercase tracking-wider">
                 <tr>
                   <th className="py-2.5 px-4 font-medium">Group Name</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Compliance</th>
+                  <th className="py-2.5 px-3 font-medium text-right">
+                    Compliance
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gs-border">
                 {groupCompliance
-                  .filter(g => (g.compliance_percentage || 0) < 75 || (g.unrecorded_meetings || 0) > 0)
-                  .sort((a, b) => (a.compliance_percentage || 0) - (b.compliance_percentage || 0))
+                  .filter(
+                    (g) =>
+                      (g.compliance_percentage || 0) < 75 ||
+                      (g.unrecorded_meetings || 0) > 0,
+                  )
+                  .sort(
+                    (a, b) =>
+                      (a.compliance_percentage || 0) -
+                      (b.compliance_percentage || 0),
+                  )
                   .slice(0, 5)
                   .map((g) => (
-                    <tr key={g.group_id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={g.group_id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-2.5 px-4 font-medium text-gs-text-primary">
                         {g.group_name}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-gs-red text-right flex flex-col items-end">
                         <span>{g.compliance_percentage}%</span>
                         {(g.unrecorded_meetings || 0) > 0 && (
-                          <span className="text-[10px] text-gs-yellow">{g.unrecorded_meetings} unrecorded</span>
+                          <span className="text-[10px] text-gs-yellow">
+                            {g.unrecorded_meetings} unrecorded
+                          </span>
                         )}
                       </td>
                     </tr>
                   ))}
-                {groupCompliance.filter(g => (g.compliance_percentage || 0) < 75 || (g.unrecorded_meetings || 0) > 0).length === 0 && (
+                {groupCompliance.filter(
+                  (g) =>
+                    (g.compliance_percentage || 0) < 75 ||
+                    (g.unrecorded_meetings || 0) > 0,
+                ).length === 0 && (
                   <tr>
-                    <td colSpan={2} className="py-8 text-center text-gs-text-tertiary">
+                    <td
+                      colSpan={2}
+                      className="py-8 text-center text-gs-text-tertiary"
+                    >
                       All groups are operating within healthy parameters.
                     </td>
                   </tr>

@@ -15,19 +15,26 @@ export default async function FamilyDetailPage({
   // 1. Fetch group
   const { data: group } = await supabase
     .from("groups")
-    .select(`
+    .select(
+      `
       *,
       member_group_assignments:member_group_assignments!member_group_assignments_group_id_fkey (
         id,
         ends_at,
         created_at,
+        role_in_family,
         member:members (
           id,
           full_name,
+          grandfather_name,
           unique_member_id,
           phone_number,
           woreda,
           gender,
+          age,
+          ethnicity,
+          membership_year,
+          membership_level,
           status
         )
       ),
@@ -54,7 +61,8 @@ export default async function FamilyDetailPage({
         prepared_by,
         topic:discussion_topics (id, title, round_name)
       )
-    `)
+    `,
+    )
     .eq("id", id)
     .single();
 
@@ -64,12 +72,12 @@ export default async function FamilyDetailPage({
 
   // Extract active members & leader
   const activeAssignments = (group.member_group_assignments || []).filter(
-    (a: any) => a.ends_at === null
+    (a: any) => a.ends_at === null,
   );
-  const members = activeAssignments.map((a: any) => a.member);
+  const members = activeAssignments.map((a: any) => ({ ...a.member, role_in_family: a.role_in_family || 'አባል' }));
 
   const activeLeaderAssign = (group.group_leadership_assignments || []).find(
-    (la: any) => la.ends_at === null
+    (la: any) => la.ends_at === null,
   );
   const leader = activeLeaderAssign?.member || null;
 

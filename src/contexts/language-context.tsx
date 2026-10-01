@@ -10,13 +10,15 @@ interface LanguageContextType {
   t: (key: string, params?: Record<string, string | number>) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LanguageContext = createContext<LanguageContextType | undefined>(
+  undefined,
+);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("AM");
 
   useEffect(() => {
-    const saved = localStorage.getItem("govsync-lang") as Language;
+    const saved = localStorage.getItem("comet-lang") as Language;
     if (saved === "EN" || saved === "AM") {
       setLanguageState(saved);
     }
@@ -24,7 +26,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem("govsync-lang", lang);
+    localStorage.setItem("comet-lang", lang);
   };
 
   const t = (key: string, params?: Record<string, string | number>): string => {
@@ -33,9 +35,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       str = dictionary[key][language];
     } else {
       // Fallback to English key name if not found
-      str = key.split('.').pop() || key;
+      str = key.split(".").pop() || key;
     }
-    
+
     if (params) {
       Object.entries(params).forEach(([k, v]) => {
         str = str.replace(`{${k}}`, String(v));

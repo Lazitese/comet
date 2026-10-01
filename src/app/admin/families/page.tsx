@@ -9,7 +9,8 @@ export default async function AdminFamiliesPage() {
   // Fetch groups with active members, leaders, and recent reports
   const { data: groups } = await supabase
     .from("groups")
-    .select(`
+    .select(
+      `
       id,
       name,
       union_name,
@@ -50,7 +51,9 @@ export default async function AdminFamiliesPage() {
         discussed_total_count,
         members_total_count
       )
-    `)
+    `,
+    )
+    .neq("status", "ARCHIVED")
     .order("name", { ascending: true });
 
   // Map to clean presentation format
@@ -60,10 +63,12 @@ export default async function AdminFamiliesPage() {
       .map((a: any) => a.member);
 
     const activeLeaderAssign = (g.group_leadership_assignments || []).find(
-      (la: any) => la.ends_at === null
+      (la: any) => la.ends_at === null,
     );
     const rawLeader = activeLeaderAssign?.member;
-    const activeLeader = Array.isArray(rawLeader) ? rawLeader[0] : (rawLeader || null);
+    const activeLeader = Array.isArray(rawLeader)
+      ? rawLeader[0]
+      : rawLeader || null;
 
     return {
       id: g.id,

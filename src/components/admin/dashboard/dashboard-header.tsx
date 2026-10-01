@@ -101,14 +101,17 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
   // Enrollment readiness ratio from real data
   const enrolledCount = stats.enrollmentCount || 0;
   const totalMembers = stats.totalMembers || 0;
-  const enrollmentPct = totalMembers > 0 ? Math.round((enrolledCount / totalMembers) * 100) : 0;
+  const enrollmentPct =
+    totalMembers > 0 ? Math.round((enrolledCount / totalMembers) * 100) : 0;
 
   // Donut data for overview
   const donutData = useMemo(() => {
     if (total === 0) return [{ name: "none", value: 1, color: "#D9D9D6" }];
     const result = [];
-    if (completed > 0) result.push({ name: "completed", value: completed, color: "#2D9D78" });
-    if (pending > 0) result.push({ name: "pending", value: pending, color: "#1783C1" });
+    if (completed > 0)
+      result.push({ name: "completed", value: completed, color: "#2D9D78" });
+    if (pending > 0)
+      result.push({ name: "pending", value: pending, color: "#1783C1" });
     return result;
   }, [total, completed, pending]);
 
@@ -130,20 +133,22 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                 <span className="w-2 h-2 rounded-full bg-gs-blue-secondary" />
                 {t("dashboard.overview.scheduled_label")}:
               </span>
-              <span className="font-bold text-gs-text-primary">{data.expected}</span>
+              <span className="font-bold text-gs-text-primary">
+                {data.expected}
+              </span>
             </div>
             <div className="flex items-center justify-between text-gs-text-secondary">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-gs-success" />
                 {t("dashboard.overview.completed_label")}:
               </span>
-              <span className="font-bold text-gs-text-primary">{data.completed}</span>
+              <span className="font-bold text-gs-text-primary">
+                {data.completed}
+              </span>
             </div>
             <div className="flex items-center justify-between text-gs-text-secondary pt-1 border-t border-gs-border/40 text-[11px]">
               <span>{t("dashboard.overview.upcoming_pending")}:</span>
-              <span className="text-gs-blue font-semibold">
-                {data.pending}
-              </span>
+              <span className="text-gs-blue font-semibold">{data.pending}</span>
             </div>
           </div>
         </div>
@@ -162,11 +167,16 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
             {data.week}
           </div>
           <div className="text-base font-bold text-gs-blue mb-1">
-            {data.scheduled} <span className="text-[12px] font-medium text-gs-text-secondary">{t("dashboard.performance.meetings").toLowerCase()}</span>
+            {data.scheduled}{" "}
+            <span className="text-[12px] font-medium text-gs-text-secondary">
+              {t("dashboard.performance.meetings").toLowerCase()}
+            </span>
           </div>
           <div className="text-[11px] text-gs-text-secondary flex items-center justify-between pt-1 border-t border-gs-border/40">
             <span>{t("dashboard.hero.completed")}:</span>
-            <span className="font-semibold text-gs-success">{data.completed}</span>
+            <span className="font-semibold text-gs-success">
+              {data.completed}
+            </span>
           </div>
         </div>
       );
@@ -176,7 +186,6 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
 
   return (
     <div className="pb-10 border-b border-gs-border mb-10">
-      
       {/* 1. TOP EXECUTIVE APP BAR */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
         <div>
@@ -187,7 +196,10 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
               {t("dashboard.overview.badge")}
             </span>
             <span className="text-gs-border">·</span>
-            <span className="text-gs-text-secondary text-[12px] font-medium font-mono" suppressHydrationWarning>
+            <span
+              className="text-gs-text-secondary text-[12px] font-medium font-mono"
+              suppressHydrationWarning
+            >
               {format(new Date(), "EEEE, MMMM d, yyyy")}
             </span>
           </div>
@@ -210,7 +222,11 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
             >
               <Plus size={16} weight="bold" />
               <span>{t("action.create")}</span>
-              <CaretDown size={14} weight="bold" className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
+              <CaretDown
+                size={14}
+                weight="bold"
+                className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+              />
             </button>
 
             {/* Dropdown Menu */}
@@ -265,7 +281,6 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
 
       {/* 2. EXECUTIVE BENTO KPI METRICS (4 TRUTHFUL CARDS) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        
         {/* CARD 1: MEETINGS THIS MONTH */}
         <div className="bg-gs-surface border border-gs-border/70 rounded-xl p-5 card-interactive stagger-1">
           <div className="flex items-center justify-between mb-3">
@@ -354,7 +369,10 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
           <div className="flex items-baseline justify-between mt-2">
             <div>
               <div className="text-3xl font-extrabold text-gs-text-primary tracking-tight">
-                {perGroupAvg} <span className="text-sm font-semibold text-gs-text-secondary">/ {t("dashboard.performance.group").toLowerCase()}</span>
+                {perGroupAvg}{" "}
+                <span className="text-sm font-semibold text-gs-text-secondary">
+                  / {t("dashboard.performance.group").toLowerCase()}
+                </span>
               </div>
               <div className="text-[12px] text-gs-text-secondary mt-1">
                 {totalGroups} {t("dashboard.overview.active_groups")}
@@ -364,10 +382,12 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
             {/* Group avatar stack from real data */}
             <div className="flex -space-x-1.5">
               {groupQuotasData.slice(0, 4).map((g, i) => (
-                <div 
-                  key={g.id} 
+                <div
+                  key={g.id}
                   className="w-7 h-7 rounded-full text-white flex items-center justify-center text-[10px] font-bold border-2 border-white shadow-xs"
-                  style={{ backgroundColor: groupColors[i % groupColors.length] }}
+                  style={{
+                    backgroundColor: groupColors[i % groupColors.length],
+                  }}
                   title={`${g.fullName} (${g.expected})`}
                 >
                   {g.name.charAt(0)}
@@ -379,7 +399,10 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
           <div className="mt-4 pt-3 border-t border-gs-border/40 flex items-center justify-between text-[11px] text-gs-text-secondary">
             <span className="inline-flex items-center gap-1 font-medium text-gs-text-primary">
               <ChartBar size={13} className="text-gs-blue" />
-              <span>{totalGroups} {t("dashboard.overview.active_groups")} · {total} {t("dashboard.overview.sessions_total")}</span>
+              <span>
+                {totalGroups} {t("dashboard.overview.active_groups")} · {total}{" "}
+                {t("dashboard.overview.sessions_total")}
+              </span>
             </span>
           </div>
         </div>
@@ -396,7 +419,9 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
               </span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gs-blue/10 text-gs-blue border border-gs-blue/20">
-              {completed > 0 ? t("status.healthy") : t("dashboard.overview.status_pending")}
+              {completed > 0
+                ? t("status.healthy")
+                : t("dashboard.overview.status_pending")}
             </span>
           </div>
 
@@ -406,7 +431,8 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                 {stats.meetingCompliancePercent}%
               </div>
               <div className="text-[12px] text-gs-text-secondary mt-1">
-                {completed} / {total} {t("dashboard.today.completed").toLowerCase()}
+                {completed} / {total}{" "}
+                {t("dashboard.today.completed").toLowerCase()}
               </div>
             </div>
           </div>
@@ -415,9 +441,15 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
           <div className="mt-4 pt-3 border-t border-gs-border/40">
             <div className="h-2 w-full bg-gs-bg rounded-full overflow-hidden flex border border-gs-border/40">
               {completedPct > 0 ? (
-                <div style={{ width: `${completedPct}%` }} className="bg-gs-success transition-all duration-500" />
+                <div
+                  style={{ width: `${completedPct}%` }}
+                  className="bg-gs-success transition-all duration-500"
+                />
               ) : (
-                <div style={{ width: "100%" }} className="bg-gs-blue-secondary/40" />
+                <div
+                  style={{ width: "100%" }}
+                  className="bg-gs-blue-secondary/40"
+                />
               )}
             </div>
           </div>
@@ -435,7 +467,9 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
               </span>
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gs-success/10 text-gs-success border border-gs-success/20">
-              {totalMembers > 0 ? t("status.healthy") : t("dashboard.overview.status_pending")}
+              {totalMembers > 0
+                ? t("status.healthy")
+                : t("dashboard.overview.status_pending")}
             </span>
           </div>
 
@@ -445,10 +479,9 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                 {totalMembers}
               </div>
               <div className="text-[12px] text-gs-text-secondary mt-1">
-                {enrolledCount > 0 
+                {enrolledCount > 0
                   ? `${enrolledCount} ${t("dashboard.overview.biometric_gps").toLowerCase()}`
-                  : t("dashboard.overview.readiness_status")
-                }
+                  : t("dashboard.overview.readiness_status")}
               </div>
             </div>
 
@@ -461,10 +494,9 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
             <span className="inline-flex items-center gap-1 text-gs-success font-medium">
               <MapPin size={14} weight="bold" />
               <span>
-                {enrolledCount > 0 
+                {enrolledCount > 0
                   ? `${enrollmentPct}% enrolled`
-                  : `${totalMembers} ${t("dashboard.overview.total_members").toLowerCase()}`
-                }
+                  : `${totalMembers} ${t("dashboard.overview.total_members").toLowerCase()}`}
               </span>
             </span>
             <span className="inline-flex items-center gap-1 font-medium text-gs-text-primary">
@@ -472,12 +504,10 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
             </span>
           </div>
         </div>
-
       </div>
 
       {/* 3. VISUAL CHARTS ROW: GROUP QUOTAS & WEEKLY CADENCE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
         {/* CHART 1: GROUP MEETING ALLOCATION & QUOTAS (6 COLS) */}
         <div className="lg:col-span-6 bg-gs-surface border border-gs-border/70 rounded-xl p-6 shadow-xs card-interactive flex flex-col justify-between">
           <div>
@@ -505,14 +535,25 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                   >
                     <XAxis
                       dataKey="name"
-                      tick={{ fontSize: 11, fill: "#73777C", fontFamily: "inherit" }}
+                      tick={{
+                        fontSize: 11,
+                        fill: "#73777C",
+                        fontFamily: "inherit",
+                      }}
                       axisLine={{ stroke: "#D9D9D6", strokeWidth: 1 }}
                       tickLine={false}
                       dy={8}
                     />
                     <YAxis
-                      domain={[0, (dataMax: number) => Math.max(dataMax + 2, 10)]}
-                      tick={{ fontSize: 11, fill: "#73777C", fontFamily: "inherit" }}
+                      domain={[
+                        0,
+                        (dataMax: number) => Math.max(dataMax + 2, 10),
+                      ]}
+                      tick={{
+                        fontSize: 11,
+                        fill: "#73777C",
+                        fontFamily: "inherit",
+                      }}
                       axisLine={false}
                       tickLine={false}
                       dx={-4}
@@ -526,14 +567,19 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                       maxBarSize={36}
                     >
                       {groupQuotasData.map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={groupColors[index % groupColors.length]} />
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={groupColors[index % groupColors.length]}
+                        />
                       ))}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
                 <div className="w-full h-full bg-gs-bg/60 rounded-lg flex items-center justify-center text-gs-text-tertiary text-[13px]">
-                  {groupQuotasData.length === 0 ? t("dashboard.hero.empty.title") : ""}
+                  {groupQuotasData.length === 0
+                    ? t("dashboard.hero.empty.title")
+                    : ""}
                 </div>
               )}
             </div>
@@ -543,12 +589,18 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
           {groupQuotasData.length > 0 && (
             <div className="grid grid-cols-3 gap-2 pt-4 border-t border-gs-border/40 mt-2">
               {groupQuotasData.map((g) => (
-                <div key={g.id} className="bg-gs-bg/70 rounded-lg p-2.5 text-center border border-gs-border/40">
+                <div
+                  key={g.id}
+                  className="bg-gs-bg/70 rounded-lg p-2.5 text-center border border-gs-border/40"
+                >
                   <div className="text-[11px] font-bold text-gs-text-primary truncate mb-0.5">
                     {g.name}
                   </div>
                   <div className="text-base font-extrabold text-gs-blue">
-                    {g.expected} <span className="text-[10px] font-normal text-gs-text-secondary">{t("dashboard.performance.meetings").toLowerCase()}</span>
+                    {g.expected}{" "}
+                    <span className="text-[10px] font-normal text-gs-text-secondary">
+                      {t("dashboard.performance.meetings").toLowerCase()}
+                    </span>
                   </div>
                   <div className="text-[10px] text-gs-success font-medium mt-0.5">
                     {g.completed} {t("dashboard.hero.completed")}
@@ -576,9 +628,14 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
               <div className="flex items-center gap-2 shrink-0">
                 <div className="flex items-center gap-1 text-[11px] font-semibold text-gs-blue bg-gs-blue/10 px-2.5 py-1 rounded-md border border-gs-blue/20">
                   <CalendarDots size={13} weight="bold" />
-                  <span>{total} {t("dashboard.overview.sessions_total")}</span>
+                  <span>
+                    {total} {t("dashboard.overview.sessions_total")}
+                  </span>
                 </div>
-                <div className="text-[11px] font-mono text-gs-text-secondary bg-gs-bg px-2 py-1 rounded border border-gs-border/50" suppressHydrationWarning>
+                <div
+                  className="text-[11px] font-mono text-gs-text-secondary bg-gs-bg px-2 py-1 rounded border border-gs-border/50"
+                  suppressHydrationWarning
+                >
                   {format(new Date(), "MMM yyyy")}
                 </div>
               </div>
@@ -594,14 +651,25 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                   >
                     <XAxis
                       dataKey="week"
-                      tick={{ fontSize: 11, fill: "#73777C", fontFamily: "inherit" }}
+                      tick={{
+                        fontSize: 11,
+                        fill: "#73777C",
+                        fontFamily: "inherit",
+                      }}
                       axisLine={{ stroke: "#D9D9D6", strokeWidth: 1 }}
                       tickLine={false}
                       dy={8}
                     />
                     <YAxis
-                      domain={[0, (dataMax: number) => Math.max(dataMax + 2, 8)]}
-                      tick={{ fontSize: 11, fill: "#73777C", fontFamily: "inherit" }}
+                      domain={[
+                        0,
+                        (dataMax: number) => Math.max(dataMax + 2, 8),
+                      ]}
+                      tick={{
+                        fontSize: 11,
+                        fill: "#73777C",
+                        fontFamily: "inherit",
+                      }}
                       axisLine={false}
                       tickLine={false}
                       dx={-4}
@@ -618,7 +686,16 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                         // Highlight weeks with completions
                         const hasCompleted = entry.completed > 0;
                         return (
-                          <Cell key={`week-${index}`} fill={hasCompleted ? "#2D9D78" : (index % 2 === 0 ? "#1783C1" : "#0A3C6E")} />
+                          <Cell
+                            key={`week-${index}`}
+                            fill={
+                              hasCompleted
+                                ? "#2D9D78"
+                                : index % 2 === 0
+                                  ? "#1783C1"
+                                  : "#0A3C6E"
+                            }
+                          />
                         );
                       })}
                     </Bar>
@@ -626,7 +703,9 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                 </ResponsiveContainer>
               ) : (
                 <div className="w-full h-full bg-gs-bg/60 rounded-lg flex items-center justify-center text-gs-text-tertiary text-[13px]">
-                  {weeklyCadenceData.length === 0 ? t("dashboard.hero.empty.title") : ""}
+                  {weeklyCadenceData.length === 0
+                    ? t("dashboard.hero.empty.title")
+                    : ""}
                 </div>
               )}
             </div>
@@ -637,21 +716,25 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-sm bg-gs-blue inline-block" />
-                <span className="font-medium text-gs-text-primary">{t("dashboard.overview.scheduled_label")}</span>
+                <span className="font-medium text-gs-text-primary">
+                  {t("dashboard.overview.scheduled_label")}
+                </span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-sm bg-gs-success inline-block" />
                 <span>{t("dashboard.overview.completed_label")}</span>
               </span>
             </div>
-            <span className="font-mono text-[10px] text-gs-text-tertiary" suppressHydrationWarning>
-              {format(new Date(), "MMM d, yyyy")} · {t("dashboard.overview.readiness_status")}
+            <span
+              className="font-mono text-[10px] text-gs-text-tertiary"
+              suppressHydrationWarning
+            >
+              {format(new Date(), "MMM d, yyyy")} ·{" "}
+              {t("dashboard.overview.readiness_status")}
             </span>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }

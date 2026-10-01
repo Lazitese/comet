@@ -1,7 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { ArrowLeft, Building2, Phone, Calendar, Fingerprint } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  Phone,
+  Calendar,
+  Fingerprint,
+} from "lucide-react";
 import { formatDateTime, formatDate, formatTimeCompact } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { MemberClientControls } from "@/components/admin/member-client-controls";
@@ -19,36 +25,48 @@ export default async function AdminMemberDetailsPage({
   const [memberResponse, attendanceResponse] = await Promise.all([
     supabase
       .from("members")
-      .select(`
+      .select(
+        `
         *,
         member_group_assignments (
           id, assignment_type, starts_at, ends_at,
           group:groups (id, name, status)
         ),
         identity_enrollments (id, enrollment_type, status, enrolled_at)
-      `)
+      `,
+      )
       .eq("id", id)
       .single(),
     supabase
       .from("attendance_records")
-      .select(`
+      .select(
+        `
         id, status, check_in_at, check_out_at, check_in_method,
         meeting:meetings (id, title, actual_start_at, status)
-      `)
+      `,
+      )
       .eq("member_id", id)
       .order("created_at", { ascending: false })
       .limit(10),
   ]);
 
   if (!memberResponse.data) notFound();
-  
+
   const member = memberResponse.data;
   const attendanceHistory = attendanceResponse.data || [];
-  
-  const activeAssignment = member.member_group_assignments?.find((a: any) => a.ends_at === null);
-  const activeGroup = activeAssignment ? (Array.isArray(activeAssignment.group) ? activeAssignment.group[0] : activeAssignment.group) : null;
-  
-  const hasFaceEnrollment = member.identity_enrollments?.some((e: any) => e.enrollment_type === "FACE" && e.status === "ACTIVE");
+
+  const activeAssignment = member.member_group_assignments?.find(
+    (a: any) => a.ends_at === null,
+  );
+  const activeGroup = activeAssignment
+    ? Array.isArray(activeAssignment.group)
+      ? activeAssignment.group[0]
+      : activeAssignment.group
+    : null;
+
+  const hasFaceEnrollment = member.identity_enrollments?.some(
+    (e: any) => e.enrollment_type === "FACE" && e.status === "ACTIVE",
+  );
 
   return (
     <div className="space-y-6 max-w-4xl animate-fade-in">
@@ -61,16 +79,20 @@ export default async function AdminMemberDetailsPage({
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Members</span>
         </Link>
-        <MemberClientControls 
-          member={member} 
-          currentGroupId={activeGroup?.id} 
+        <MemberClientControls
+          member={member}
+          currentGroupId={activeGroup?.id}
           groups={[]} // Could pass groups here, but omitting for brevity. The control handles individual actions.
         />
       </div>
 
       <div className="flex items-start gap-5">
         <div className="w-16 h-16 rounded-full bg-gs-elevated border border-gs-border flex items-center justify-center text-xl font-semibold text-gs-text-primary">
-          {member.full_name.split(" ").map((n: string) => n[0]).join("").substring(0,2)}
+          {member.full_name
+            .split(" ")
+            .map((n: string) => n[0])
+            .join("")
+            .substring(0, 2)}
         </div>
         <div className="pt-1">
           <div className="flex items-center gap-3 mb-1">
@@ -80,7 +102,9 @@ export default async function AdminMemberDetailsPage({
             <Badge status={member.status} variant="status" />
           </div>
           <div className="flex items-center gap-4 text-xs text-gs-text-secondary">
-            <span className="font-mono text-gs-blue font-medium">{member.unique_member_id}</span>
+            <span className="font-mono text-gs-blue font-medium">
+              {member.unique_member_id}
+            </span>
             {member.phone_number && (
               <span className="flex items-center gap-1">
                 <Phone className="w-3 h-3 text-gs-text-tertiary" />
@@ -102,21 +126,38 @@ export default async function AdminMemberDetailsPage({
             {activeAssignment ? (
               <>
                 <div>
-                  <div className="text-[10px] text-gs-text-tertiary uppercase tracking-wider mb-1">Group</div>
-                  <Link href={`/admin/groups/${activeGroup.id}`} className="text-sm font-medium text-gs-blue hover:text-blue-400 transition-colors">
+                  <div className="text-[10px] text-gs-text-tertiary uppercase tracking-wider mb-1">
+                    Group
+                  </div>
+                  <Link
+                    href={`/admin/groups/${activeGroup.id}`}
+                    className="text-sm font-medium text-gs-blue hover:text-blue-400 transition-colors"
+                  >
                     {activeGroup.name}
                   </Link>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="text-[10px] text-gs-text-tertiary uppercase tracking-wider mb-1">Type</div>
-                    <Badge variant={activeAssignment.assignment_type === "PERMANENT" ? "secondary" : "warning"}>
+                    <div className="text-[10px] text-gs-text-tertiary uppercase tracking-wider mb-1">
+                      Type
+                    </div>
+                    <Badge
+                      variant={
+                        activeAssignment.assignment_type === "PERMANENT"
+                          ? "secondary"
+                          : "warning"
+                      }
+                    >
                       {activeAssignment.assignment_type}
                     </Badge>
                   </div>
                   <div>
-                    <div className="text-[10px] text-gs-text-tertiary uppercase tracking-wider mb-1">Since</div>
-                    <div className="text-xs text-gs-text-primary font-mono">{formatDate(activeAssignment.starts_at)}</div>
+                    <div className="text-[10px] text-gs-text-tertiary uppercase tracking-wider mb-1">
+                      Since
+                    </div>
+                    <div className="text-xs text-gs-text-primary font-mono">
+                      {formatDate(activeAssignment.starts_at)}
+                    </div>
                   </div>
                 </div>
               </>
@@ -137,21 +178,37 @@ export default async function AdminMemberDetailsPage({
           <div className="p-4 rounded-xl bg-gs-surface border border-gs-border space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-xs font-medium text-gs-text-primary">Biometric Enrollment</div>
-                <div className="text-[11px] text-gs-text-secondary mt-0.5">Face recognition template</div>
+                <div className="text-xs font-medium text-gs-text-primary">
+                  Biometric Enrollment
+                </div>
+                <div className="text-[11px] text-gs-text-secondary mt-0.5">
+                  Face recognition template
+                </div>
               </div>
-              <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 rounded-md ${
-                hasFaceEnrollment ? "bg-gs-green/10 text-gs-green" : "bg-gs-elevated text-gs-text-tertiary"
-              }`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${
-                  hasFaceEnrollment ? "bg-gs-green" : "bg-gs-text-tertiary"
-                }`} />
+              <span
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 rounded-md ${
+                  hasFaceEnrollment
+                    ? "bg-gs-green/10 text-gs-green"
+                    : "bg-gs-elevated text-gs-text-tertiary"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    hasFaceEnrollment ? "bg-gs-green" : "bg-gs-text-tertiary"
+                  }`}
+                />
                 {hasFaceEnrollment ? "Active" : "Not Enrolled"}
               </span>
             </div>
             {hasFaceEnrollment && (
               <div className="text-[11px] text-gs-text-tertiary border-t border-gs-border pt-3">
-                Enrolled on {formatDate(member.identity_enrollments.find((e: any) => e.enrollment_type === "FACE" && e.status === "ACTIVE")?.enrolled_at)}
+                Enrolled on{" "}
+                {formatDate(
+                  member.identity_enrollments.find(
+                    (e: any) =>
+                      e.enrollment_type === "FACE" && e.status === "ACTIVE",
+                  )?.enrolled_at,
+                )}
               </div>
             )}
           </div>
@@ -179,11 +236,19 @@ export default async function AdminMemberDetailsPage({
               <tbody className="divide-y divide-gs-border">
                 {attendanceHistory.length > 0 ? (
                   attendanceHistory.map((record: any) => {
-                    const meeting = Array.isArray(record.meeting) ? record.meeting[0] : record.meeting;
+                    const meeting = Array.isArray(record.meeting)
+                      ? record.meeting[0]
+                      : record.meeting;
                     return (
-                      <tr key={record.id} className="hover:bg-gs-hover transition-colors">
+                      <tr
+                        key={record.id}
+                        className="hover:bg-gs-hover transition-colors"
+                      >
                         <td className="py-2.5 px-4 font-medium text-gs-text-primary">
-                          <Link href={`/admin/meetings/${meeting.id}`} className="hover:text-gs-blue">
+                          <Link
+                            href={`/admin/meetings/${meeting.id}`}
+                            className="hover:text-gs-blue"
+                          >
                             {meeting.title}
                           </Link>
                         </td>
@@ -191,7 +256,9 @@ export default async function AdminMemberDetailsPage({
                           {formatDate(meeting.actual_start_at)}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-gs-text-secondary">
-                          {record.check_in_at ? formatTimeCompact(record.check_in_at) : "—"}
+                          {record.check_in_at
+                            ? formatTimeCompact(record.check_in_at)
+                            : "—"}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-[10px] text-gs-text-tertiary">
                           {record.check_in_method || "—"}
@@ -204,7 +271,10 @@ export default async function AdminMemberDetailsPage({
                   })
                 ) : (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-gs-text-tertiary">
+                    <td
+                      colSpan={5}
+                      className="py-8 text-center text-gs-text-tertiary"
+                    >
                       No recent attendance records.
                     </td>
                   </tr>

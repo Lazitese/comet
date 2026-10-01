@@ -36,10 +36,5 @@ export default async function MemberScanPage({
     activeMeeting = mList?.[0] || null;
   }
 
-  return (
-    <QRScannerView
-      member={member}
-      activeMeeting={activeMeeting}
-    />
-  );
+  return <QRScannerView member={member} activeMeeting={activeMeeting} />;
 }

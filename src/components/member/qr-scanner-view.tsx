@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +21,10 @@ import {
   Sparkles,
   ArrowLeft,
 } from "lucide-react";
-import { checkInMemberAction, checkOutMemberAction } from "@/actions/attendance";
+import {
+  checkInMemberAction,
+  checkOutMemberAction,
+} from "@/actions/attendance";
 import { calculateDistanceMeters } from "@/lib/geo/haversine";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
@@ -52,7 +61,7 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
           setUserLon(38.7468);
           setGpsAccuracy(8);
         },
-        { enableHighAccuracy: true }
+        { enableHighAccuracy: true },
       );
     }
   }, []);
@@ -80,7 +89,7 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
         setGpsAccuracy(8);
         toast.info("Using default establishment GPS coordinates");
       },
-      { enableHighAccuracy: true, timeout: 5000 }
+      { enableHighAccuracy: true, timeout: 5000 },
     );
   };
 
@@ -104,7 +113,7 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
           activeMeeting.latitude,
           activeMeeting.longitude,
           userLat,
-          userLon
+          userLon,
         );
       }
 
@@ -141,7 +150,7 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
         toast.success(
           phase === "CHECK_IN"
             ? "Check-In verified! Presence recorded."
-            : "Check-Out verified! Attendance complete."
+            : "Check-Out verified! Attendance complete.",
         );
       } else {
         toast.error(res.error || "Verification failed");
@@ -165,7 +174,9 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
             ATTENDANCE RECORDED
           </Badge>
           <h2 className="text-xl font-extrabold text-white">
-            {verifiedResult.phase === "CHECK_IN" ? "Check-In Confirmed!" : "Check-Out Confirmed!"}
+            {verifiedResult.phase === "CHECK_IN"
+              ? "Check-In Confirmed!"
+              : "Check-Out Confirmed!"}
           </h2>
           <p className="text-xs text-slate-300 mt-1">
             {member?.full_name} ({member?.unique_member_id})
@@ -179,7 +190,9 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
           </div>
           <div className="flex items-center justify-between">
             <span>Verification Method:</span>
-            <Badge variant="outline" className="text-[10px]">QR_GPS</Badge>
+            <Badge variant="outline" className="text-[10px]">
+              QR_GPS
+            </Badge>
           </div>
           <div className="flex items-center justify-between">
             <span>Verified Distance:</span>
@@ -209,7 +222,10 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back</span>
         </Link>
-        <Badge variant="outline" className="text-[10px] text-emerald-400 border-emerald-500/30">
+        <Badge
+          variant="outline"
+          className="text-[10px] text-emerald-400 border-emerald-500/30"
+        >
           QR + GPS PROXIMITY
         </Badge>
       </div>
@@ -222,7 +238,8 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
             <span>Meeting Attendance Scanner</span>
           </CardTitle>
           <CardDescription>
-            Point your camera at the rotating QR code displayed by your group leader.
+            Point your camera at the rotating QR code displayed by your group
+            leader.
           </CardDescription>
         </CardHeader>
 
@@ -247,9 +264,13 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-emerald-400" />
               <div>
-                <span className="font-semibold text-slate-200">Device Location</span>
+                <span className="font-semibold text-slate-200">
+                  Device Location
+                </span>
                 <span className="block text-[10px] text-slate-400">
-                  {userLat ? `±${gpsAccuracy || 10}m accuracy` : "Detecting GPS..."}
+                  {userLat
+                    ? `±${gpsAccuracy || 10}m accuracy`
+                    : "Detecting GPS..."}
                 </span>
               </div>
             </div>
@@ -271,7 +292,13 @@ export function QRScannerView({ member, activeMeeting }: QRScannerViewProps) {
             <Button
               variant="primary"
               className="w-full py-6 font-bold text-sm gap-2 shadow-glow"
-              onClick={() => handleVerify(activeMeeting?.status === "CHECKOUT_PENDING" ? "CHECK_OUT" : "CHECK_IN")}
+              onClick={() =>
+                handleVerify(
+                  activeMeeting?.status === "CHECKOUT_PENDING"
+                    ? "CHECK_OUT"
+                    : "CHECK_IN",
+                )
+              }
               isLoading={isVerifying}
             >
               <Sparkles className="w-4 h-4 text-slate-950" />

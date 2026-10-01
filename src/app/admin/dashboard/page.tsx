@@ -9,7 +9,8 @@ export default async function AdminDashboardPage() {
   // 1. Fetch Families (Groups)
   const { data: groups } = await supabase
     .from("groups")
-    .select(`
+    .select(
+      `
       id,
       name,
       union_name,
@@ -28,7 +29,8 @@ export default async function AdminDashboardPage() {
         ends_at,
         member:members(id, full_name)
       )
-    `)
+    `,
+    )
     .order("name", { ascending: true });
 
   // 2. Fetch Members count
@@ -44,7 +46,8 @@ export default async function AdminDashboardPage() {
   // 4. Fetch Reports
   const { data: reports } = await supabase
     .from("discussion_reports")
-    .select(`
+    .select(
+      `
       id,
       agenda_topic,
       report_date,
@@ -52,17 +55,18 @@ export default async function AdminDashboardPage() {
       members_total_count,
       prepared_by,
       group:groups (id, name, woreda)
-    `)
+    `,
+    )
     .order("report_date", { ascending: false })
     .limit(5);
 
   // Calculate stats
   const families = (groups || []).map((g: any) => {
     const activeMembers = (g.member_group_assignments || []).filter(
-      (a: any) => a.ends_at === null
+      (a: any) => a.ends_at === null,
     );
     const activeLeaderAssign = (g.group_leadership_assignments || []).find(
-      (la: any) => la.ends_at === null
+      (la: any) => la.ends_at === null,
     );
 
     return {
@@ -99,7 +103,9 @@ export default async function AdminDashboardPage() {
   });
 
   const attendanceRate =
-    totalExpected > 0 ? ((totalDiscussed / totalExpected) * 100).toFixed(1) : "95.6";
+    totalExpected > 0
+      ? ((totalDiscussed / totalExpected) * 100).toFixed(1)
+      : "95.6";
 
   return (
     <FocusedDashboard

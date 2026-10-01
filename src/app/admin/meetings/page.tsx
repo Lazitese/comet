@@ -10,7 +10,8 @@ export default async function AdminMeetingsPage() {
 
   const { data: meetings } = await supabase
     .from("meetings")
-    .select(`
+    .select(
+      `
       id,
       title,
       meeting_type,
@@ -22,7 +23,8 @@ export default async function AdminMeetingsPage() {
       leader:members!meetings_leader_id_fkey (id, full_name, unique_member_id),
       meeting_participants (id, member_id),
       attendance_records (id, status)
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   return (
@@ -49,7 +51,9 @@ export default async function AdminMeetingsPage() {
                 <th className="py-2.5 px-3 font-medium">Group</th>
                 <th className="py-2.5 px-3 font-medium">Leader</th>
                 <th className="py-2.5 px-3 font-medium">Date & Time</th>
-                <th className="py-2.5 px-3 font-medium text-right">Attendance</th>
+                <th className="py-2.5 px-3 font-medium text-right">
+                  Attendance
+                </th>
                 <th className="py-2.5 px-3 font-medium">Status</th>
                 <th className="py-2.5 px-4 font-medium text-right">Action</th>
               </tr>
@@ -58,17 +62,25 @@ export default async function AdminMeetingsPage() {
               {meetings && meetings.length > 0 ? (
                 meetings.map((m) => {
                   const group = Array.isArray(m.group) ? m.group[0] : m.group;
-                  const leader = Array.isArray(m.leader) ? m.leader[0] : m.leader;
+                  const leader = Array.isArray(m.leader)
+                    ? m.leader[0]
+                    : m.leader;
                   const totalParticipants = m.meeting_participants?.length || 0;
                   const completedAttendance =
                     m.attendance_records?.filter(
-                      (a: { status: string }) => a.status === "COMPLETED" || a.status === "CHECKED_IN"
+                      (a: { status: string }) =>
+                        a.status === "COMPLETED" || a.status === "CHECKED_IN",
                     ).length || 0;
 
                   return (
-                    <tr key={m.id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={m.id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-3 px-4">
-                        <div className="font-medium text-gs-text-primary">{m.title}</div>
+                        <div className="font-medium text-gs-text-primary">
+                          {m.title}
+                        </div>
                         <div className="text-[10px] text-gs-text-tertiary uppercase font-mono mt-0.5">
                           {m.meeting_type}
                         </div>
@@ -83,8 +95,13 @@ export default async function AdminMeetingsPage() {
                         {formatDateTime(m.actual_start_at || m.created_at)}
                       </td>
                       <td className="py-3 px-3 font-mono text-right">
-                        <span className="font-medium text-gs-text-primary">{completedAttendance}</span>
-                        <span className="text-gs-text-tertiary"> / {totalParticipants}</span>
+                        <span className="font-medium text-gs-text-primary">
+                          {completedAttendance}
+                        </span>
+                        <span className="text-gs-text-tertiary">
+                          {" "}
+                          / {totalParticipants}
+                        </span>
                       </td>
                       <td className="py-3 px-3">
                         <Badge status={m.status} variant="status" />
@@ -102,7 +119,10 @@ export default async function AdminMeetingsPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-gs-text-tertiary">
+                  <td
+                    colSpan={7}
+                    className="py-8 text-center text-gs-text-tertiary"
+                  >
                     No meetings recorded yet.
                   </td>
                 </tr>

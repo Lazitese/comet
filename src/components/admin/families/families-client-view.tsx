@@ -18,12 +18,15 @@ import {
   Key,
   Copy,
   ShieldCheck,
+  Trash,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
-import { createFamilyAction } from "@/actions/families";
+import { createFamilyAction, deleteFamilyAction } from "@/actions/families";
 import { toast } from "sonner";
 
 interface FamilySummary {
+  subcity?: string;
+  familyType?: string;
   id: string;
   name: string;
   unionName: string;
@@ -45,7 +48,11 @@ interface FamilySummary {
   } | null;
 }
 
-export function FamiliesClientView({ initialFamilies }: { initialFamilies: FamilySummary[] }) {
+export function FamiliesClientView({
+  initialFamilies,
+}: {
+  initialFamilies: FamilySummary[];
+}) {
   const { language, t } = useLanguage();
   const [families, setFamilies] = useState<FamilySummary[]>(initialFamilies);
   const [searchQuery, setSearchQuery] = useState("");
@@ -60,9 +67,11 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
   const [meetingDay, setMeetingDay] = useState("ማክሰኞ");
   const [meetingTime, setMeetingTime] = useState("10:00 ሰዓት");
   const [meetingPlace, setMeetingPlace] = useState("የቀበሌ መሰብሰቢያ አዳራሽ");
+  const [subcity, setSubcity] = useState("አዲስ አበባ");
+  const [familyType, setFamilyType] = useState("ሴት መኖሪያ");
   const [sebsabiName, setSebsabiName] = useState("");
   const [sebsabiPhone, setSebsabiPhone] = useState("+251-9");
-  const [sebsabiPassword, setSebsabiPassword] = useState("Govsync@2026");
+  const [sebsabiPassword, setSebsabiPassword] = useState("comet@2026");
   const [useCustomPassword, setUseCustomPassword] = useState(false);
   const [createdCredentials, setCreatedCredentials] = useState<{
     fullName: string;
@@ -70,28 +79,53 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
     password: string;
   } | null>(null);
 
-  const woredas = Array.from(new Set(families.map((f) => f.woreda))).filter(Boolean);
+  const woredas = Array.from(new Set(families.map((f) => f.woreda))).filter(
+    Boolean,
+  );
 
   const filteredFamilies = families.filter((f) => {
     const matchesSearch =
       f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       f.unionName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (f.leader && f.leader.full_name.toLowerCase().includes(searchQuery.toLowerCase()));
+      (f.leader &&
+        f.leader.full_name.toLowerCase().includes(searchQuery.toLowerCase()));
 
-    const matchesWoreda = selectedWoreda === "ALL" || f.woreda === selectedWoreda;
+    const matchesWoreda =
+      selectedWoreda === "ALL" || f.woreda === selectedWoreda;
     return matchesSearch && matchesWoreda;
   });
+
+  const handleDeleteSingle = async (e: React.MouseEvent, id: string, name: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm(`እርግጠኛ ነዎት "${name}" የተሰኘውን ቤተሰብ መሰረዝ ይፈልጋሉ? (Are you sure you want to delete this family?)`)) {
+      return;
+    }
+    try {
+      const res = await deleteFamilyAction(id);
+      if (res.success) {
+        toast.success("ቤተሰቡ ተሰርዟል (Family deleted)");
+        setFamilies(prev => prev.filter(f => f.id !== id));
+      } else {
+        toast.error(res.error || "መሰረዝ አልተቻለም");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete");
+    }
+  };
 
   const handleCreateFamily = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error(language === "AM" ? "እባክዎ የቤተሰብ ስም ያስገቡ" : "Family name is required");
+      toast.error(
+        language === "AM" ? "እባክዎ የቤተሰብ ስም ያስገቡ" : "Family name is required",
+      );
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const finalPassword = useCustomPassword ? sebsabiPassword : "Govsync@2026";
+      const finalPassword = useCustomPassword ? sebsabiPassword : "comet@2026";
       const res = await createFamilyAction({
         name,
         unionName,
@@ -101,11 +135,16 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
         meetingPlace,
         sebsabiName: sebsabiName || undefined,
         sebsabiPhone: sebsabiPhone || undefined,
-        sebsabiPassword: sebsabiName && sebsabiPhone ? finalPassword : undefined,
+        sebsabiPassword:
+          sebsabiName && sebsabiPhone ? finalPassword : undefined,
       });
 
       if (res.success && res.group) {
-        toast.success(language === "AM" ? "ቤተሰቡ በተሳካ ሁኔታ ተመዝግቧል" : "Family registered successfully");
+        toast.success(
+          language === "AM"
+            ? "ቤተሰቡ በተሳካ ሁኔታ ተመዝግቧል"
+            : "Family registered successfully",
+        );
         const newFam: FamilySummary = {
           id: res.group.id,
           name: res.group.name,
@@ -116,7 +155,9 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
           meetingPlace: res.group.meeting_place || meetingPlace,
           status: res.group.status,
           memberCount: sebsabiName ? 1 : 0,
-          leader: sebsabiName ? { id: "temp", full_name: sebsabiName, phone_number: sebsabiPhone } : null,
+          leader: sebsabiName
+            ? { id: "temp", full_name: sebsabiName, phone_number: sebsabiPhone }
+            : null,
           reportsCount: 0,
           latestReport: null,
         };
@@ -124,7 +165,7 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
         setName("");
         setSebsabiName("");
         setSebsabiPhone("+251-9");
-        setSebsabiPassword("Govsync@2026");
+        setSebsabiPassword("comet@2026");
         setUseCustomPassword(false);
         setIsModalOpen(false);
 
@@ -197,7 +238,9 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
             onChange={(e) => setSelectedWoreda(e.target.value)}
             className="h-10 px-3 text-xs bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border outline-none focus:border-gs-blue/40"
           >
-            <option value="ALL">{language === "AM" ? "ሁሉም ወረዳዎች" : "All Woredas"}</option>
+            <option value="ALL">
+              {language === "AM" ? "ሁሉም ወረዳዎች" : "All Woredas"}
+            </option>
             {woredas.map((w) => (
               <option key={w} value={w}>
                 {w}
@@ -211,9 +254,14 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredFamilies.length === 0 ? (
           <div className="col-span-full text-center py-16 bg-gs-surface border border-dashed border-gs-border rounded-xl">
-            <UsersFour size={42} className="mx-auto text-gs-text-tertiary mb-3 opacity-60" />
+            <UsersFour
+              size={42}
+              className="mx-auto text-gs-text-tertiary mb-3 opacity-60"
+            />
             <h3 className="text-base font-semibold text-gs-text-primary">
-              {language === "AM" ? "ምንም የብልጽግና ቤተሰብ አልተገኘም" : "No families found"}
+              {language === "AM"
+                ? "ምንም የብልጽግና ቤተሰብ አልተገኘም"
+                : "No families found"}
             </h3>
             <p className="text-xs text-gs-text-secondary mt-1 max-w-sm mx-auto">
               {language === "AM"
@@ -223,7 +271,8 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
           </div>
         ) : (
           filteredFamilies.map((fam) => {
-            const hasValidCount = fam.memberCount >= 11 && fam.memberCount <= 35;
+            const hasValidCount =
+              fam.memberCount >= 11 && fam.memberCount <= 35;
 
             return (
               <div
@@ -258,7 +307,8 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                     >
                       <UsersFour size={14} />
                       <span>
-                        {fam.memberCount} {language === "AM" ? "አባላት" : "members"}
+                        {fam.memberCount}{" "}
+                        {language === "AM" ? "አባላት" : "members"}
                       </span>
                     </span>
                     <span className="text-[11px] text-gs-text-tertiary">
@@ -274,8 +324,8 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                         {fam.leader
                           ? fam.leader.full_name
                           : language === "AM"
-                          ? "ሰብሳቢ አልተመደበም"
-                          : "No leader assigned"}
+                            ? "ሰብሳቢ አልተመደበም"
+                            : "No leader assigned"}
                       </span>
                     </div>
 
@@ -305,17 +355,30 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                   <div className="flex items-center gap-1.5 text-gs-text-secondary">
                     <FileText size={14} />
                     <span>
-                      {fam.reportsCount} {language === "AM" ? "ሪፖርቶች" : "reports"}
+                      {fam.reportsCount}{" "}
+                      {language === "AM" ? "ሪፖርቶች" : "reports"}
                     </span>
                   </div>
 
-                  <Link
-                    href={`/admin/families/${fam.id}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-gs-blue group-hover:translate-x-0.5 transition-transform"
-                  >
-                    <span>{language === "AM" ? "ዝርዝር መረጃ" : "View Family"}</span>
-                    <ArrowRight size={13} weight="bold" />
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={(e) => handleDeleteSingle(e, fam.id, fam.name)}
+                      className="p-1 rounded text-gs-text-tertiary hover:text-red-600 hover:bg-red-50 transition-colors"
+                      title={language === "AM" ? "ቤተሰብ ሰርዝ (Delete Family)" : "Delete Family"}
+                    >
+                      <Trash size={16} />
+                    </button>
+                    <Link
+                      href={`/admin/families/${fam.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-gs-blue group-hover:translate-x-0.5 transition-transform"
+                    >
+                      <span>
+                        {language === "AM" ? "ዝርዝር መረጃ" : "View Family"}
+                      </span>
+                      <ArrowRight size={13} weight="bold" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -329,7 +392,9 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
           <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xl w-full max-w-lg p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-gs-border/60">
               <h2 className="text-lg font-bold text-gs-blue font-benaiah">
-                {language === "AM" ? "አዲስ የብልጽግና ቤተሰብ መመዝገቢያ" : "Register Prosperity Family"}
+                {language === "AM"
+                  ? "አዲስ የብልጽግና ቤተሰብ መመዝገቢያ"
+                  : "Register Prosperity Family"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -431,10 +496,14 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
               <div className="pt-2 border-t border-gs-border/60">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-xs font-bold text-gs-blue uppercase tracking-wider">
-                    {language === "AM" ? "የቤተሰቡ ሰብሳቢ መረጃ" : "Family Leader (Sebsabi)"}
+                    {language === "AM"
+                      ? "የቤተሰቡ ሰብሳቢ መረጃ"
+                      : "Family Leader (Sebsabi)"}
                   </h4>
                   <span className="text-[10px] text-gs-emerald bg-gs-emerald/10 px-2 py-0.5 rounded font-medium">
-                    {language === "AM" ? "መተግበሪያ መግቢያ ይፈጠራል" : "App login enabled"}
+                    {language === "AM"
+                      ? "መተግበሪያ መግቢያ ይፈጠራል"
+                      : "App login enabled"}
                   </span>
                 </div>
 
@@ -473,13 +542,15 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                         <input
                           type="checkbox"
                           checked={!useCustomPassword}
-                          onChange={(e) => setUseCustomPassword(!e.target.checked)}
+                          onChange={(e) =>
+                            setUseCustomPassword(!e.target.checked)
+                          }
                           className="rounded text-gs-blue focus:ring-gs-blue/20"
                         />
                         <span className="text-xs text-gs-text-secondary font-medium">
                           {language === "AM"
-                            ? "ነባሪ የይለፍ ቃል ተጠቀም (Govsync@2026)"
-                            : "Use default password (Govsync@2026)"}
+                            ? "ነባሪ የይለፍ ቃል ተጠቀም (comet@2026)"
+                            : "Use default password (comet@2026)"}
                         </span>
                       </label>
                     </div>
@@ -490,12 +561,15 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                           {language === "AM" ? "ብጁ የይለፍ ቃል" : "Custom Password"}
                         </label>
                         <div className="relative">
-                          <Key size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary pointer-events-none" />
+                          <Key
+                            size={16}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary pointer-events-none"
+                          />
                           <input
                             type="text"
                             value={sebsabiPassword}
                             onChange={(e) => setSebsabiPassword(e.target.value)}
-                            placeholder="Govsync@2026"
+                            placeholder="comet@2026"
                             className="w-full h-9 pl-9 pr-3 text-xs font-mono bg-gs-surface text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
                           />
                         </div>
@@ -521,7 +595,9 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                   {isSubmitting && (
                     <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                   )}
-                  <span>{language === "AM" ? "ቤተሰብ መዝግብ" : "Register Family"}</span>
+                  <span>
+                    {language === "AM" ? "ቤተሰብ መዝግብ" : "Register Family"}
+                  </span>
                 </button>
               </div>
             </form>
@@ -539,12 +615,14 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
               </div>
               <div>
                 <h3 className="text-base font-bold text-gs-blue font-benaiah">
-                  {language === "AM" ? "የሰብሳቢ መግቢያ መረጃ ተዘጋጅቷል" : "Leader App Credentials Created"}
+                  {language === "AM"
+                    ? "የሰብሳቢ መግቢያ መረጃ ተዘጋጅቷል"
+                    : "Leader App Credentials Created"}
                 </h3>
                 <p className="text-xs text-gs-text-secondary mt-0.5">
                   {language === "AM"
-                    ? "ሰብሳቢው በ GovSync ሞባይል መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
-                    : "Share these login details with the leader to access the GovSync mobile app."}
+                    ? "ሰብሳቢው በ comet ሞባይል መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
+                    : "Share these login details with the leader to access the comet mobile app."}
                 </p>
               </div>
             </div>
@@ -554,13 +632,17 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
                 <span className="text-gs-text-secondary font-medium">
                   {language === "AM" ? "የሰብሳቢ ስም" : "Leader Name"}:
                 </span>
-                <span className="font-bold text-gs-text-primary">{createdCredentials.fullName}</span>
+                <span className="font-bold text-gs-text-primary">
+                  {createdCredentials.fullName}
+                </span>
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-gs-text-secondary font-medium">
                   {language === "AM" ? "የመግቢያ ስልክ ቁጥር" : "Login Phone"}:
                 </span>
-                <span className="font-mono font-bold text-gs-blue">{createdCredentials.phone}</span>
+                <span className="font-mono font-bold text-gs-blue">
+                  {createdCredentials.phone}
+                </span>
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-gs-text-secondary font-medium">
@@ -576,18 +658,20 @@ export function FamiliesClientView({ initialFamilies }: { initialFamilies: Famil
               <button
                 type="button"
                 onClick={() => {
-                  const copyText = `GovSync Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
+                  const copyText = `comet Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
                   navigator.clipboard.writeText(copyText);
                   toast.success(
                     language === "AM"
                       ? "የመግቢያ መረጃ ተገልብጧል (Copied)"
-                      : "Login credentials copied to clipboard!"
+                      : "Login credentials copied to clipboard!",
                   );
                 }}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gs-bg hover:bg-gs-border/40 text-gs-blue border border-gs-border rounded-lg text-xs font-semibold transition-all"
               >
                 <Copy size={16} weight="bold" />
-                <span>{language === "AM" ? "መረጃውን ቅዳ" : "Copy Credentials"}</span>
+                <span>
+                  {language === "AM" ? "መረጃውን ቅዳ" : "Copy Credentials"}
+                </span>
               </button>
               <button
                 type="button"

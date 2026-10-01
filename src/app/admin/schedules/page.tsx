@@ -10,7 +10,8 @@ export default async function AdminSchedulesPage() {
 
   const { data: schedules } = await supabase
     .from("meeting_schedules")
-    .select(`
+    .select(
+      `
       id,
       title,
       schedule_type,
@@ -19,7 +20,8 @@ export default async function AdminSchedulesPage() {
       status,
       created_at,
       group:groups (id, name, status)
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   const { data: groups } = await supabase
@@ -61,19 +63,29 @@ export default async function AdminSchedulesPage() {
             <tbody className="divide-y divide-gs-border">
               {schedules && schedules.length > 0 ? (
                 schedules.map((schedule) => {
-                  const group = Array.isArray(schedule.group) ? schedule.group[0] : schedule.group;
+                  const group = Array.isArray(schedule.group)
+                    ? schedule.group[0]
+                    : schedule.group;
                   return (
-                    <tr key={schedule.id} className="hover:bg-gs-hover transition-colors">
+                    <tr
+                      key={schedule.id}
+                      className="hover:bg-gs-hover transition-colors"
+                    >
                       <td className="py-3 px-4 font-medium text-gs-text-primary">
                         {schedule.title}
                       </td>
                       <td className="py-3 px-3">
-                        <Link href={`/admin/groups/${group?.id}`} className="text-gs-text-primary hover:text-gs-blue transition-colors">
+                        <Link
+                          href={`/admin/groups/${group?.id}`}
+                          className="text-gs-text-primary hover:text-gs-blue transition-colors"
+                        >
                           {group?.name}
                         </Link>
                       </td>
                       <td className="py-3 px-3 text-center">
-                        <Badge variant="outline">{schedule.schedule_type}</Badge>
+                        <Badge variant="outline">
+                          {schedule.schedule_type}
+                        </Badge>
                       </td>
                       <td className="py-3 px-3 font-mono text-gs-text-secondary">
                         {schedule.cron_expression || "Custom"}
@@ -96,7 +108,10 @@ export default async function AdminSchedulesPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-gs-text-tertiary">
+                  <td
+                    colSpan={7}
+                    className="py-8 text-center text-gs-text-tertiary"
+                  >
                     No schedules defined.
                   </td>
                 </tr>

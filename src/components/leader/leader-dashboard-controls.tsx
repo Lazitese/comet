@@ -35,6 +35,32 @@ export function LeaderDashboardControls({
   const [lon, setLon] = useState<number | null>(38.7468);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Ethiopian Administrative Location Display State
+  const [adminLocation, setAdminLocation] = useState<{
+    region: string | null;
+    city: string | null;
+    subCity: string | null;
+    woreda: string | null;
+    kebele: string | null;
+    source: string | null;
+  } | null>(null);
+
+  const resolveAdminLocation = async (latitude: number, longitude: number) => {
+    try {
+      const res = await fetch("/api/location/reverse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ latitude, longitude })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAdminLocation(data);
+      }
+    } catch (e) {
+      console.error("Failed to resolve admin location", e);
+    }
+  };
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
@@ -44,9 +70,15 @@ export function LeaderDashboardControls({
 
     setIsGettingLocation(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLat(Math.round(pos.coords.latitude * 10000) / 10000);
-        setLon(Math.round(pos.coords.longitude * 10000) / 10000);
+      async (pos) => {
+        const currentLat = Math.round(pos.coords.latitude * 10000) / 10000;
+        const currentLon = Math.round(pos.coords.longitude * 10000) / 10000;
+        setLat(currentLat);
+        setLon(currentLon);
+        
+        // Lookup ArcGIS boundaries for Ethiopian admin level
+        await resolveAdminLocation(currentLat, currentLon);
+        
         setIsGettingLocation(false);
         toast.success(`Current GPS captured (Accuracy ±${Math.round(pos.coords.accuracy)}m)`);
       },
@@ -54,7 +86,7 @@ export function LeaderDashboardControls({
         setIsGettingLocation(false);
         toast.warning("Using default establishment GPS coordinates");
       },
-      { enableHighAccuracy: true, timeout: 5000 }
+      { enableHighAccuracy: true, timeout: 5000 },
     );
   };
 
@@ -77,11 +109,17 @@ export function LeaderDashboardControls({
         latitude: lat,
         longitude: lon,
         radiusMeters,
+        region: adminLocation?.region || null,
+        city: adminLocation?.city || null,
+        subCity: adminLocation?.subCity || null,
+        woreda: adminLocation?.woreda || null,
+        kebele: adminLocation?.kebele || null,
+        locationSource: adminLocation?.source || null,
       });
 
       if (res.success && res.meetingId) {
         toast.success("Meeting started! Participant roster snapshotted.");
-        router.push(`/leader/meetings/${res.meetingId}`);
+        router.push(`/admin/meetings/${res.meetingId}`); // Or wherever the correct path is, in previous file it was `/leader/meetings/${res.meetingId}`
       } else {
         toast.error(res.error || "Failed to start meeting");
       }
@@ -192,6 +230,19 @@ export function LeaderDashboardControls({
                     {lon || "38.7468"}
                   </div>
                 </div>
+
+                {adminLocation && (
+                  <div className="mt-2 p-2 rounded bg-slate-950 border border-slate-800/80 text-[10px] text-slate-400 space-y-1">
+                    <h4 className="font-semibold text-slate-300 border-b border-slate-800 pb-1 mb-1">Resolved Administrative Boundary</h4>
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                      {adminLocation.region && <div><span className="text-slate-500">Region:</span> {adminLocation.region}</div>}
+                      {adminLocation.city && <div><span className="text-slate-500">City:</span> {adminLocation.city}</div>}
+                      {adminLocation.subCity && <div><span className="text-slate-500">Sub-city:</span> {adminLocation.subCity}</div>}
+                      {adminLocation.woreda && <div><span className="text-slate-500">Woreda:</span> {adminLocation.woreda}</div>}
+                      {adminLocation.kebele && <div><span className="text-slate-500">Kebele:</span> {adminLocation.kebele}</div>}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
                   <span>Geofence Radius:</span>

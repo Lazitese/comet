@@ -2,7 +2,13 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +34,10 @@ import {
   setCheckoutPhaseAction,
   completeMeetingAction,
 } from "@/actions/meetings";
-import { checkInMemberAction, checkOutMemberAction } from "@/actions/attendance";
+import {
+  checkInMemberAction,
+  checkOutMemberAction,
+} from "@/actions/attendance";
 import { createClient } from "@/lib/supabase/client";
 import { activeVerificationProvider } from "@/lib/verification/face-provider";
 import { formatTime, formatDateTime } from "@/lib/utils";
@@ -42,21 +51,32 @@ interface LiveMeetingStudioProps {
   leader: any;
 }
 
-export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeetingStudioProps) {
+export function LiveMeetingStudio({
+  initialMeeting,
+  group,
+  leader,
+}: LiveMeetingStudioProps) {
   const router = useRouter();
   const [meeting, setMeeting] = useState(initialMeeting);
-  const [attendanceRecords, setAttendanceRecords] = useState<any[]>(initialMeeting.attendance_records || []);
+  const [attendanceRecords, setAttendanceRecords] = useState<any[]>(
+    initialMeeting.attendance_records || [],
+  );
   const [phase, setPhase] = useState<"CHECK_IN" | "CHECK_OUT">(
-    initialMeeting.status === "CHECKOUT_PENDING" ? "CHECK_OUT" : "CHECK_IN"
+    initialMeeting.status === "CHECKOUT_PENDING" ? "CHECK_OUT" : "CHECK_IN",
   );
 
   // Dynamic QR state
-  const [tokenData, setTokenData] = useState<{ token: string; expires_at: string } | null>(null);
+  const [tokenData, setTokenData] = useState<{
+    token: string;
+    expires_at: string;
+  } | null>(null);
   const [secondsRemaining, setSecondsRemaining] = useState<number>(25);
   const [isLoadingToken, setIsLoadingToken] = useState(false);
 
   // Assisted Biometrics Modal
-  const [selectedMemberForBio, setSelectedMemberForBio] = useState<any | null>(null);
+  const [selectedMemberForBio, setSelectedMemberForBio] = useState<any | null>(
+    null,
+  );
   const [isVerifyingBio, setIsVerifyingBio] = useState(false);
   const [bioSuccess, setBioSuccess] = useState(false);
 
@@ -64,7 +84,7 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [summary, setSummary] = useState(
     initialMeeting.meeting_summaries?.[0]?.summary ||
-      "All active members attended. Discussed micro-savings targets and approved new budget allocation."
+      "All active members attended. Discussed micro-savings targets and approved new budget allocation.",
   );
   const [decisions, setDecisions] = useState<{ content: string }[]>([
     { content: "Approved 10% increase in emergency community fund pool" },
@@ -137,11 +157,13 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
             setAttendanceRecords((prev) => [...prev, payload.new]);
           } else if (payload.eventType === "UPDATE") {
             setAttendanceRecords((prev) =>
-              prev.map((rec) => (rec.id === payload.new.id ? payload.new : rec))
+              prev.map((rec) =>
+                rec.id === payload.new.id ? payload.new : rec,
+              ),
             );
             toast.info(`Attendance record updated in real-time!`);
           }
-        }
+        },
       )
       .subscribe();
 
@@ -169,7 +191,10 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
 
     try {
       const mockCameraFrame = "data:image/jpeg;base64," + "A".repeat(100);
-      const verifyRes = await activeVerificationProvider.verifyFace("mock_ref", mockCameraFrame);
+      const verifyRes = await activeVerificationProvider.verifyFace(
+        "mock_ref",
+        mockCameraFrame,
+      );
 
       if (verifyRes.isMatch && verifyRes.livenessPassed) {
         if (phase === "CHECK_IN") {
@@ -193,7 +218,9 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
         }
 
         setBioSuccess(true);
-        toast.success(`Assisted verification confirmed for ${selectedMemberForBio.full_name}!`);
+        toast.success(
+          `Assisted verification confirmed for ${selectedMemberForBio.full_name}!`,
+        );
 
         // Update local attendance state
         setAttendanceRecords((prev) =>
@@ -205,8 +232,8 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                   check_in_method: "FACE_LIVENESS",
                   check_in_at: new Date().toISOString(),
                 }
-              : r
-          )
+              : r,
+          ),
         );
 
         setTimeout(() => {
@@ -242,7 +269,9 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
 
       if (res.success) {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-        toast.success("Meeting completed! Roster locked and audit trail recorded.");
+        toast.success(
+          "Meeting completed! Roster locked and audit trail recorded.",
+        );
         setMeeting((m: any) => ({ ...m, status: "COMPLETED" }));
         setShowCompleteModal(false);
         router.refresh();
@@ -257,11 +286,15 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
   };
 
   const participants = meeting.meeting_participants || [];
-  const presentCount = attendanceRecords.filter((r) => ["CHECKED_IN", "COMPLETED"].includes(r.status)).length;
-  const completedCount = attendanceRecords.filter((r) => r.status === "COMPLETED").length;
+  const presentCount = attendanceRecords.filter((r) =>
+    ["CHECKED_IN", "COMPLETED"].includes(r.status),
+  ).length;
+  const completedCount = attendanceRecords.filter(
+    (r) => r.status === "COMPLETED",
+  ).length;
 
   const qrPayload = JSON.stringify({
-    govsync_token: tokenData?.token || "",
+    comet_token: tokenData?.token || "",
     meeting_id: meeting.id,
     phase,
     expires_at: tokenData?.expires_at || "",
@@ -281,9 +314,12 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                 </span>
                 <Badge status={meeting.status} variant="status" />
               </div>
-              <h1 className="text-2xl font-extrabold text-white tracking-tight">{meeting.title}</h1>
+              <h1 className="text-2xl font-extrabold text-white tracking-tight">
+                {meeting.title}
+              </h1>
               <p className="text-xs text-slate-300 mt-0.5">
-                Group: <strong>{group?.name}</strong> | Leader: {leader?.full_name}
+                Group: <strong>{group?.name}</strong> | Leader:{" "}
+                {leader?.full_name}
               </p>
             </div>
 
@@ -328,7 +364,9 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
             <CardTitle className="text-base flex items-center justify-center gap-2">
               <QrCode className="w-4 h-4 text-emerald-400" />
               <span>
-                {phase === "CHECK_IN" ? "Dynamic Check-In QR" : "Dynamic Check-Out QR"}
+                {phase === "CHECK_IN"
+                  ? "Dynamic Check-In QR"
+                  : "Dynamic Check-Out QR"}
               </span>
             </CardTitle>
             <CardDescription>
@@ -350,7 +388,9 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                       <Clock className="w-3.5 h-3.5 text-emerald-400" />
                       Expires in:
                     </span>
-                    <strong className="text-emerald-400 text-sm">{secondsRemaining}s</strong>
+                    <strong className="text-emerald-400 text-sm">
+                      {secondsRemaining}s
+                    </strong>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                     <div
@@ -385,7 +425,8 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                 <span>Live Attendance Roster</span>
               </CardTitle>
               <CardDescription>
-                Snapshotted group members ({presentCount} of {participants.length} verified)
+                Snapshotted group members ({presentCount} of{" "}
+                {participants.length} verified)
               </CardDescription>
             </div>
             <div className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
@@ -395,8 +436,11 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
             <div className="divide-y divide-slate-800/60 text-xs">
               {participants.map((p: any) => {
                 const mem = p.member;
-                const rec = attendanceRecords.find((r) => r.member_id === p.member_id);
-                const isCheckedIn = rec?.status === "CHECKED_IN" || rec?.status === "COMPLETED";
+                const rec = attendanceRecords.find(
+                  (r) => r.member_id === p.member_id,
+                );
+                const isCheckedIn =
+                  rec?.status === "CHECKED_IN" || rec?.status === "COMPLETED";
                 const isCompleted = rec?.status === "COMPLETED";
 
                 return (
@@ -410,22 +454,29 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                           isCompleted
                             ? "bg-emerald-500 text-slate-950"
                             : isCheckedIn
-                            ? "bg-amber-500 text-slate-950"
-                            : "bg-slate-800 text-slate-400 border border-slate-700"
+                              ? "bg-amber-500 text-slate-950"
+                              : "bg-slate-800 text-slate-400 border border-slate-700"
                         }`}
                       >
                         {mem?.full_name?.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-semibold text-slate-200">{mem?.full_name}</div>
+                        <div className="font-semibold text-slate-200">
+                          {mem?.full_name}
+                        </div>
                         <div className="text-[10px] text-slate-400 font-mono">
-                          {mem?.unique_member_id} • {rec?.check_in_method || "Pending"}
+                          {mem?.unique_member_id} •{" "}
+                          {rec?.check_in_method || "Pending"}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Badge status={rec?.status || "INVITED"} variant="status" className="text-[10px]" />
+                      <Badge
+                        status={rec?.status || "INVITED"}
+                        variant="status"
+                        className="text-[10px]"
+                      />
 
                       {meeting.status !== "COMPLETED" && (
                         <Button
@@ -458,7 +509,8 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                   Assisted Biometric Verification
                 </h3>
                 <p className="text-xs text-slate-400">
-                  {selectedMemberForBio.full_name} ({selectedMemberForBio.unique_member_id})
+                  {selectedMemberForBio.full_name} (
+                  {selectedMemberForBio.unique_member_id})
                 </p>
               </div>
               <button
@@ -475,19 +527,26 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                   <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500 flex items-center justify-center">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
-                  <span className="font-bold text-sm">Identity & Liveness Verified!</span>
+                  <span className="font-bold text-sm">
+                    Identity & Liveness Verified!
+                  </span>
                   <span className="text-[10px] text-slate-400">
                     Confidence: 96% | Attendance recorded via FACE_LIVENESS
                   </span>
                 </div>
               ) : (
                 <>
-                  <Camera className={`w-10 h-10 ${isVerifyingBio ? "text-emerald-400 animate-pulse" : "text-slate-500"}`} />
+                  <Camera
+                    className={`w-10 h-10 ${isVerifyingBio ? "text-emerald-400 animate-pulse" : "text-slate-500"}`}
+                  />
                   <span className="text-xs font-semibold text-slate-200">
-                    {isVerifyingBio ? "Analyzing face match & liveness..." : "Leader Assisted Camera"}
+                    {isVerifyingBio
+                      ? "Analyzing face match & liveness..."
+                      : "Leader Assisted Camera"}
                   </span>
                   <span className="text-[10px] text-slate-500 max-w-xs">
-                    Point leader device camera at member to verify real physical presence.
+                    Point leader device camera at member to verify real physical
+                    presence.
                   </span>
                 </>
               )}
@@ -528,7 +587,8 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                   Finalize Meeting Minutes & Complete Session
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Will lock attendance roster and preserve permanent historical record.
+                  Will lock attendance roster and preserve permanent historical
+                  record.
                 </p>
               </div>
               <button
@@ -543,7 +603,8 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
               {/* Summary Textarea */}
               <div>
                 <label className="text-xs font-semibold text-slate-300 block mb-1">
-                  Meeting Minutes / Summary * <span className="text-emerald-400">(Required)</span>
+                  Meeting Minutes / Summary *{" "}
+                  <span className="text-emerald-400">(Required)</span>
                 </label>
                 <textarea
                   className="w-full rounded-xl border border-slate-700/80 bg-slate-900/60 p-3 text-xs text-slate-100 placeholder:text-slate-500 h-24 focus-visible:ring-2 focus-visible:ring-emerald-500"
@@ -568,7 +629,9 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                       <span className="text-slate-200">• {dec.content}</span>
                       <button
                         type="button"
-                        onClick={() => setDecisions(decisions.filter((_, i) => i !== idx))}
+                        onClick={() =>
+                          setDecisions(decisions.filter((_, i) => i !== idx))
+                        }
                         className="text-slate-500 hover:text-rose-400 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -591,7 +654,10 @@ export function LiveMeetingStudio({ initialMeeting, group, leader }: LiveMeeting
                     className="h-9 px-3 shrink-0"
                     onClick={() => {
                       if (newDecision.trim()) {
-                        setDecisions([...decisions, { content: newDecision.trim() }]);
+                        setDecisions([
+                          ...decisions,
+                          { content: newDecision.trim() },
+                        ]);
                         setNewDecision("");
                       }
                     }}

@@ -26,7 +26,7 @@ export function Avatar({ name, size = "md", className }: AvatarProps) {
       className={cn(
         "relative flex shrink-0 items-center justify-center rounded-full bg-gs-elevated border border-gs-border font-semibold text-gs-text-secondary select-none",
         sizes[size],
-        className
+        className,
       )}
     >
       {initials}

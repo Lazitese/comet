@@ -62,3 +62,39 @@ export async function toggleTopicStatusAction(topicId: string, currentStatus: st
   revalidatePath("/admin/topics");
   return { success: true, newStatus };
 }
+
+export async function deleteTopicAction(topicId: string) {
+  try {
+    const supabase = await createClient();
+    const { data: userData } = await supabase.auth.getUser();
+    const actorId = userData.user?.id || null;
+
+    if (!topicId) return { success: false, error: "Topic ID is required" };
+
+    // Nullify or clean up linked discussion reports if any
+    await supabase.from("discussion_reports").update({ topic_id: null }).eq("topic_id", topicId);
+
+    const { error } = await supabase.from("discussion_topics").delete().eq("id", topicId);
+    if (error) {
+      console.error("deleteTopicAction error:", error);
+      return { success: false, error: error.message };
+    }
+
+    try {
+      await supabase.from("audit_events").insert({
+        actor_id: actorId,
+        event_type: "TOPIC_DELETED",
+        entity_type: "discussion_topics",
+        entity_id: topicId,
+        reason: "Agenda topic deleted by administrator",
+      });
+    } catch (_) {}
+
+    revalidatePath("/admin/topics");
+    revalidatePath("/admin/dashboard");
+    return { success: true };
+  } catch (err: any) {
+    console.error("deleteTopicAction exception:", err);
+    return { success: false, error: err?.message || "Failed to delete topic" };
+  }
+}
