@@ -15,6 +15,7 @@ import {
   Translate,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
+import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function LoginPage() {
       heading: "የአስተዳዳሪ መግቢያ",
       tagline: "የአስተዳደር መለያዎን ያስገቡ",
       idLabel: "ኢሜይል ወይም የተጠቃሚ ስም",
-      idPlaceholder: "admin@akaki-women.et",
+      idPlaceholder: "admin@govsync.org",
       pwdLabel: "የይለፍ ቃል",
       forgotPwd: "የይለፍ ቃል ረስተዋል?",
       submit: "ወደ ፖርታል ግባ",
@@ -48,7 +49,7 @@ export default function LoginPage() {
       heading: "Admin sign in",
       tagline: "Enter your administrator credentials",
       idLabel: "Email or ID",
-      idPlaceholder: "admin@akaki-women.et",
+      idPlaceholder: "admin@govsync.org",
       pwdLabel: "Password",
       forgotPwd: "Forgot password?",
       submit: "Sign in",
@@ -64,7 +65,20 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 350));
+      const trimmedId = identifier.trim();
+      if (trimmedId.includes("@")) {
+        const supabase = createClient();
+        const { error } = await supabase.auth.signInWithPassword({
+          email: trimmedId,
+          password,
+        });
+        if (error) {
+          toast.error(error.message || t.failed);
+          return;
+        }
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      }
       router.push("/admin/dashboard");
       toast.success(t.success);
     } catch {

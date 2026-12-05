@@ -420,13 +420,16 @@ export function AdminMeetingsClientView({
                   <option value="">
                     {isAm ? "ቤተሰብ ይምረጡ..." : "Select a family group..."}
                   </option>
-                  {groups.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                      {g.woreda ? ` (${g.woreda})` : ""}
-                      {g.leaderName ? ` — ${g.leaderName}` : " — No leader"}
-                    </option>
-                  ))}
+                  {[...groups]
+                    .sort((a, b) => Number(b.hasRegisteredVenue) - Number(a.hasRegisteredVenue))
+                    .map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                        {g.woreda ? ` (${g.woreda})` : ""}
+                        {g.leaderName ? ` — ${g.leaderName}` : " — No leader"}
+                        {g.hasRegisteredVenue ? " ✓ GPS" : ""}
+                      </option>
+                    ))}
                 </select>
                 {selectedGroup && !selectedGroup.leaderName && (
                   <p className="text-[11px] text-[#B87D0B] mt-1">

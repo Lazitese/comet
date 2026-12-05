@@ -167,7 +167,11 @@ export async function createAdminMeetingAction(params: {
     const { data: userData } = await supabase.auth.getUser();
     const actorId = userData.user?.id || null;
     if (!actorId) {
-      return { success: false, error: "Authentication required" };
+      return {
+        success: false,
+        error:
+          "Admin session not authenticated with Supabase. Sign in on /login with your Admin email (e.g. admin@govsync.org).",
+      };
     }
 
     const { data: profile } = await supabase
@@ -177,7 +181,10 @@ export async function createAdminMeetingAction(params: {
       .maybeSingle();
 
     if (!profile || !["SUPER_ADMIN", "ADMIN"].includes(profile.role)) {
-      return { success: false, error: "Admin privileges required" };
+      return {
+        success: false,
+        error: "Super Admin or Admin privileges required.",
+      };
     }
 
     if (!params.groupId) {
