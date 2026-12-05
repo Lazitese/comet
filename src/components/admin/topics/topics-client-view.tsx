@@ -34,6 +34,10 @@ import {
   VoiceFieldLabel,
   useAmharicVoiceInput,
 } from "@/components/shared/amharic-voice-mic";
+import {
+  TopicDocPreviewModal,
+  type AdminDocPreviewItem,
+} from "@/components/shared/topic-doc-preview-modal";
 
 interface TopicItem {
   id: string;
@@ -64,6 +68,7 @@ export function TopicsClientView({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadingTopicId, setUploadingTopicId] = useState<string | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<AdminDocPreviewItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Form state
@@ -340,11 +345,17 @@ export function TopicsClientView({
                     {/* Briefing Document Pill / Quick Attach */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 min-w-0">
                       {item.document_url ? (
-                        <a
-                          href={item.document_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E8F4FC] border border-[#0077BE]/15 text-xs font-medium text-[#0077BE] hover:bg-[#D6ECFA] transition-colors max-w-full min-w-0"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewDoc({
+                              title: item.title,
+                              documentUrl: item.document_url!,
+                              documentName: item.document_name,
+                              documentMimeType: item.document_mime_type,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E8F4FC] border border-[#0077BE]/15 text-xs font-medium text-[#0077BE] hover:bg-[#D6ECFA] transition-colors max-w-full min-w-0 cursor-pointer text-left"
                         >
                           <Paperclip
                             size={13}
@@ -363,7 +374,7 @@ export function TopicsClientView({
                             </span>
                           ) : null}
                           <ArrowSquareOut size={12} className="shrink-0" />
-                        </a>
+                        </button>
                       ) : null}
 
                       <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-900/15 hover:border-[#0077BE] text-[11px] font-medium text-slate-600 hover:text-[#0077BE] cursor-pointer transition-colors">
@@ -624,6 +635,12 @@ export function TopicsClientView({
           </div>
         </div>
       )}
+
+      <TopicDocPreviewModal
+        doc={previewDoc}
+        isAm={language === "AM"}
+        onClose={() => setPreviewDoc(null)}
+      />
     </div>
   );
 }
