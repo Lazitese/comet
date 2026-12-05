@@ -38,6 +38,7 @@ import { resetGroupLocationLockAction } from "@/actions/location-requests";
 import { LocationChangeRequestsCard } from "@/components/admin/families/location-change-requests-card";
 import type { PendingLocationChangeRequest } from "@/lib/location-requests";
 import { deleteReportAction } from "@/actions/reports";
+import { formatEthiopianDate } from "@/lib/ethiopian-date";
 import { toast } from "sonner";
 
 interface MemberItem {
@@ -835,7 +836,10 @@ export function FamilyDetailClientView({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-gs-bg text-gs-text-secondary border border-gs-border">
-                        {rep.report_date}
+                        {formatEthiopianDate(rep.report_date, {
+                          lang: language === "AM" ? "am" : "en",
+                          includeEra: true,
+                        })}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gs-success/10 text-gs-success">
                         {rep.status}

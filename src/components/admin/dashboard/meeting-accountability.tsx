@@ -1,8 +1,12 @@
 "use client";
 
-import { format, subDays, isSameDay } from "date-fns";
+import { subDays, isSameDay } from "date-fns";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/language-context";
+import {
+  formatEthiopianDate,
+  formatEthiopianWeekday,
+} from "@/lib/ethiopian-date";
 
 interface MeetingAccountabilityProps {
   occurrences: any[];
@@ -27,24 +31,18 @@ export function MeetingAccountability({
   );
 
   const getDayName = (date: Date) => {
-    const enDay = format(date, "EEE");
-    if (language === "AM") {
-      const amDays: Record<string, string> = {
-        Mon: "ሰኞ",
-        Tue: "ማክሰ",
-        Wed: "ረቡዕ",
-        Thu: "ሐሙስ",
-        Fri: "አርብ",
-        Sat: "ቅዳሜ",
-        Sun: "እሑድ",
-      };
-      return amDays[enDay] || enDay;
-    }
-    return enDay;
+    const dayName = formatEthiopianWeekday(
+      date,
+      language === "AM" ? "am" : "en",
+    );
+    return language === "AM" ? dayName : dayName.slice(0, 3);
   };
 
   const getMonthDay = (date: Date) => {
-    return format(date, "MMM d");
+    return formatEthiopianDate(date, {
+      lang: language === "AM" ? "am" : "en",
+      compact: true,
+    });
   };
 
   // Get unique groups

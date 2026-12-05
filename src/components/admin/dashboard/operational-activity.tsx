@@ -1,6 +1,5 @@
 "use client";
 
-import { formatDistanceToNow } from "date-fns";
 import {
   PlayCircle,
   CheckCircle,
@@ -12,6 +11,7 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
+import { formatEthiopianDateTime } from "@/lib/ethiopian-date";
 
 interface OperationalActivityProps {
   activity: any[];
@@ -137,11 +137,11 @@ export function OperationalActivity({ activity }: OperationalActivityProps) {
                 </div>
               )}
               <div
-                className="text-[11px] font-mono text-gs-text-tertiary mt-1 uppercase"
+                className="text-[11px] font-mono text-gs-text-tertiary mt-1"
                 suppressHydrationWarning
               >
-                {formatDistanceToNow(new Date(event.created_at), {
-                  addSuffix: true,
+                {formatEthiopianDateTime(event.created_at, {
+                  lang: language === "AM" ? "am" : "en",
                 })}
               </div>
             </div>

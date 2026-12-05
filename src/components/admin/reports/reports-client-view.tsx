@@ -21,6 +21,10 @@ import { toast } from "sonner";
 import { deleteReportAction } from "@/actions/reports";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 import { formatDurationSeconds } from "@/lib/location-requests";
+import {
+  formatEthiopianDate,
+  formatEthiopianYear,
+} from "@/lib/ethiopian-date";
 
 interface ReportSummary {
   id: string;
@@ -157,7 +161,9 @@ export function ReportsClientView({
         }
         actions={
           <span className="text-xs px-3 py-1.5 rounded-lg bg-white/15 border border-white/20 font-medium text-white">
-            {language === "AM" ? "የሪፖርት ቢጋር፦ 2018 ዓ.ም" : "Framework: 2018 E.C."}
+            {language === "AM"
+              ? `የሪፖርት ቢጋር፦ ${formatEthiopianYear(new Date(), "am")}`
+              : `Framework: ${formatEthiopianYear(new Date(), "en")}`}
           </span>
         }
       />
@@ -316,7 +322,12 @@ export function ReportsClientView({
                       <td className="py-3.5 px-4 whitespace-nowrap font-medium text-gs-text-secondary">
                         <div className="flex items-center gap-1.5">
                           <Calendar size={13} className="text-gs-blue" />
-                          <span>{rep.report_date}</span>
+                          <span>
+                            {formatEthiopianDate(rep.report_date, {
+                              lang: language === "AM" ? "am" : "en",
+                              includeEra: true,
+                            })}
+                          </span>
                         </div>
                       </td>
 

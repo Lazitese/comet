@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { formatEthiopianYear } from "@/lib/ethiopian-date";
 
 export async function createTopicAction(data: {
   title: string;
@@ -27,7 +28,7 @@ export async function createTopicAction(data: {
     .insert({
       title: data.title.trim(),
       description: data.description?.trim() || null,
-      round_name: data.roundName || "2018 ዓ.ም - ዙር 1",
+      round_name: data.roundName || `${formatEthiopianYear(new Date(), "am")} - ዙር 1`,
       status: "ACTIVE",
       created_by: actorId,
       document_url: data.documentUrl || null,

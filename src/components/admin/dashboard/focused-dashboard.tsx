@@ -16,6 +16,10 @@ import { useLanguage } from "@/contexts/language-context";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 import { LocationChangeRequestsCard } from "@/components/admin/families/location-change-requests-card";
 import type { PendingLocationChangeRequest } from "@/lib/location-requests";
+import {
+  formatEthiopianDate,
+  formatEthiopianYear,
+} from "@/lib/ethiopian-date";
 
 interface DashboardProps {
   familiesCount: number;
@@ -146,7 +150,9 @@ export function FocusedDashboard({
             {topicsCount}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            {isAm ? "2018 ዓ.ም - ዙር 1" : "2018 E.C. - Round 1"}
+            {isAm
+              ? `${formatEthiopianYear(new Date(), "am")} - ዙር 1`
+              : `${formatEthiopianYear(new Date(), "en")} - Round 1`}
           </div>
         </div>
 
@@ -288,7 +294,10 @@ export function FocusedDashboard({
                       {rep.familyName}
                     </span>
                     <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                      {rep.report_date}
+                      {formatEthiopianDate(rep.report_date, {
+                        lang: isAm ? "am" : "en",
+                        includeEra: true,
+                      })}
                     </span>
                   </div>
 

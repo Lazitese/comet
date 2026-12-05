@@ -1,49 +1,40 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { format, formatDistanceToNow, parseISO } from "date-fns";
+import {
+  formatEthiopianDate,
+  formatEthiopianDateTime,
+  formatEthiopianTime,
+} from "@/lib/ethiopian-date";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatDate(date: string | Date | null | undefined, pattern = "MMM d, yyyy") {
-  if (!date) return "—";
-  const d = typeof date === "string" ? parseISO(date) : date;
-  try {
-    return format(d, pattern);
-  } catch {
-    return "Invalid date";
-  }
+export function formatDate(
+  date: string | Date | null | undefined,
+  _pattern?: string,
+) {
+  return formatEthiopianDate(date, { lang: "am" });
 }
 
 export function formatDateTime(date: string | Date | null | undefined) {
-  if (!date) return "—";
-  return formatDate(date, "MMM d, yyyy 'at' h:mm a");
+  return formatEthiopianDateTime(date, { lang: "am" });
 }
 
 export function formatTime(date: string | Date | null | undefined) {
-  if (!date) return "—";
-  return formatDate(date, "h:mm a");
+  return formatEthiopianTime(date, { lang: "am" });
 }
 
 export function formatTimeCompact(date: string | Date | null | undefined) {
-  if (!date) return "—";
-  return formatDate(date, "HH:mm");
+  return formatEthiopianTime(date, { lang: "am", shortPeriod: true });
 }
 
 export function formatRelativeTime(date: string | Date | null | undefined) {
-  if (!date) return "—";
-  const d = typeof date === "string" ? parseISO(date) : date;
-  try {
-    return formatDistanceToNow(d, { addSuffix: true });
-  } catch {
-    return "Recently";
-  }
+  return formatEthiopianDateTime(date, { lang: "am" });
 }
 
 export function formatDateCompact(date: string | Date | null | undefined) {
-  if (!date) return "—";
-  return formatDate(date, "MMM d");
+  return formatEthiopianDate(date, { lang: "am", compact: true });
 }
 
 export function getStatusColor(status: string): { dot: string; text: string } {

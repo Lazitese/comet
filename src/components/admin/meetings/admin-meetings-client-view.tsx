@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/contexts/language-context";
 import { Badge } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/utils";
+import { formatEthiopianDateTime } from "@/lib/ethiopian-date";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 import { createAdminMeetingAction } from "@/actions/meetings";
 import { formatDocBytes, uploadTopicDocToStorage } from "@/lib/topic-upload";
@@ -563,6 +564,15 @@ export function AdminMeetingsClientView({
                     onChange={(e) => setScheduledAt(e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-slate-900/15 text-xs text-slate-900 focus:outline-none focus:border-[#0077BE]"
                   />
+                  {scheduledAt && (
+                    <p className="mt-1.5 text-[11px] font-medium text-[#0077BE] tabular-nums">
+                      {isAm ? "በኢትዮጵያ ሰዓት/ቀን፦ " : "Ethiopian: "}
+                      {formatEthiopianDateTime(scheduledAt, {
+                        lang: isAm ? "am" : "en",
+                        showWeekday: true,
+                      })}
+                    </p>
+                  )}
                 </div>
               )}
 

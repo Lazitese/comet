@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { format } from "date-fns";
 import { Warning, Users, XCircle } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
+import { formatEthiopianDateTime } from "@/lib/ethiopian-date";
 
 interface ExceptionsCenterProps {
   occurrences: any[];
@@ -27,7 +27,9 @@ export function ExceptionsCenter({
       type: "MISSED_MEETING",
       title: language === "AM" ? "ያመለጠ ስብሰባ" : "Missed Meeting",
       group: Array.isArray(o.group) ? o.group[0] : o.group,
-      expectedTime: format(new Date(o.expected_start_at), "MMM d · HH:mm"),
+      expectedTime: formatEthiopianDateTime(o.expected_start_at, {
+        lang: language === "AM" ? "am" : "en",
+      }),
       description:
         language === "AM" ? "ስብሰባው አልተጀመረም" : "Meeting was never started.",
       actionText: t("action.review"),

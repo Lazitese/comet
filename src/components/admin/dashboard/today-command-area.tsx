@@ -1,8 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
 import Link from "next/link";
-import { formatTimeCompact } from "@/lib/utils";
 import {
   Check,
   ArrowRight,
@@ -11,13 +9,18 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
+import {
+  formatEthiopianDate,
+  formatEthiopianTime,
+} from "@/lib/ethiopian-date";
 
 interface TodayCommandAreaProps {
   todayOccurrences: any[];
 }
 
 export function TodayCommandArea({ todayOccurrences }: TodayCommandAreaProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ethLang = language === "AM" ? "am" : "en";
 
   if (!todayOccurrences || todayOccurrences.length === 0) {
     return (
@@ -39,7 +42,8 @@ export function TodayCommandArea({ todayOccurrences }: TodayCommandAreaProps) {
     <div className="space-y-6">
       {/* Overview Line */}
       <div className="text-[13px] text-gs-text-secondary font-medium pb-4 border-b border-gs-border uppercase tracking-widest">
-        {t("dashboard.today.title")} · {format(new Date(), "MMMM d")}
+        {t("dashboard.today.title")} ·{" "}
+        {formatEthiopianDate(new Date(), { lang: ethLang, compact: true })}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 mb-6 text-[13px] text-gs-text-secondary">
@@ -72,7 +76,10 @@ export function TodayCommandArea({ todayOccurrences }: TodayCommandAreaProps) {
 
       <div className="relative border-l-2 border-gs-border/60 ml-[52px] space-y-10 py-2">
         {todayOccurrences.map((occ, index) => {
-          const timeStr = formatTimeCompact(occ.expected_start_at);
+          const timeStr = formatEthiopianTime(occ.expected_start_at, {
+            lang: ethLang,
+            shortPeriod: true,
+          });
           const groupName = Array.isArray(occ.group)
             ? occ.group[0]?.name
             : occ.group?.name;
@@ -185,12 +192,10 @@ export function TodayCommandArea({ todayOccurrences }: TodayCommandAreaProps) {
                         {t("dashboard.today.verified")}
                       </div>
                       <div className="text-[11px] text-gs-text-secondary font-mono">
-                        {format(
-                          new Date(
-                            actualMeeting?.actual_start_at ||
-                              occ.expected_start_at,
-                          ),
-                          "HH:mm",
+                        {formatEthiopianTime(
+                          actualMeeting?.actual_start_at ||
+                            occ.expected_start_at,
+                          { lang: ethLang },
                         )}
                       </div>
                     </div>

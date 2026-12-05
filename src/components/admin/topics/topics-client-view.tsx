@@ -29,6 +29,7 @@ import { useLanguage } from "@/contexts/language-context";
 import { toast } from "sonner";
 import Link from "next/link";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
+import { formatEthiopianYear } from "@/lib/ethiopian-date";
 
 interface TopicItem {
   id: string;
@@ -64,7 +65,9 @@ export function TopicsClientView({
   // Form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [roundName, setRoundName] = useState("2018 ዓ.ም - ዙር 1");
+  const [roundName, setRoundName] = useState(
+    () => `${formatEthiopianYear(new Date(), "am")} - ዙር 1`,
+  );
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const filteredTopics = topics.filter(
@@ -477,7 +480,7 @@ export function TopicsClientView({
                   type="text"
                   value={roundName}
                   onChange={(e) => setRoundName(e.target.value)}
-                  placeholder="2018 ዓ.ም - ዙር 1"
+                  placeholder={`${formatEthiopianYear(new Date(), "am")} - ዙር 1`}
                   className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                 />
               </div>

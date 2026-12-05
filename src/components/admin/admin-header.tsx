@@ -7,6 +7,10 @@ import Image from "next/image";
 import { useLanguage } from "@/contexts/language-context";
 import { createClient } from "@/lib/supabase/client";
 import {
+  formatEthiopianTime,
+  formatEthiopianYear,
+} from "@/lib/ethiopian-date";
+import {
   MagnifyingGlass,
   Bell,
   CheckCircle,
@@ -125,7 +129,7 @@ export function AdminHeader({
               id: "n2",
               type: "TOPIC_PUBLISHED",
               title: "አዲስ አጀንዳ ጸድቋል",
-              body: "የ2018 ዓ.ም የመጀመሪያ ዙር የውይይት አጀንዳ 'የሴቶች ኢኮኖሚያዊ ተጠቃሚነትና አመራርነት' ተዘጋጅቷል።",
+              body: `የ${formatEthiopianYear(new Date(), "am")} የመጀመሪያ ዙር የውይይት አጀንዳ 'የሴቶች ኢኮኖሚያዊ ተጠቃሚነትና አመራርነት' ተዘጋጅቷል።`,
               status: "DELIVERED",
               created_at: new Date(Date.now() - 2 * 3600000).toISOString(),
             },
@@ -368,9 +372,8 @@ export function AdminHeader({
                             {item.body}
                           </p>
                           <span className="text-[10px] text-slate-400 block mt-1 tabular-nums">
-                            {new Date(item.created_at).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
+                            {formatEthiopianTime(item.created_at, {
+                              lang: language === "AM" ? "am" : "en",
                             })}
                           </span>
                         </div>

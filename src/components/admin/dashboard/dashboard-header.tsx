@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import {
   Plus,
   CaretDown,
@@ -29,6 +28,10 @@ import {
   Pie,
 } from "recharts";
 import { useLanguage } from "@/contexts/language-context";
+import {
+  formatEthiopianDate,
+  formatEthiopianMonthYear,
+} from "@/lib/ethiopian-date";
 
 export interface GroupQuota {
   id: string;
@@ -65,7 +68,8 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ stats }: DashboardHeaderProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const ethLang = language === "AM" ? "am" : "en";
   const [mounted, setMounted] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -200,7 +204,11 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
               className="text-gs-text-secondary text-[12px] font-medium font-mono"
               suppressHydrationWarning
             >
-              {format(new Date(), "EEEE, MMMM d, yyyy")}
+              {formatEthiopianDate(new Date(), {
+                lang: ethLang,
+                showWeekday: true,
+                includeEra: true,
+              })}
             </span>
           </div>
 
@@ -636,7 +644,7 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                   className="text-[11px] font-mono text-gs-text-secondary bg-gs-bg px-2 py-1 rounded border border-gs-border/50"
                   suppressHydrationWarning
                 >
-                  {format(new Date(), "MMM yyyy")}
+                  {formatEthiopianMonthYear(new Date(), ethLang)}
                 </div>
               </div>
             </div>
@@ -729,8 +737,11 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
               className="font-mono text-[10px] text-gs-text-tertiary"
               suppressHydrationWarning
             >
-              {format(new Date(), "MMM d, yyyy")} ·{" "}
-              {t("dashboard.overview.readiness_status")}
+              {formatEthiopianDate(new Date(), {
+                lang: ethLang,
+                includeEra: true,
+              })}{" "}
+              · {t("dashboard.overview.readiness_status")}
             </span>
           </div>
         </div>

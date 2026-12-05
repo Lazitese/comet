@@ -19,6 +19,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { deleteReportAction } from "@/actions/reports";
 import { formatDurationSeconds } from "@/lib/location-requests";
+import { formatEthiopianDate } from "@/lib/ethiopian-date";
 
 interface ReportDocumentProps {
   report: any;
@@ -148,11 +149,10 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
         : report.longitude ?? null;
 
   const formattedDate = report.report_date
-    ? new Intl.DateTimeFormat('am-ET-u-ca-ethiopic', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).format(new Date(report.report_date))
+    ? formatEthiopianDate(report.report_date, {
+        lang: language === "AM" ? "am" : "en",
+        includeEra: true,
+      })
     : "-";
 
   const googleMapsUrl =
