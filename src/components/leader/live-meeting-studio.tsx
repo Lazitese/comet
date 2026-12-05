@@ -107,7 +107,13 @@ export function LiveMeetingStudio({
     interimText: voiceInterimText,
     toggleField: toggleVoiceField,
     stop: stopVoice,
+    cancelInterimAndStop,
   } = useAmharicVoiceInput();
+
+  const resolveVoiceValue = (fieldId: string, committed: string) =>
+    voiceActiveField === fieldId && voiceInterimText
+      ? appendAmharicTranscript(committed, voiceInterimText)
+      : committed;
 
   useEffect(() => {
     if (!showCompleteModal) stopVoice();
@@ -268,7 +274,9 @@ export function LiveMeetingStudio({
   // 6. Handle Meeting Wrap-Up & Completion
   const handleCompleteMeeting = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!summary.trim()) {
+    const finalSummary = resolveVoiceValue("summary", summary);
+    stopVoice();
+    if (!finalSummary.trim()) {
       toast.error("Meeting summary is required to complete session");
       return;
     }
@@ -277,7 +285,7 @@ export function LiveMeetingStudio({
     try {
       const res = await completeMeetingAction({
         meetingId: meeting.id,
-        summary,
+        summary: finalSummary,
         decisions,
         actionItems,
       });
@@ -647,8 +655,11 @@ export function LiveMeetingStudio({
                 <textarea
                   className="w-full rounded-xl border border-slate-700/80 bg-slate-900/60 p-3 text-xs text-slate-100 placeholder:text-slate-500 h-24 focus-visible:ring-2 focus-visible:ring-emerald-500"
                   placeholder="Record summary of discussions, group updates, and savings reviews..."
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
+                  value={resolveVoiceValue("summary", summary)}
+                  onChange={(e) => {
+                    if (voiceActiveField === "summary") cancelInterimAndStop();
+                    setSummary(e.target.value);
+                  }}
                   required
                 />
               </div>
@@ -698,8 +709,13 @@ export function LiveMeetingStudio({
                 <div className="flex items-center gap-2 pt-1">
                   <Input
                     placeholder="Add a new decision..."
-                    value={newDecision}
-                    onChange={(e) => setNewDecision(e.target.value)}
+                    value={resolveVoiceValue("newDecision", newDecision)}
+                    onChange={(e) => {
+                      if (voiceActiveField === "newDecision") {
+                        cancelInterimAndStop();
+                      }
+                      setNewDecision(e.target.value);
+                    }}
                     className="h-9 text-xs"
                   />
                   <Button
@@ -708,11 +724,13 @@ export function LiveMeetingStudio({
                     size="sm"
                     className="h-9 px-3 shrink-0"
                     onClick={() => {
-                      if (newDecision.trim()) {
-                        setDecisions([
-                          ...decisions,
-                          { content: newDecision.trim() },
-                        ]);
+                      const content = resolveVoiceValue(
+                        "newDecision",
+                        newDecision,
+                      ).trim();
+                      if (voiceActiveField === "newDecision") stopVoice();
+                      if (content) {
+                        setDecisions([...decisions, { content }]);
                         setNewDecision("");
                       }
                     }}

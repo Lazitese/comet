@@ -60,13 +60,20 @@ export function useAmharicVoiceInput() {
   const fieldRef = useRef<string | null>(null);
   const cbRef = useRef<((text: string) => void) | null>(null);
   const lastFinalRef = useRef("");
+  const interimRef = useRef("");
+  const nextIndexRef = useRef(0);
 
-  const stop = useCallback(() => {
-    fieldRef.current = null;
-    cbRef.current = null;
-    lastFinalRef.current = "";
-    setActiveField(null);
+  const flushInterim = useCallback(() => {
+    const pending = interimRef.current.trim();
+    interimRef.current = "";
     setInterimText("");
+    if (pending && pending !== lastFinalRef.current) {
+      lastFinalRef.current = pending;
+      cbRef.current?.(pending);
+    }
+  }, []);
+
+  const stopRecInstance = useCallback(() => {
     const rec = recRef.current;
     recRef.current = null;
     if (rec) {
@@ -84,6 +91,27 @@ export function useAmharicVoiceInput() {
       }
     }
   }, []);
+
+  const stop = useCallback(() => {
+    flushInterim();
+    fieldRef.current = null;
+    cbRef.current = null;
+    lastFinalRef.current = "";
+    nextIndexRef.current = 0;
+    setActiveField(null);
+    stopRecInstance();
+  }, [flushInterim, stopRecInstance]);
+
+  const cancelInterimAndStop = useCallback(() => {
+    interimRef.current = "";
+    setInterimText("");
+    fieldRef.current = null;
+    cbRef.current = null;
+    lastFinalRef.current = "";
+    nextIndexRef.current = 0;
+    setActiveField(null);
+    stopRecInstance();
+  }, [stopRecInstance]);
 
   useEffect(() => stop, [stop]);
 
@@ -104,7 +132,11 @@ export function useAmharicVoiceInput() {
       stop();
       fieldRef.current = fieldId;
       cbRef.current = onAppend;
+      lastFinalRef.current = "";
+      interimRef.current = "";
+      nextIndexRef.current = 0;
       setActiveField(fieldId);
+      setInterimText("");
 
       const rec = new Ctor();
       rec.lang = "am-ET";
@@ -114,20 +146,28 @@ export function useAmharicVoiceInput() {
         if (fieldRef.current !== fieldId) return;
         const finals: string[] = [];
         const interims: string[] = [];
-        for (let i = event.resultIndex ?? 0; i < event.results.length; i++) {
+        const startIdx = Math.max(event.resultIndex ?? 0, nextIndexRef.current);
+        let sawInterim = false;
+
+        for (let i = startIdx; i < event.results.length; i++) {
           const r = event.results[i];
           const alt = r?.[0];
           const text = (alt?.transcript || "").trim().replace(/\s+/g, " ");
-          if (!text) continue;
           if (r?.isFinal) {
-            if (alt?.confidence === 0 || text === lastFinalRef.current) continue;
+            if (!sawInterim) {
+              nextIndexRef.current = i + 1;
+            }
+            if (!text || text === lastFinalRef.current) continue;
             lastFinalRef.current = text;
             finals.push(text);
           } else {
-            interims.push(text);
+            sawInterim = true;
+            if (text) interims.push(text);
           }
         }
-        setInterimText(interims.join(" ").trim());
+        const nextInterim = interims.join(" ").trim();
+        interimRef.current = nextInterim;
+        setInterimText(nextInterim);
         const joined = finals.join(" ").trim();
         if (joined) cbRef.current?.(joined);
       };
@@ -143,8 +183,9 @@ export function useAmharicVoiceInput() {
       };
       rec.onend = () => {
         if (fieldRef.current !== fieldId) return;
-        setInterimText("");
+        flushInterim();
         lastFinalRef.current = "";
+        nextIndexRef.current = 0;
         try {
           rec.start();
         } catch {
@@ -160,10 +201,10 @@ export function useAmharicVoiceInput() {
         stop();
       }
     },
-    [stop],
+    [flushInterim, stop],
   );
 
-  return { activeField, interimText, toggleField, stop };
+  return { activeField, interimText, toggleField, stop, cancelInterimAndStop };
 }
 
 export function AmharicMicButton({
