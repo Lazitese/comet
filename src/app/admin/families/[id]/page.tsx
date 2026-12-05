@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { FamilyDetailClientView } from "@/components/admin/families/family-detail-client-view";
+import { fetchPendingLocationRequestsServer } from "@/lib/location-requests-server";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,11 @@ export default async function FamilyDetailPage({
     notFound();
   }
 
+  const pendingLocationRequests = await fetchPendingLocationRequestsServer(
+    supabase,
+    id,
+  );
+
   // Extract active members & leader
   const activeAssignments = (group.member_group_assignments || []).filter(
     (a: any) => a.ends_at === null,
@@ -87,6 +93,7 @@ export default async function FamilyDetailPage({
       members={members}
       leader={leader}
       reports={group.discussion_reports || []}
+      pendingLocationRequests={pendingLocationRequests}
     />
   );
 }

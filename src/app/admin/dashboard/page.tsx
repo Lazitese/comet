@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { FocusedDashboard } from "@/components/admin/dashboard/focused-dashboard";
+import { fetchPendingLocationRequestsServer } from "@/lib/location-requests-server";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,9 @@ export default async function AdminDashboardPage() {
     .order("report_date", { ascending: false })
     .limit(5);
 
+  const pendingLocationRequests =
+    await fetchPendingLocationRequestsServer(supabase);
+
   // Calculate stats
   const families = (groups || []).map((g: any) => {
     const activeMembers = (g.member_group_assignments || []).filter(
@@ -115,6 +119,7 @@ export default async function AdminDashboardPage() {
       attendanceRate={attendanceRate}
       families={families}
       recentReports={recentReports}
+      pendingLocationRequests={pendingLocationRequests}
     />
   );
 }

@@ -13,11 +13,14 @@ import {
   Printer,
   TrendUp,
   Trash,
+  Clock,
+  Warning,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 import { toast } from "sonner";
 import { deleteReportAction } from "@/actions/reports";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
+import { formatDurationSeconds } from "@/lib/location-requests";
 
 interface ReportSummary {
   id: string;
@@ -34,6 +37,8 @@ interface ReportSummary {
   not_discussed_total_count: number;
   prepared_by: string;
   responsibility_role: string;
+  duration_seconds?: number | null;
+  location_flag_status?: string | null;
   group?: {
     id: string;
     name: string;
@@ -364,10 +369,31 @@ export function ReportsClientView({
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gs-success/10 text-gs-success border border-gs-success/20">
-                          <CheckCircle size={11} weight="fill" />
-                          {rep.status}
-                        </span>
+                        <div className="flex flex-col items-center gap-1">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gs-success/10 text-gs-success border border-gs-success/20">
+                            <CheckCircle size={11} weight="fill" />
+                            {rep.status}
+                          </span>
+                          {rep.duration_seconds != null && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-600 tabular-nums">
+                              <Clock size={11} />
+                              {formatDurationSeconds(rep.duration_seconds)}
+                            </span>
+                          )}
+                          {rep.location_flag_status &&
+                            rep.location_flag_status !== "VERIFIED" && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-[#B87D0B] border border-amber-200">
+                                <Warning size={11} weight="fill" />
+                                {rep.location_flag_status === "OUT_OF_RANGE"
+                                  ? language === "AM"
+                                    ? "ከክልል ውጪ"
+                                    : "Out of range"
+                                  : language === "AM"
+                                    ? "ቦታ Flag"
+                                    : "Location flagged"}
+                              </span>
+                            )}
+                        </div>
                       </td>
 
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">

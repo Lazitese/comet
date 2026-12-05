@@ -24,6 +24,8 @@ import { useLanguage } from "@/contexts/language-context";
 import { createFamilyAction, deleteFamilyAction } from "@/actions/families";
 import { toast } from "sonner";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
+import { LocationChangeRequestsCard } from "@/components/admin/families/location-change-requests-card";
+import type { PendingLocationChangeRequest } from "@/lib/location-requests";
 
 interface FamilySummary {
   subcity?: string;
@@ -51,8 +53,10 @@ interface FamilySummary {
 
 export function FamiliesClientView({
   initialFamilies,
+  pendingLocationRequests = [],
 }: {
   initialFamilies: FamilySummary[];
+  pendingLocationRequests?: PendingLocationChangeRequest[];
 }) {
   const { language, t } = useLanguage();
   const [families, setFamilies] = useState<FamilySummary[]>(initialFamilies);
@@ -208,6 +212,8 @@ export function FamiliesClientView({
           </button>
         }
       />
+
+      <LocationChangeRequestsCard initialRequests={pendingLocationRequests} />
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">

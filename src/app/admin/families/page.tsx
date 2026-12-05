@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { FamiliesClientView } from "@/components/admin/families/families-client-view";
+import { fetchPendingLocationRequestsServer } from "@/lib/location-requests-server";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,9 @@ export default async function AdminFamiliesPage() {
     .neq("status", "ARCHIVED")
     .order("name", { ascending: true });
 
+  const pendingLocationRequests =
+    await fetchPendingLocationRequestsServer(supabase);
+
   // Map to clean presentation format
   const families = (groups || []).map((g) => {
     const activeMembers = (g.member_group_assignments || [])
@@ -86,5 +90,10 @@ export default async function AdminFamiliesPage() {
     };
   });
 
-  return <FamiliesClientView initialFamilies={families} />;
+  return (
+    <FamiliesClientView
+      initialFamilies={families}
+      pendingLocationRequests={pendingLocationRequests}
+    />
+  );
 }

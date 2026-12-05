@@ -14,6 +14,8 @@ import {
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
+import { LocationChangeRequestsCard } from "@/components/admin/families/location-change-requests-card";
+import type { PendingLocationChangeRequest } from "@/lib/location-requests";
 
 interface DashboardProps {
   familiesCount: number;
@@ -43,6 +45,7 @@ interface DashboardProps {
     totalCount: number;
     preparedBy: string;
   }>;
+  pendingLocationRequests?: PendingLocationChangeRequest[];
 }
 
 export function FocusedDashboard({
@@ -52,6 +55,7 @@ export function FocusedDashboard({
   attendanceRate,
   families,
   recentReports,
+  pendingLocationRequests = [],
 }: DashboardProps) {
   const { language } = useLanguage();
   const isAm = language === "AM";
@@ -154,6 +158,8 @@ export function FocusedDashboard({
           </div>
         </div>
       </div>
+
+      <LocationChangeRequestsCard initialRequests={pendingLocationRequests} />
 
       {/* Main Two-Column Content: Families Status + Recent Submitted Reports */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">

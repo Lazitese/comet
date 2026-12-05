@@ -9,13 +9,16 @@ import {
   MapPin,
   MapTrifold,
   DownloadSimple,
-  Trash
+  Trash,
+  Clock,
+  Warning,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { deleteReportAction } from "@/actions/reports";
+import { formatDurationSeconds } from "@/lib/location-requests";
 
 interface ReportDocumentProps {
   report: any;
@@ -116,8 +119,18 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
   }, [report.meeting_id, meetingData, supabase]);
   
   // Safe extraction of coordinates
-  const lat = meetingData?.latitude || report.latitude || null;
-  const lon = meetingData?.longitude || report.longitude || null;
+  const lat =
+    report.submit_latitude ??
+    report.start_latitude ??
+    meetingData?.latitude ??
+    report.latitude ??
+    null;
+  const lon =
+    report.submit_longitude ??
+    report.start_longitude ??
+    meetingData?.longitude ??
+    report.longitude ??
+    null;
   
   const formattedDate = report.report_date
     ? new Intl.DateTimeFormat('am-ET-u-ca-ethiopic', {
@@ -468,38 +481,114 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
           </p>
         </section>
 
-        {/* Physical Presence & Verification Status (Browser UI) */}
-        <section id="gps-ui-card" className="p-4 rounded-xl bg-gs-bg border border-gs-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs group relative print:hidden">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-gs-success/10 text-gs-success border border-gs-success/20 shrink-0">
-              <MapPin size={20} weight="fill" />
+        {/* Physical Presence, Duration & Dual Location Verification (Browser UI) */}
+        <section id="gps-ui-card" className="p-4 rounded-xl bg-gs-bg border border-gs-border space-y-3 text-xs group relative print:hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div
+                className={`p-2 rounded-lg border shrink-0 ${
+                  report.location_flag_status === "OUT_OF_RANGE" ||
+                  report.location_flag_status === "GPS_UNAVAILABLE" ||
+                  report.location_flag_status === "UNREGISTERED"
+                    ? "bg-amber-50 text-[#B87D0B] border-amber-200"
+                    : "bg-gs-success/10 text-gs-success border-gs-success/20"
+                }`}
+              >
+                {report.location_flag_status === "OUT_OF_RANGE" ||
+                report.location_flag_status === "GPS_UNAVAILABLE" ||
+                report.location_flag_status === "UNREGISTERED" ? (
+                  <Warning size={20} weight="fill" />
+                ) : (
+                  <MapPin size={20} weight="fill" />
+                )}
+              </div>
+              <div>
+                <div className="font-bold text-gs-text-primary">
+                  የቦታና የስብሰባ ቆይታ ማረጋገጫ (Duration &amp; Venue Verification)
+                </div>
+                <div className="text-[11px] text-gs-text-tertiary">
+                  {report.location_flag_status === "OUT_OF_RANGE"
+                    ? "ማስጠንቀቂያ: በመጀመሪያ ወይም በሪፖርት መላኪያ ከተመዘገበው ቦታ ርቋል (Flagged)"
+                    : report.location_flag_status === "GPS_UNAVAILABLE"
+                      ? "ማስጠንቀቂያ: ትክክለኛ ጂፒኤስ አልተገኘም (Flagged)"
+                      : report.location_flag_status === "UNREGISTERED"
+                        ? "ማስጠንቀቂያ: ቋሚ ቦታ ገና አልተመዘገበም (Flagged)"
+                        : "100% ፊርማና ተሳትፎ በጂፒኤስ ተረጋግጧል"}
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="font-bold text-gs-text-primary">
-                የቦታና የአካላዊ መገኘት ማረጋገጫ (Physical Presence Verification)
-              </div>
-              <div className="text-[11px] text-gs-text-tertiary">
-                100% ፊርማና ተሳትፎ በጂፒኤስ ተረጋግጧል
-              </div>
+
+            <div className="flex bg-gs-surface items-center gap-2 p-1 border border-gs-border rounded-lg shadow-xs shrink-0">
+              {googleMapsUrl ? (
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md font-bold transition-colors cursor-pointer"
+                  title="View verified location on Google Maps"
+                >
+                  <MapTrifold size={18} weight="fill" />
+                  ካርታ ላይ ይመልከቱ (Open in Map)
+                </a>
+              ) : (
+                <span className="px-4 py-2 text-gs-text-tertiary text-xs">
+                  ጂፒኤስ አልተመዘገበም (No GPS)
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="flex bg-gs-surface items-center gap-2 p-1 border border-gs-border rounded-lg shadow-xs">
-            {googleMapsUrl ? (
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md font-bold transition-colors cursor-pointer"
-                title="View verified location on Google Maps"
-              >
-                <MapTrifold size={18} weight="fill" />
-                ካርታ ላይ ይመልከቱ (Open in Map)
-              </a>
-            ) : (
-                <span className="px-4 py-2 text-gs-text-tertiary text-xs">ጂፒኤስ አልተመዘገበም (No GPS)</span>
-            )}
-          </div>
+          {(report.duration_seconds != null ||
+            report.start_location_status ||
+            report.submit_location_status) && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 tabular-nums">
+              <div className="p-2.5 rounded-lg bg-white border border-gs-border">
+                <span className="text-gs-text-tertiary block text-[10px]">
+                  ጠቅላላ የስብሰባ ቆይታ (Start → Submit)
+                </span>
+                <span className="font-mono font-bold text-sm text-[#005894] inline-flex items-center gap-1 mt-0.5">
+                  <Clock size={14} weight="bold" />
+                  {formatDurationSeconds(report.duration_seconds) ?? "—"}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-lg bg-white border border-gs-border">
+                <span className="text-gs-text-tertiary block text-[10px]">
+                  ስብሰባ ሲጀመር ቦታ ፍተሻ (Start Check)
+                </span>
+                <span
+                  className={`font-bold text-xs mt-0.5 inline-block ${
+                    report.start_location_status === "VERIFIED"
+                      ? "text-emerald-700"
+                      : "text-[#B87D0B]"
+                  }`}
+                >
+                  {report.start_location_status || "—"}
+                  {report.start_distance_meters != null
+                    ? ` (${report.start_distance_meters}m)`
+                    : ""}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-lg bg-white border border-gs-border">
+                <span className="text-gs-text-tertiary block text-[10px]">
+                  ሪፖርት ሲላክ ቦታ ፍተሻ (Submit Check)
+                </span>
+                <span
+                  className={`font-bold text-xs mt-0.5 inline-block ${
+                    report.submit_location_status === "VERIFIED"
+                      ? "text-emerald-700"
+                      : "text-[#B87D0B]"
+                  }`}
+                >
+                  {report.submit_location_status || "—"}
+                  {report.submit_distance_meters != null
+                    ? ` (${report.submit_distance_meters}m)`
+                    : ""}
+                </span>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Live Camera Crowd Verification (Visible when submitted from meriapp-web) */}
@@ -553,12 +642,14 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
           </section>
         )}
 
-        {/* Print Only GPS Raw Text */}
+        {/* Print Only GPS & Duration Raw Text */}
         <section id="gps-print-text" className="hidden print:block border-t border-gs-border/60 pt-4 mt-6">
           <div className="flex flex-col gap-1 text-xs">
-            <span className="font-bold print:!text-black">ስብሰባ የተካሄደበት ጂፒኤስ (GPS Location):</span>
+            <span className="font-bold print:!text-black">ስብሰባ የተካሄደበት ጂፒኤስ እና ቆይታ (GPS &amp; Duration):</span>
             <span className="font-mono print:!text-black">
               {lat && lon ? `${lat}, ${lon}` : "አልተመዘገበም (No GPS Data)"}
+              {report.duration_seconds != null ? ` | Duration: ${formatDurationSeconds(report.duration_seconds)}` : ""}
+              {report.location_flag_status ? ` | Check: ${report.location_flag_status}` : ""}
             </span>
           </div>
         </section>

@@ -22,6 +22,8 @@ import {
   Copy,
   PencilSimple,
   Trash,
+  Compass,
+  LockOpen,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 import {
@@ -31,6 +33,9 @@ import {
   deleteFamilyAction,
   removeMemberFromFamilyAction,
 } from "@/actions/families";
+import { resetGroupLocationLockAction } from "@/actions/location-requests";
+import { LocationChangeRequestsCard } from "@/components/admin/families/location-change-requests-card";
+import type { PendingLocationChangeRequest } from "@/lib/location-requests";
 import { deleteReportAction } from "@/actions/reports";
 import { toast } from "sonner";
 
@@ -75,6 +80,7 @@ interface FamilyDetailProps {
   members: MemberItem[];
   leader: LeaderItem | null;
   reports: ReportItem[];
+  pendingLocationRequests?: PendingLocationChangeRequest[];
 }
 
 export function FamilyDetailClientView({
@@ -82,6 +88,7 @@ export function FamilyDetailClientView({
   members: initialMembers,
   leader: initialLeader,
   reports: initialReports,
+  pendingLocationRequests = [],
 }: FamilyDetailProps) {
   const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"members" | "reports">("members");
@@ -90,6 +97,10 @@ export function FamilyDetailClientView({
   const [leader, setLeader] = useState<LeaderItem | null>(initialLeader);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [unlockingLocation, setUnlockingLocation] = useState(false);
+  const [locationLocked, setLocationLocked] = useState<boolean>(
+    group.location_locked !== false,
+  );
   // Edit Family Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editName, setEditName] = useState(group.name || "");
@@ -519,7 +530,87 @@ export function FamilyDetailClientView({
             </div>
           </div>
         </div>
+        {/* Registered Venue Coordinates & Lock Control */}
+        <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#F5F8FC] border border-slate-900/[0.08] text-xs">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#005894] text-white flex items-center justify-center shrink-0">
+              <Compass size={16} weight="bold" />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <div className="font-semibold text-slate-900">
+                {language === "AM"
+                  ? "የተመዘገበ ቋሚ የስብሰባ ቦታ (GPS)"
+                  : "Registered Permanent Venue (GPS)"}
+              </div>
+              {group.registered_latitude != null &&
+              group.registered_longitude != null ? (
+                <div className="flex flex-wrap items-center gap-2 text-slate-600 tabular-nums">
+                  <span className="font-mono text-slate-900">
+                    {Number(group.registered_latitude).toFixed(5)},{" "}
+                    {Number(group.registered_longitude).toFixed(5)}
+                  </span>
+                  <span>
+                    · ±{group.registered_radius_meters || 120}m
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded font-medium ${
+                      locationLocked
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-[#B87D0B]"
+                    }`}
+                  >
+                    {locationLocked
+                      ? language === "AM"
+                        ? "የተቆለፈ"
+                        : "Locked"
+                      : language === "AM"
+                        ? "ለለውጥ ክፍት"
+                        : "Unlocked"}
+                  </span>
+                </div>
+              ) : (
+                <div className="text-slate-500">
+                  {language === "AM"
+                    ? "በቤተሰብ ሰብሳቢው ገና አልተመዘገበም"
+                    : "Not yet registered by family leader"}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {group.registered_latitude != null && locationLocked && (
+            <button
+              type="button"
+              disabled={unlockingLocation}
+              onClick={async () => {
+                setUnlockingLocation(true);
+                const res = await resetGroupLocationLockAction(group.id);
+                setUnlockingLocation(false);
+                if (res.success) {
+                  setLocationLocked(false);
+                  toast.success(
+                    language === "AM"
+                      ? "ሰብሳቢው አዲስ የስብሰባ ቦታ እንዲመዘግብ ተፈቅዷል!"
+                      : "Venue unlocked for leader re-registration!",
+                  );
+                } else {
+                  toast.error(res.error || "Failed to unlock venue");
+                }
+              }}
+              className="h-9 px-3 rounded-lg bg-[#0077BE] hover:bg-[#005F99] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            >
+              <LockOpen size={15} weight="bold" />
+              <span>
+                {language === "AM"
+                  ? "ቦታ ለመቀየር ክፈት"
+                  : "Unlock Venue Change"}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
+
+      <LocationChangeRequestsCard initialRequests={pendingLocationRequests} />
 
       {/* Tabs: Members Roster vs Previous Submitted Reports */}
       <div className="flex items-center gap-2 border-b border-gs-border/60 pb-1 print:hidden">

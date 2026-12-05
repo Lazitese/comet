@@ -5,6 +5,7 @@ import { ArrowLeft, MapPinned } from "lucide-react";
 import { formatDateTime, formatDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { formatDurationSeconds } from "@/lib/location-requests";
 
 export const dynamic = "force-dynamic";
 
@@ -103,9 +104,36 @@ export default async function AdminMeetingDetailsPage({
               : "In Progress"}
           </span>
         </div>
-        
-        {/* Administrative Location Area */}
-        
+        {meeting.duration_seconds != null && (
+          <div>
+            <span className="text-gs-text-tertiary block text-[11px]">Duration</span>
+            <span className="text-gs-text-primary font-mono whitespace-nowrap">
+              {formatDurationSeconds(meeting.duration_seconds)}
+            </span>
+          </div>
+        )}
+        {meeting.start_location_status && (
+          <div>
+            <span className="text-gs-text-tertiary block text-[11px]">Start Venue Check</span>
+            <span className="text-gs-text-primary font-mono whitespace-nowrap">
+              {meeting.start_location_status}
+              {meeting.start_location_distance_meters != null
+                ? ` (${meeting.start_location_distance_meters}m)`
+                : ""}
+            </span>
+          </div>
+        )}
+        {meeting.end_location_status && (
+          <div>
+            <span className="text-gs-text-tertiary block text-[11px]">Submit Venue Check</span>
+            <span className="text-gs-text-primary font-mono whitespace-nowrap">
+              {meeting.end_location_status}
+              {meeting.end_location_distance_meters != null
+                ? ` (${meeting.end_location_distance_meters}m)`
+                : ""}
+            </span>
+          </div>
+        )}
         
         {/* Exact GPS and Map Action */}
         <div className="flex items-center gap-4">
