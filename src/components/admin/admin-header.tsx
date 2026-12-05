@@ -18,6 +18,7 @@ import {
   ChatCircleText,
   ClipboardText,
   UsersFour,
+  List,
 } from "@phosphor-icons/react";
 
 interface NotificationItem {
@@ -29,7 +30,15 @@ interface NotificationItem {
   created_at: string;
 }
 
-export function AdminHeader() {
+interface AdminHeaderProps {
+  mobileMenuOpen?: boolean;
+  onOpenMobileMenu?: () => void;
+}
+
+export function AdminHeader({
+  mobileMenuOpen = false,
+  onOpenMobileMenu,
+}: AdminHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
@@ -208,18 +217,19 @@ export function AdminHeader() {
 
   return (
     <header className="print:hidden h-14 md:h-16 border-b border-white/15 md:border-slate-900/[0.08] bg-[#005894] md:bg-white text-white md:text-slate-900 sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0">
-      {/* Left: Brand Logo (mobile) + Page title */}
+      {/* Left: Mobile Hamburger Button + Page title */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-8 h-8 rounded-lg bg-white p-1 shrink-0 flex md:hidden items-center justify-center">
-          <Image
-            src="/images/comet-logo.png"
-            alt="COMET Logo"
-            width={28}
-            height={28}
-            className="w-full h-full object-contain"
-            priority
-          />
-        </div>
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label={language === "AM" ? "ምናሌ ክፈት" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 hover:bg-white/15 flex md:hidden items-center justify-center text-white shrink-0 transition-colors cursor-pointer"
+          >
+            <List size={20} weight="bold" />
+          </button>
+        )}
         <div className="min-w-0">
           <h1 className="text-sm sm:text-base md:text-lg font-medium text-white md:text-slate-900 tracking-tight font-benaiah truncate">
             {getPageTitle()}
