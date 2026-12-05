@@ -23,6 +23,7 @@ import {
 import { useLanguage } from "@/contexts/language-context";
 import { createFamilyAction, deleteFamilyAction } from "@/actions/families";
 import { toast } from "sonner";
+import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 
 interface FamilySummary {
   subcity?: string;
@@ -183,38 +184,37 @@ export function FamiliesClientView({
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6 animate-fade-in font-sans">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gs-border/60 pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gs-blue font-benaiah tracking-tight">
-              {t("family.title")}
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gs-blue/10 text-gs-blue border border-gs-blue/20">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 font-sans">
+      {/* Prosperity Blue Header with Top-Right Logo */}
+      <ProsperityAdminHeader
+        title={
+          <span className="inline-flex items-center gap-2.5 flex-wrap">
+            <span>{t("family.title")}</span>
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-white/15 border border-white/20 text-white tabular-nums">
               {families.length} {language === "AM" ? "ቤተሰቦች" : "Families"}
             </span>
-          </div>
-          <p className="text-sm text-gs-text-secondary mt-1">
-            {t("family.subtitle")}
-          </p>
-        </div>
-
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gs-blue text-white rounded-lg font-medium text-sm hover:bg-gs-blue-hover shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <Plus size={18} weight="bold" />
-          <span>{language === "AM" ? "አዲስ ቤተሰብ መዝግብ" : "Register Family"}</span>
-        </button>
-      </div>
+          </span>
+        }
+        subtitle={t("family.subtitle")}
+        actions={
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="h-10 inline-flex items-center justify-center gap-2 px-4 bg-white hover:bg-sky-50 text-[#005F99] rounded-lg font-medium text-xs sm:text-sm transition-colors shrink-0"
+          >
+            <Plus size={17} weight="bold" />
+            <span>
+              {language === "AM" ? "አዲስ ቤተሰብ መዝግብ" : "Register Family"}
+            </span>
+          </button>
+        }
+      />
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative w-full sm:max-w-md">
           <MagnifyingGlass
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gs-text-tertiary pointer-events-none"
+            size={15}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
           />
           <input
             type="text"
@@ -225,18 +225,18 @@ export function FamiliesClientView({
                 ? "የቤተሰብ ስም፣ ህብረት ወይም ሰብሳቢ ፈልግ..."
                 : "Search by family name, union, or leader..."
             }
-            className="w-full h-10 pl-10 pr-4 text-sm bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none shadow-xs transition-all"
+            className="w-full h-10 pl-9 pr-4 text-sm bg-white text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:ring-2 focus:ring-[#0077BE]/10 outline-none transition-colors"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-medium text-gs-text-secondary">
+          <span className="text-xs font-medium text-slate-500">
             {language === "AM" ? "ወረዳ:" : "Woreda:"}
           </span>
           <select
             value={selectedWoreda}
             onChange={(e) => setSelectedWoreda(e.target.value)}
-            className="h-10 px-3 text-xs bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border outline-none focus:border-gs-blue/40"
+            className="h-10 px-3 text-xs bg-white text-slate-900 rounded-lg border border-slate-900/12 outline-none focus:border-[#0077BE]"
           >
             <option value="ALL">
               {language === "AM" ? "ሁሉም ወረዳዎች" : "All Woredas"}
@@ -251,19 +251,19 @@ export function FamiliesClientView({
       </div>
 
       {/* Families Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {filteredFamilies.length === 0 ? (
-          <div className="col-span-full text-center py-16 bg-gs-surface border border-dashed border-gs-border rounded-xl">
+          <div className="col-span-full text-center py-14 bg-white border border-dashed border-slate-900/15 rounded-2xl">
             <UsersFour
-              size={42}
-              className="mx-auto text-gs-text-tertiary mb-3 opacity-60"
+              size={40}
+              className="mx-auto text-slate-300 mb-3"
             />
-            <h3 className="text-base font-semibold text-gs-text-primary">
+            <h3 className="text-base font-medium text-slate-900">
               {language === "AM"
                 ? "ምንም የብልጽግና ቤተሰብ አልተገኘም"
                 : "No families found"}
             </h3>
-            <p className="text-xs text-gs-text-secondary mt-1 max-w-sm mx-auto">
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               {language === "AM"
                 ? "አዲስ የብልጽግና ቤተሰብ ለመመዝገብ 'አዲስ ቤተሰብ መዝግብ' የሚለውን ይጫኑ።"
                 : "Register a new family circle to populate the directory."}
@@ -277,107 +277,109 @@ export function FamiliesClientView({
             return (
               <div
                 key={fam.id}
-                className="bg-gs-surface border border-gs-border rounded-xl p-5 shadow-xs hover:border-gs-blue/40 hover:shadow-md transition-all flex flex-col justify-between group"
+                className="bg-white border border-slate-900/[0.08] hover:border-[#0077BE]/40 rounded-2xl overflow-hidden transition-colors flex flex-col justify-between group"
               >
-                <div>
-                  {/* Union and Woreda Badges */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-gs-bg text-gs-blue border border-gs-border">
-                      {fam.unionName}
-                    </span>
-                    <span className="text-[11px] font-medium text-gs-text-secondary px-2 py-0.5 rounded bg-gs-bg">
-                      {fam.woreda}
-                    </span>
-                  </div>
-
-                  {/* Family Title */}
-                  <h3 className="text-lg font-bold text-gs-text-primary font-benaiah group-hover:text-gs-blue transition-colors">
-                    {fam.name}
-                  </h3>
-
-                  {/* Member count pill */}
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                        hasValidCount
-                          ? "bg-gs-success/10 text-gs-success border border-gs-success/20"
-                          : "bg-gs-warning/10 text-gs-warning border border-gs-warning/20"
-                      }`}
-                      title="11 - 35 members recommended per family"
-                    >
-                      <UsersFour size={14} />
-                      <span>
-                        {fam.memberCount}{" "}
-                        {language === "AM" ? "አባላት" : "members"}
+                <div className="h-1 bg-[#0077BE]" />
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-[#E8F4FC] text-[#0077BE]">
+                        {fam.unionName}
                       </span>
-                    </span>
-                    <span className="text-[11px] text-gs-text-tertiary">
-                      (11 - 35 {language === "AM" ? "መስፈርት" : "target"})
-                    </span>
-                  </div>
-
-                  {/* Leader Info */}
-                  <div className="mt-4 pt-3 border-t border-gs-border/60 space-y-1.5 text-xs text-gs-text-secondary">
-                    <div className="flex items-center gap-2 text-gs-text-primary font-medium">
-                      <User size={15} className="text-gs-blue" />
-                      <span>
-                        {fam.leader
-                          ? fam.leader.full_name
-                          : language === "AM"
-                            ? "ሰብሳቢ አልተመደበም"
-                            : "No leader assigned"}
+                      <span className="text-[11px] font-medium text-slate-500 px-2 py-0.5 rounded bg-[#F5F8FC]">
+                        {fam.woreda}
                       </span>
                     </div>
 
-                    {fam.leader?.phone_number && (
-                      <div className="flex items-center gap-2 text-[11px] text-gs-text-tertiary pl-6">
-                        <Phone size={13} />
-                        <span>{fam.leader.phone_number}</span>
+                    <h3 className="text-base font-medium text-slate-900 font-heading group-hover:text-[#0077BE] transition-colors">
+                      {fam.name}
+                    </h3>
+
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium tabular-nums ${
+                          hasValidCount
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-[#FEF8EC] text-[#B87D0B] border border-amber-200"
+                        }`}
+                        title="11 - 35 members recommended per family"
+                      >
+                        <UsersFour size={14} />
+                        <span>
+                          {fam.memberCount}{" "}
+                          {language === "AM" ? "አባላት" : "members"}
+                        </span>
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        (11–35 {language === "AM" ? "መስፈርት" : "target"})
+                      </span>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-900/[0.06] space-y-1.5 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-slate-900 font-medium">
+                        <User size={15} className="text-[#0077BE]" />
+                        <span>
+                          {fam.leader
+                            ? fam.leader.full_name
+                            : language === "AM"
+                              ? "ሰብሳቢ አልተመደበም"
+                              : "No leader assigned"}
+                        </span>
                       </div>
-                    )}
 
-                    <div className="flex items-center gap-2 text-[11px] text-gs-text-tertiary pt-1">
-                      <Calendar size={13} />
+                      {fam.leader?.phone_number && (
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 pl-6 tabular-nums">
+                          <Phone size={13} />
+                          <span>{fam.leader.phone_number}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
+                        <Calendar size={13} />
+                        <span>
+                          {fam.meetingDay} • {fam.meetingTime}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                        <MapPin size={13} />
+                        <span className="truncate">{fam.meetingPlace}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-900/[0.06] flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-slate-500 tabular-nums">
+                      <FileText size={14} />
                       <span>
-                        {fam.meetingDay} • {fam.meetingTime}
+                        {fam.reportsCount}{" "}
+                        {language === "AM" ? "ሪፖርቶች" : "reports"}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[11px] text-gs-text-tertiary">
-                      <MapPin size={13} />
-                      <span className="truncate">{fam.meetingPlace}</span>
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteSingle(e, fam.id, fam.name)}
+                        className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        title={
+                          language === "AM"
+                            ? "ቤተሰብ ሰርዝ (Delete Family)"
+                            : "Delete Family"
+                        }
+                      >
+                        <Trash size={15} />
+                      </button>
+                      <Link
+                        href={`/admin/families/${fam.id}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#E8F4FC] text-[#0077BE] hover:bg-[#0077BE] hover:text-white text-xs font-medium transition-colors"
+                      >
+                        <span>
+                          {language === "AM" ? "ዝርዝር መረጃ" : "View family"}
+                        </span>
+                        <ArrowRight size={13} weight="bold" />
+                      </Link>
                     </div>
-                  </div>
-                </div>
-
-                {/* Footer link to detail page */}
-                <div className="mt-5 pt-3 border-t border-gs-border/60 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 text-gs-text-secondary">
-                    <FileText size={14} />
-                    <span>
-                      {fam.reportsCount}{" "}
-                      {language === "AM" ? "ሪፖርቶች" : "reports"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteSingle(e, fam.id, fam.name)}
-                      className="p-1 rounded text-gs-text-tertiary hover:text-red-600 hover:bg-red-50 transition-colors"
-                      title={language === "AM" ? "ቤተሰብ ሰርዝ (Delete Family)" : "Delete Family"}
-                    >
-                      <Trash size={16} />
-                    </button>
-                    <Link
-                      href={`/admin/families/${fam.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-gs-blue group-hover:translate-x-0.5 transition-transform"
-                    >
-                      <span>
-                        {language === "AM" ? "ዝርዝር መረጃ" : "View Family"}
-                      </span>
-                      <ArrowRight size={13} weight="bold" />
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -388,25 +390,28 @@ export function FamiliesClientView({
 
       {/* Register Family Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xl w-full max-w-lg p-6 animate-slide-up max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-gs-border/60">
-              <h2 className="text-lg font-bold text-gs-blue font-benaiah">
+        <div className="fixed inset-0 z-50 bg-[#005894]/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white border border-slate-900/[0.08] rounded-t-2xl sm:rounded-2xl shadow-xl w-full max-w-lg animate-slide-up max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="bg-[#005894] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+              <h2 className="text-base font-medium font-heading">
                 {language === "AM"
                   ? "አዲስ የብልጽግና ቤተሰብ መመዝገቢያ"
                   : "Register Prosperity Family"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-gs-text-tertiary hover:text-gs-text-primary p-1 rounded-md"
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
               >
-                <X size={18} />
+                <X size={16} weight="bold" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateFamily} className="space-y-4 mt-4">
+            <form
+              onSubmit={handleCreateFamily}
+              className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4"
+            >
               <div>
-                <label className="block text-xs font-semibold text-gs-text-secondary uppercase tracking-wider mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   {t("family.family_name")} *
                 </label>
                 <input
@@ -414,14 +419,14 @@ export function FamiliesClientView({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="ምሳሌ፡ አዲስ አንድነት የሴቶች የብልጽግና ቤተሰብ"
-                  className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                  className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     {t("family.union_name")}
                   </label>
                   <input
@@ -429,11 +434,11 @@ export function FamiliesClientView({
                     value={unionName}
                     onChange={(e) => setUnionName(e.target.value)}
                     placeholder="ህብረት 1 (አቃቂ ቃሊቲ)"
-                    className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     {t("family.woreda")}
                   </label>
                   <input
@@ -441,20 +446,20 @@ export function FamiliesClientView({
                     value={woreda}
                     onChange={(e) => setWoreda(e.target.value)}
                     placeholder="ወረዳ 04"
-                    className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     {t("family.meeting_day")}
                   </label>
                   <select
                     value={meetingDay}
                     onChange={(e) => setMeetingDay(e.target.value)}
-                    className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border outline-none focus:border-gs-blue/40"
+                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 outline-none focus:border-[#0077BE]"
                   >
                     <option value="ሰኞ">ሰኞ (Monday)</option>
                     <option value="ማክሰኞ">ማክሰኞ (Tuesday)</option>
@@ -466,7 +471,7 @@ export function FamiliesClientView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
                     {t("family.meeting_time")}
                   </label>
                   <input
@@ -474,13 +479,13 @@ export function FamiliesClientView({
                     value={meetingTime}
                     onChange={(e) => setMeetingTime(e.target.value)}
                     placeholder="10:00 ሰዓት"
-                    className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gs-text-secondary uppercase tracking-wider mb-1">
+                <label className="block text-xs font-medium text-slate-600 mb-1">
                   {t("family.meeting_place")}
                 </label>
                 <input
@@ -488,19 +493,19 @@ export function FamiliesClientView({
                   value={meetingPlace}
                   onChange={(e) => setMeetingPlace(e.target.value)}
                   placeholder="ወረዳ 04 የቀበሌ መሰብሰቢያ አዳራሽ"
-                  className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                  className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                 />
               </div>
 
               {/* Initial Leader info */}
-              <div className="pt-2 border-t border-gs-border/60">
+              <div className="pt-3 border-t border-slate-900/[0.06]">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-bold text-gs-blue uppercase tracking-wider">
+                  <h4 className="text-xs font-medium text-[#0077BE]">
                     {language === "AM"
                       ? "የቤተሰቡ ሰብሳቢ መረጃ"
                       : "Family Leader (Sebsabi)"}
                   </h4>
-                  <span className="text-[10px] text-gs-emerald bg-gs-emerald/10 px-2 py-0.5 rounded font-medium">
+                  <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">
                     {language === "AM"
                       ? "መተግበሪያ መግቢያ ይፈጠራል"
                       : "App login enabled"}
@@ -509,7 +514,7 @@ export function FamiliesClientView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       {t("family.sebsabi_name")}
                     </label>
                     <input
@@ -517,11 +522,11 @@ export function FamiliesClientView({
                       value={sebsabiName}
                       onChange={(e) => setSebsabiName(e.target.value)}
                       placeholder="ምሳሌ፡ ትዕግስት አበበ"
-                      className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                      className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       {t("family.phone")}
                     </label>
                     <input
@@ -529,14 +534,13 @@ export function FamiliesClientView({
                       value={sebsabiPhone}
                       onChange={(e) => setSebsabiPhone(e.target.value)}
                       placeholder="+251-911-000000"
-                      className="w-full h-10 px-3 text-sm bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                      className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none tabular-nums"
                     />
                   </div>
                 </div>
 
-                {/* Password Configuration */}
                 {sebsabiName.trim() && (
-                  <div className="mt-3 p-3 bg-gs-bg rounded-lg border border-gs-border/80 space-y-2">
+                  <div className="mt-3 p-3 bg-[#F5F8FC] rounded-lg border border-slate-900/[0.08] space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
@@ -545,9 +549,9 @@ export function FamiliesClientView({
                           onChange={(e) =>
                             setUseCustomPassword(!e.target.checked)
                           }
-                          className="rounded text-gs-blue focus:ring-gs-blue/20"
+                          className="rounded text-[#0077BE]"
                         />
-                        <span className="text-xs text-gs-text-secondary font-medium">
+                        <span className="text-xs text-slate-600 font-medium">
                           {language === "AM"
                             ? "ነባሪ የይለፍ ቃል ተጠቀም (comet@2026)"
                             : "Use default password (comet@2026)"}
@@ -557,20 +561,20 @@ export function FamiliesClientView({
 
                     {useCustomPassword && (
                       <div>
-                        <label className="block text-[11px] font-semibold text-gs-text-secondary mb-1">
+                        <label className="block text-[11px] font-medium text-slate-600 mb-1">
                           {language === "AM" ? "ብጁ የይለፍ ቃል" : "Custom Password"}
                         </label>
                         <div className="relative">
                           <Key
                             size={16}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gs-text-tertiary pointer-events-none"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
                           />
                           <input
                             type="text"
                             value={sebsabiPassword}
                             onChange={(e) => setSebsabiPassword(e.target.value)}
                             placeholder="comet@2026"
-                            className="w-full h-9 pl-9 pr-3 text-xs font-mono bg-gs-surface text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none"
+                            className="w-full h-9 pl-9 pr-3 text-xs font-mono bg-white text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] outline-none"
                           />
                         </div>
                       </div>
@@ -579,21 +583,21 @@ export function FamiliesClientView({
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-gs-border/60">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-900/[0.06]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-text-primary rounded-md transition-colors"
+                  className="px-4 h-10 text-xs font-medium text-slate-600 hover:bg-[#F5F8FC] rounded-lg transition-colors"
                 >
                   {language === "AM" ? "ሰርዝ" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-gs-blue text-white text-xs font-semibold rounded-md hover:bg-gs-blue-hover transition-colors shadow-xs disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 h-10 bg-[#0077BE] text-white text-xs font-medium rounded-lg hover:bg-[#005F99] transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {isSubmitting && (
-                    <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    <div className="w-3.5 h-3.5 border-2 border-white/25 border-t-white rounded-full animate-spin" />
                   )}
                   <span>
                     {language === "AM" ? "ቤተሰብ መዝግብ" : "Register Family"}
@@ -607,79 +611,81 @@ export function FamiliesClientView({
 
       {/* Leader Credentials Success Modal */}
       {createdCredentials && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-gs-surface border border-gs-border rounded-xl shadow-2xl w-full max-w-md p-6 animate-slide-up space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-                <ShieldCheck size={24} weight="fill" />
+        <div className="fixed inset-0 z-50 bg-[#005894]/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white border border-slate-900/[0.08] rounded-t-2xl sm:rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up">
+            <div className="bg-[#005894] text-white px-5 py-4 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#0077BE] border border-white/15 text-emerald-300 flex items-center justify-center shrink-0">
+                <ShieldCheck size={20} weight="fill" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gs-blue font-benaiah">
+                <h3 className="text-base font-medium font-heading">
                   {language === "AM"
                     ? "የሰብሳቢ መግቢያ መረጃ ተዘጋጅቷል"
                     : "Leader App Credentials Created"}
                 </h3>
-                <p className="text-xs text-gs-text-secondary mt-0.5">
+                <p className="text-xs text-sky-100/85 mt-0.5">
                   {language === "AM"
-                    ? "ሰብሳቢው በ comet ሞባይል መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
-                    : "Share these login details with the leader to access the comet mobile app."}
+                    ? "ሰብሳቢው በ COMET መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
+                    : "Share these login details with the family leader."}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 bg-gs-bg rounded-lg border border-gs-border space-y-3">
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-gs-text-secondary font-medium">
-                  {language === "AM" ? "የሰብሳቢ ስም" : "Leader Name"}:
-                </span>
-                <span className="font-bold text-gs-text-primary">
-                  {createdCredentials.fullName}
-                </span>
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="p-4 bg-[#F5F8FC] rounded-xl border border-slate-900/[0.08] space-y-3">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-slate-500">
+                    {language === "AM" ? "የሰብሳቢ ስም" : "Leader Name"}:
+                  </span>
+                  <span className="font-medium text-slate-900">
+                    {createdCredentials.fullName}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-slate-500">
+                    {language === "AM" ? "የመግቢያ ስልክ ቁጥር" : "Login Phone"}:
+                  </span>
+                  <span className="font-mono font-medium text-[#0077BE] tabular-nums">
+                    {createdCredentials.phone}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-slate-500">
+                    {language === "AM" ? "የይለፍ ቃል (Password)" : "Password"}:
+                  </span>
+                  <span className="font-mono font-medium px-2 py-0.5 bg-white rounded border border-slate-900/[0.08] text-emerald-700">
+                    {createdCredentials.password}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-gs-text-secondary font-medium">
-                  {language === "AM" ? "የመግቢያ ስልክ ቁጥር" : "Login Phone"}:
-                </span>
-                <span className="font-mono font-bold text-gs-blue">
-                  {createdCredentials.phone}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-gs-text-secondary font-medium">
-                  {language === "AM" ? "የይለፍ ቃል (Password)" : "Password"}:
-                </span>
-                <span className="font-mono font-bold px-2 py-0.5 bg-gs-surface rounded border border-gs-border text-emerald-600">
-                  {createdCredentials.password}
-                </span>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const copyText = `comet Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
-                  navigator.clipboard.writeText(copyText);
-                  toast.success(
-                    language === "AM"
-                      ? "የመግቢያ መረጃ ተገልብጧል (Copied)"
-                      : "Login credentials copied to clipboard!",
-                  );
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gs-bg hover:bg-gs-border/40 text-gs-blue border border-gs-border rounded-lg text-xs font-semibold transition-all"
-              >
-                <Copy size={16} weight="bold" />
-                <span>
-                  {language === "AM" ? "መረጃውን ቅዳ" : "Copy Credentials"}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCreatedCredentials(null)}
-                className="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-gs-blue hover:bg-gs-blue-hover text-white rounded-lg text-xs font-semibold shadow-xs transition-all"
-              >
-                <span>{language === "AM" ? "ተጠናቋል" : "Done"}</span>
-              </button>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const copyText = `COMET Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
+                    navigator.clipboard.writeText(copyText);
+                    toast.success(
+                      language === "AM"
+                        ? "የመግቢያ መረጃ ተገልብጧል (Copied)"
+                        : "Login credentials copied!",
+                    );
+                  }}
+                  className="flex-1 h-10 inline-flex items-center justify-center gap-1.5 px-4 bg-[#F5F8FC] hover:bg-[#E8F4FC] text-[#0077BE] border border-slate-900/[0.08] rounded-lg text-xs font-medium transition-colors"
+                >
+                  <Copy size={16} weight="bold" />
+                  <span>
+                    {language === "AM" ? "መረጃውን ቅዳ" : "Copy credentials"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCreatedCredentials(null)}
+                  className="flex-1 h-10 inline-flex items-center justify-center px-4 bg-[#0077BE] hover:bg-[#005F99] text-white rounded-lg text-xs font-medium transition-colors"
+                >
+                  <span>{language === "AM" ? "ተጠናቋል" : "Done"}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

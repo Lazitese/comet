@@ -133,43 +133,47 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
       : null;
 
   return (
-    <div className="p-6 md:p-10 max-w-5xl mx-auto space-y-6 animate-fade-in font-sans">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-5 sm:space-y-6 font-sans">
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between gap-4 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
         <Link
           href="/admin/reports"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-blue transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-[#0077BE] transition-colors"
         >
           <ArrowLeft size={16} />
           <span>
             {language === "AM" ? "← ወደ ሪፖርቶች መዝገብ" : "Back to Reports"}
           </span>
         </Link>
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gs-success/10 text-gs-success border border-gs-success/20">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
             <CheckCircle size={14} weight="fill" />
             <span>{report.status}</span>
           </span>
 
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-gs-border bg-white text-gs-text-primary hover:bg-gs-hover transition-all shadow-xs"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-900/12 bg-white text-slate-800 hover:bg-[#F5F8FC] transition-colors"
           >
             <Printer size={16} />
-            <span>
-              {language === "AM" ? "አትም (Print)" : "Print"}
-            </span>
+            <span>{language === "AM" ? "አትም (Print)" : "Print"}</span>
           </button>
-          
+
           <button
             onClick={handleDownloadPDF}
             disabled={isDownloading}
             title="Saves as PDF instantly"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-gs-blue text-white hover:bg-gs-blue-hover transition-all shadow-xs disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg bg-[#0077BE] text-white hover:bg-[#005F99] transition-colors disabled:opacity-50"
           >
             <DownloadSimple size={16} />
             <span>
-              {isDownloading ? (language === "AM" ? "በማውረድ ላይ..." : "Downloading...") : (language === "AM" ? "አውርድ (Download PDF)" : "Download PDF")}
+              {isDownloading
+                ? language === "AM"
+                  ? "በማውረድ ላይ..."
+                  : "Downloading..."
+                : language === "AM"
+                  ? "አውርድ (Download PDF)"
+                  : "Download PDF"}
             </span>
           </button>
 
@@ -177,18 +181,16 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
             onClick={handleDeleteReport}
             disabled={isDeleting}
             title="Delete report"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white transition-all shadow-xs disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white transition-colors disabled:opacity-50"
           >
             <Trash size={16} />
-            <span>
-              {language === "AM" ? "ሰርዝ (Delete)" : "Delete"}
-            </span>
+            <span>{language === "AM" ? "ሰርዝ (Delete)" : "Delete"}</span>
           </button>
         </div>
       </div>
 
       {/* Printable Official Document Container */}
-      <div id="report-document-container" className="bg-white border border-gs-border rounded-xl p-8 sm:p-12 shadow-sm text-gs-text-primary print:border-none print:shadow-none print:p-0 space-y-8 font-sans [&_*]:print:!text-black [&_*]:print:!border-black/30 [&_*]:print:!bg-transparent">
+      <div id="report-document-container" className="bg-white border border-slate-900/[0.08] rounded-xl p-5 sm:p-10 text-gs-text-primary print:border-none print:shadow-none print:p-0 space-y-8 font-sans [&_*]:print:!text-black [&_*]:print:!border-black/30 [&_*]:print:!bg-transparent">
         {/* Document Letterhead */}
         <div className="text-center space-y-2 border-b-2 border-gs-blue/30 pb-6">
           <div className="w-20 h-20 mx-auto mb-2 rounded-2xl bg-white p-1 border border-gs-border/60 shadow-xs flex items-center justify-center">
@@ -499,6 +501,57 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
             )}
           </div>
         </section>
+
+        {/* Live Camera Crowd Verification (Visible when submitted from meriapp-web) */}
+        {(report.live_verification_photo_url || report.detected_headcount != null) && (
+          <section className="p-4 rounded-xl bg-gs-bg border border-gs-border space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-bold text-gs-blue">
+                የቀጥታ ካሜራ የሰው ብዛት ማረጋገጫ (Live AI Crowd Verification)
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full font-bold text-[11px] ${
+                  report.headcount_match_status === "MATCHED"
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {report.headcount_match_status === "MATCHED"
+                  ? "ተዛምዷል (±2 ክልል ውስጥ)"
+                  : "ልዩነት ተመዝግቧል (Flagged)"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="p-2.5 rounded-lg bg-white border border-gs-border">
+                <span className="text-gs-text-tertiary block text-[10px]">በAI ካሜራ የተቆጠረ</span>
+                <span className="font-bold text-sm text-gs-blue">{report.detected_headcount ?? "—"}</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-white border border-gs-border">
+                <span className="text-gs-text-tertiary block text-[10px]">በፒን/QR የተመዘገበ</span>
+                <span className="font-bold text-sm text-gs-text-primary">
+                  {report.recorded_attendance_count ?? report.discussed_total_count ?? "—"}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-white border border-gs-border">
+                <span className="text-gs-text-tertiary block text-[10px]">ልዩነት (Diff)</span>
+                <span className="font-bold text-sm text-gs-text-primary">
+                  {report.headcount_difference ?? "—"}
+                </span>
+              </div>
+            </div>
+
+            {report.live_verification_photo_url && (
+              <div className="overflow-hidden rounded-lg border border-gs-border bg-white">
+                <img
+                  src={report.live_verification_photo_url}
+                  alt="Live Meeting Verification Photo"
+                  className="w-full max-h-72 object-contain"
+                />
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Print Only GPS Raw Text */}
         <section id="gps-print-text" className="hidden print:block border-t border-gs-border/60 pt-4 mt-6">

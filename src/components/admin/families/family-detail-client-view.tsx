@@ -321,12 +321,12 @@ export function FamilyDetailClientView({
   };
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-6 animate-fade-in font-sans">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-5 sm:space-y-6 font-sans">
       {/* Navigation Breadcrumb & Actions */}
-      <div className="flex items-center justify-between gap-4 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
         <Link
           href="/admin/families"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-blue transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-[#0077BE] transition-colors"
         >
           <ArrowLeft size={16} />
           <span>
@@ -334,11 +334,11 @@ export function FamilyDetailClientView({
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-gs-surface border border-gs-border hover:bg-gs-hover text-gs-text-primary transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-900/12 hover:bg-[#F5F7FA] text-slate-800 transition-colors"
           >
             <PencilSimple size={15} />
             <span>{language === "AM" ? "አስተካክል (Edit)" : "Edit"}</span>
@@ -347,7 +347,7 @@ export function FamilyDetailClientView({
           <button
             type="button"
             onClick={handleDeleteFamily}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 transition-colors"
           >
             <Trash size={15} />
             <span>{language === "AM" ? "ሰርዝ (Delete)" : "Delete Family"}</span>
@@ -356,7 +356,7 @@ export function FamilyDetailClientView({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-gs-surface border border-gs-border hover:bg-gs-hover text-gs-text-primary transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-900/12 hover:bg-[#F5F7FA] text-slate-800 transition-colors"
           >
             <Printer size={15} />
             <span>

@@ -49,43 +49,38 @@ export function AdminMobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 h-[68px] flex items-center justify-around px-2 shadow-[0_-10px_40px_rgba(0,0,0,0.08)] safe-area-pb"
+      className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-900/[0.08] shadow-[0_-4px_16px_rgba(0,88,148,0.06)] safe-area-pb"
     >
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active = isActive(item.href);
-        const label = language === "AM" ? item.labelAm : item.labelEn;
+      <div className="max-w-lg mx-auto grid grid-cols-4 h-[60px] px-1.5">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item.href);
+          const label = language === "AM" ? item.labelAm : item.labelEn;
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`flex flex-col items-center justify-center flex-1 h-full py-1 transition-colors relative group ${
-              active ? "text-gs-blue" : "text-slate-400 hover:text-slate-600"
-            }`}
-          >
-            {active && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-1 bg-gs-blue rounded-b-md" />
-            )}
-            <div
-              className={`p-1.5 rounded-2xl transition-all duration-300 ${
-                active
-                  ? "bg-gs-blue/10 scale-110 text-gs-blue mb-0.5"
-                  : "group-hover:bg-slate-50 mb-0"
-              }`}
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium whitespace-nowrap transition-colors"
             >
-              <Icon size={24} weight={active ? "fill" : "regular"} />
-            </div>
-            <span
-              className={`text-[10px] tracking-wide truncate max-w-[72px] transition-all ${
-                active ? "font-bold" : "font-medium"
-              }`}
-            >
-              {label}
-            </span>
-          </Link>
-        );
-      })}
+              <span
+                className={`w-11 h-7 rounded-full flex items-center justify-center transition-colors ${
+                  active ? "bg-[#0077BE] text-white" : "text-slate-500"
+                }`}
+              >
+                <Icon size={17} weight={active ? "fill" : "regular"} />
+              </span>
+              <span
+                className={`truncate max-w-full leading-none ${
+                  active ? "text-[#0077BE] font-medium" : "text-slate-500"
+                }`}
+              >
+                {label}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

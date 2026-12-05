@@ -78,29 +78,29 @@ export function AdminSidebar() {
 
   return (
     <aside
-      className={`print:hidden h-screen sticky top-0 border-r border-gs-border bg-gs-sidebar flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out z-30 select-none ${
-        collapsed ? "w-[72px]" : "w-[260px]"
+      className={`print:hidden h-screen sticky top-0 border-r border-[#004878] bg-[#005894] text-white flex-col justify-between shrink-0 hidden md:flex transition-[width] duration-200 z-30 select-none ${
+        collapsed ? "w-[72px]" : "w-[256px]"
       }`}
     >
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Brand & Collapse Header */}
         <div
-          className={`py-4 border-b border-gs-border/40 shrink-0 ${
+          className={`p-4 border-b border-white/[0.12] shrink-0 ${
             collapsed
-              ? "px-3 flex flex-col items-center gap-3"
-              : "px-4 flex items-center justify-between"
+              ? "flex flex-col items-center gap-3"
+              : "flex items-center justify-between gap-2"
           }`}
         >
           <Link
             href="/admin/dashboard"
-            className="flex items-center gap-2.5 group min-w-0 overflow-hidden"
+            className="flex items-center gap-2.5 min-w-0 overflow-hidden"
             title={
               language === "AM"
                 ? "ኮሜት — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
                 : "COMET — Akaki Kality Women's Wing"
             }
           >
-            <div className="relative w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
               <Image
                 src="/images/comet-logo.png"
                 alt="COMET Logo"
@@ -111,45 +111,44 @@ export function AdminSidebar() {
               />
             </div>
             {!collapsed && (
-              <div className="min-w-0 transition-opacity duration-200">
-                <div className="text-[14px] font-bold text-gs-blue tracking-tight leading-none font-benaiah truncate">
-                  COMET
+              <div className="min-w-0">
+                <div className="text-sm font-medium text-white tracking-tight leading-none truncate">
+                  COMET Admin
                 </div>
-                <div className="text-[9.5px] text-gs-text-secondary mt-1 leading-snug font-medium line-clamp-2">
+                <div className="text-[11px] text-sky-100/80 mt-1 leading-tight line-clamp-1">
                   {language === "AM"
-                    ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
-                    : "Akaki Kality Women's Wing"}
+                    ? "አቃቂ ቃሊቲ · ዋና አስተዳዳሪ"
+                    : "Akaki Kality · Super Admin"}
                 </div>
               </div>
             )}
           </Link>
 
-          {/* Toggle Button */}
           <button
             onClick={toggleCollapse}
-            className="p-1.5 rounded-lg hover:bg-gs-blue/5 text-gs-text-tertiary hover:text-gs-blue transition-all duration-200 active:scale-[0.95] shrink-0 cursor-pointer"
+            className="p-1.5 rounded-lg bg-white/[0.08] hover:bg-white/15 text-sky-100 hover:text-white transition-colors shrink-0 cursor-pointer"
             title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            <SidebarSimple size={18} weight="bold" />
+            <SidebarSimple size={17} weight="bold" />
           </button>
         </div>
 
         {/* Navigation */}
         <nav
-          className={`py-3 space-y-5 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}
+          className={`p-3 space-y-4 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-3"}`}
         >
           {navigationGroups.map((group, gIdx) => (
             <div key={group.titleKey} className="space-y-1">
               {!collapsed ? (
-                <div className="px-3 pb-1.5 text-[10px] font-bold text-gs-text-tertiary uppercase tracking-wider">
+                <div className="px-3 pb-1 text-[11px] font-medium text-sky-100/70">
                   {t(group.titleKey)}
                 </div>
               ) : (
-                gIdx > 0 && <div className="my-2 mx-2 h-px bg-gs-border/50" />
+                gIdx > 0 && <div className="my-2 mx-2 h-px bg-white/15" />
               )}
 
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
@@ -158,28 +157,23 @@ export function AdminSidebar() {
                       key={item.href}
                       href={item.href}
                       title={collapsed ? t(item.nameKey) : undefined}
-                      className={`relative flex items-center gap-3 py-2 rounded-lg transition-all duration-200 ease-out group overflow-hidden ${
+                      className={`flex items-center gap-2.5 h-10 rounded-lg transition-colors whitespace-nowrap overflow-hidden ${
                         collapsed ? "justify-center px-0" : "px-3"
                       } ${
                         active
-                          ? "bg-gs-blue/10 text-gs-blue font-semibold"
-                          : "text-gs-text-secondary hover:bg-gs-blue/5 hover:text-gs-text-primary active:scale-[0.98]"
+                          ? "bg-[#0086D1] text-white font-medium shadow-sm"
+                          : "text-sky-100/85 hover:bg-white/[0.08] hover:text-white"
                       }`}
                     >
-                      {active && (
-                        <div className="absolute left-0 top-1 bottom-1 w-1 bg-gs-blue rounded-r-full" />
-                      )}
                       <Icon
-                        size={19}
+                        size={18}
                         weight={active ? "fill" : "regular"}
                         className={`shrink-0 ${
-                          active
-                            ? "text-gs-blue"
-                            : "text-gs-text-tertiary group-hover:text-gs-text-secondary transition-colors"
+                          active ? "text-white" : "text-sky-200/80"
                         }`}
                       />
                       {!collapsed && (
-                        <span className="text-[13px] tracking-wide truncate">
+                        <span className="text-[13px] truncate">
                           {t(item.nameKey)}
                         </span>
                       )}
@@ -194,7 +188,7 @@ export function AdminSidebar() {
 
       {/* Footer / Sign Out */}
       <div
-        className={`p-3 border-t border-gs-border/60 shrink-0 ${
+        className={`p-3 border-t border-white/[0.12] shrink-0 ${
           collapsed ? "flex flex-col items-center gap-2" : "space-y-1"
         }`}
       >
@@ -202,27 +196,26 @@ export function AdminSidebar() {
           onClick={handleSignOut}
           disabled={isSigningOut}
           title={collapsed ? "Sign Out" : undefined}
-          className={`w-full flex items-center gap-3 py-2 rounded-lg text-gs-text-secondary hover:bg-gs-danger/10 hover:text-gs-danger transition-all duration-200 ease-out group cursor-pointer active:scale-[0.98] ${
+          className={`w-full flex items-center gap-2.5 h-10 rounded-lg text-sky-100 hover:bg-red-500/25 hover:text-white transition-colors cursor-pointer ${
             collapsed ? "justify-center px-0" : "px-3"
           }`}
         >
-          <SignOut
-            size={18}
-            weight="regular"
-            className="shrink-0 text-gs-text-tertiary group-hover:text-gs-danger transition-colors"
-          />
+          <SignOut size={17} weight="regular" className="shrink-0" />
           {!collapsed && (
-            <span className="text-[13px] tracking-wide truncate">
-              {isSigningOut ? "Signing Out..." : "Sign Out"}
+            <span className="text-[13px] font-medium truncate">
+              {isSigningOut
+                ? "Signing Out..."
+                : language === "AM"
+                  ? "ከመለያ ውጣ"
+                  : "Sign Out"}
             </span>
           )}
         </button>
 
-        {/* Collapsed expand hint button */}
         {collapsed && (
           <button
             onClick={toggleCollapse}
-            className="w-full mt-1 p-1.5 rounded-lg hover:bg-gs-blue/5 text-gs-text-tertiary hover:text-gs-blue transition-all duration-200 active:scale-[0.95] flex items-center justify-center cursor-pointer"
+            className="w-full p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
             title={t("sidebar.expand")}
           >
             <CaretRight size={14} weight="bold" />

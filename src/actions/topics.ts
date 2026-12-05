@@ -7,6 +7,10 @@ export async function createTopicAction(data: {
   title: string;
   description?: string;
   roundName?: string;
+  documentUrl?: string | null;
+  documentName?: string | null;
+  documentMimeType?: string | null;
+  documentSizeBytes?: number | null;
 }) {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -16,6 +20,8 @@ export async function createTopicAction(data: {
     return { success: false, error: "Topic title is required" };
   }
 
+  const hasDoc = Boolean(data.documentUrl);
+
   const { data: topic, error } = await supabase
     .from("discussion_topics")
     .insert({
@@ -24,6 +30,11 @@ export async function createTopicAction(data: {
       round_name: data.roundName || "2018 ዓ.ም - ዙር 1",
       status: "ACTIVE",
       created_by: actorId,
+      document_url: data.documentUrl || null,
+      document_name: data.documentName || null,
+      document_mime_type: data.documentMimeType || null,
+      document_size_bytes: data.documentSizeBytes ?? null,
+      document_uploaded_at: hasDoc ? new Date().toISOString() : null,
     })
     .select()
     .single();
@@ -38,8 +49,49 @@ export async function createTopicAction(data: {
     event_type: "TOPIC_CREATED",
     entity_type: "discussion_topics",
     entity_id: topic.id,
-    new_data: { title: topic.title, round: topic.round_name },
+    new_data: {
+      title: topic.title,
+      round: topic.round_name,
+      has_document: hasDoc,
+      document_name: topic.document_name,
+    },
   });
+
+  revalidatePath("/admin/topics");
+  revalidatePath("/admin/dashboard");
+  return { success: true, topic };
+}
+
+export async function updateTopicDocumentAction(
+  topicId: string,
+  doc: {
+    documentUrl: string | null;
+    documentName: string | null;
+    documentMimeType: string | null;
+    documentSizeBytes: number | null;
+  },
+) {
+  const supabase = await createClient();
+  if (!topicId) return { success: false, error: "Topic ID is required" };
+
+  const now = new Date().toISOString();
+  const { data: topic, error } = await supabase
+    .from("discussion_topics")
+    .update({
+      document_url: doc.documentUrl,
+      document_name: doc.documentName,
+      document_mime_type: doc.documentMimeType,
+      document_size_bytes: doc.documentSizeBytes,
+      document_uploaded_at: doc.documentUrl ? now : null,
+      updated_at: now,
+    })
+    .eq("id", topicId)
+    .select()
+    .single();
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
 
   revalidatePath("/admin/topics");
   revalidatePath("/admin/dashboard");

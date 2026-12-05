@@ -5,9 +5,7 @@
 @font-face {
   font-family: "Benaiah";
   src: url("/fonts/Benaiah.ttf") format("truetype"),
-       url("/fonts/Benaiah.otf") format("opentype"),
-       url("/Benaiah.ttf") format("truetype"),
-       url("/Benaiah.otf") format("opentype");
+       url("/fonts/Benaiah.otf") format("opentype");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -25,48 +23,47 @@
 
 @layer base {
   :root {
-    /* COMET Institutional Layering System - Prosperity White & Dark Blue Brand */
-    --gs-bg: #F8FAFC;
+    --gs-bg: #F5F8FC;
     --gs-surface: #FFFFFF;
-    --gs-sidebar: #FFFFFF;
+    --gs-sidebar: #005894;
 
     /* Text */
     --gs-text-primary: #0F172A;
     --gs-text-secondary: #475569;
-    --gs-text-tertiary: #94A3B8;
+    --gs-text-tertiary: #64748B;
 
     /* Accents */
-    --gs-blue: #0A2540;
-    --gs-blue-hover: #06182B;
-    --gs-blue-secondary: #1E88E5;
-    --gs-gold: #F59E0B;
-    --gs-success: #10B981;
-    --gs-warning: #F59E0B;
-    --gs-danger: #EF4444;
+    --gs-blue: #0077BE;
+    --gs-blue-hover: #005F99;
+    --gs-blue-secondary: #0086D1;
+    --gs-gold: #C4880D;
+    --gs-success: #059669;
+    --gs-warning: #B87D0B;
+    --gs-danger: #DC2626;
 
     /* Border */
     --gs-border: #E2E8F0;
 
-    /* shadcn compat tokens (Light Mode) */
-    --background: 210 40% 98%; /* #F8FAFC */
-    --foreground: 222 47% 11%; /* #0F172A */
+    /* shadcn compat tokens */
+    --background: 214 50% 97%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 210 73% 15%; /* #0A2540 */
+    --primary: 202 100% 37%;
     --primary-foreground: 0 0% 100%;
     --secondary: 214 32% 91%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 217 91% 60%;
+    --accent: 202 100% 37%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 210 73% 15%;
+    --ring: 202 100% 37%;
     --radius: 0.5rem;
   }
 }
@@ -78,17 +75,16 @@
 
   html,
   body {
-    font-family: "Benaiah", sans-serif;
+    font-family: "Benaiah", system-ui, -apple-system, sans-serif;
     background-color: var(--gs-bg);
     color: var(--gs-text-primary);
     min-height: 100vh;
-    font-family: "Benaiah", "Batangas", sans-serif !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6, .font-heading {
-    font-family: "Benaiah", sans-serif;
+    font-family: "Batangas", "Benaiah", sans-serif;
   }
 
   button,
@@ -96,35 +92,35 @@
   optgroup,
   select,
   textarea {
-    font-family: "Benaiah", sans-serif;
+    font-family: "Benaiah", system-ui, sans-serif;
   }
 
   ::selection {
-    background-color: rgba(59, 130, 246, 0.20);
-    color: #bfdbfe;
+    background-color: rgba(0, 119, 190, 0.16);
+    color: #005894;
   }
 }
 
-/* Dark Scrollbar */
+/* Custom light-mode scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--gs-bg);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.28);
 }
 
-/* Animations */
+/* Restrained motion */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -135,75 +131,22 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulseBlue {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-@keyframes skeleton {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
 .animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-slide-up {
-  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.animate-pulse-blue {
-  animation: pulseBlue 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-interactive {
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -6px rgba(10, 60, 110, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-  border-color: rgba(23, 131, 193, 0.3);
+  border-color: rgba(17, 59, 123, 0.35);
 }
 
-/* Staggered entrance animations */
-@keyframes staggerFadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.stagger-1 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.05s both; }
-.stagger-2 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both; }
-.stagger-3 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both; }
-.stagger-4 { animation: staggerFadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
-
-/* Section entrance */
-@keyframes sectionEntrance {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-section {
-  animation: sectionEntrance 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-section:nth-child(1) { animation-delay: 0.1s; }
-section:nth-child(2) { animation-delay: 0.2s; }
-section:nth-child(3) { animation-delay: 0.3s; }
-section:nth-child(4) { animation-delay: 0.4s; }
-
-/* Smooth scrollbar for light theme */
-::-webkit-scrollbar-thumb {
-  background: rgba(10, 60, 110, 0.12);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(10, 60, 110, 0.22);
-}
-
-/* Tabular numbers for data */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

@@ -17,6 +17,7 @@ import {
 import { useLanguage } from "@/contexts/language-context";
 import { toast } from "sonner";
 import { deleteReportAction } from "@/actions/reports";
+import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 
 interface ReportSummary {
   id: string;
@@ -133,78 +134,75 @@ export function ReportsClientView({
       : "0.0";
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6 animate-fade-in font-sans">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gs-border/60 pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gs-blue font-benaiah tracking-tight">
-              {t("report.title")}
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gs-blue/10 text-gs-blue border border-gs-blue/20">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 font-sans">
+      {/* Prosperity Blue Header with Top-Right Logo */}
+      <ProsperityAdminHeader
+        title={
+          <span className="inline-flex items-center gap-2.5 flex-wrap">
+            <span>{t("report.title")}</span>
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-white/15 border border-white/20 text-white tabular-nums">
               {totalReports} {language === "AM" ? "ሪፖርቶች" : "Reports"}
             </span>
-          </div>
-          <p className="text-sm text-gs-text-secondary mt-1">
-            {language === "AM"
-              ? "ከየብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ቤተሰቦች የቀረቡ ይፋዊ የውይይት ሪፖርቶች እና ሰነዶች መዛግብት"
-              : "Repository of official family discussion reports submitted across Akaki Kality Women's Wing"}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs px-3 py-1 rounded-md bg-gs-bg border border-gs-border font-medium text-gs-text-secondary">
+          </span>
+        }
+        subtitle={
+          language === "AM"
+            ? "ከየብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ቤተሰቦች የቀረቡ ይፋዊ የውይይት ሪፖርቶች"
+            : "Repository of official family discussion reports across Akaki Kality Women's Wing"
+        }
+        actions={
+          <span className="text-xs px-3 py-1.5 rounded-lg bg-white/15 border border-white/20 font-medium text-white">
             {language === "AM" ? "የሪፖርት ቢጋር፦ 2018 ዓ.ም" : "Framework: 2018 E.C."}
           </span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Summary KPI Highlights */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-gs-surface border border-gs-border rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-gs-text-secondary uppercase tracking-wider">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white border border-slate-900/[0.08] rounded-xl p-4">
+          <div className="text-xs text-slate-500">
             {language === "AM" ? "ጠቅላላ የገቡ ሪፖርቶች" : "Total Reports"}
           </div>
-          <div className="text-2xl font-bold text-gs-blue font-benaiah mt-1">
+          <div className="text-2xl font-medium text-[#0077BE] font-heading mt-1 tabular-nums">
             {totalReports}
           </div>
         </div>
 
-        <div className="bg-gs-surface border border-gs-border rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-gs-text-secondary uppercase tracking-wider">
+        <div className="bg-white border border-slate-900/[0.08] rounded-xl p-4">
+          <div className="text-xs text-slate-500">
             {language === "AM" ? "የተወያዩ ቤተሰቦች" : "Families Discussed"}
           </div>
-          <div className="text-2xl font-bold text-gs-success font-benaiah mt-1">
+          <div className="text-2xl font-medium text-emerald-700 font-heading mt-1 tabular-nums">
             {totalFamiliesDiscussed}
           </div>
         </div>
 
-        <div className="bg-gs-surface border border-gs-border rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-gs-text-secondary uppercase tracking-wider">
+        <div className="bg-white border border-slate-900/[0.08] rounded-xl p-4">
+          <div className="text-xs text-slate-500">
             {language === "AM" ? "የተወያዩ አባላት ብዛት" : "Members Discussed"}
           </div>
-          <div className="text-2xl font-bold text-gs-text-primary font-benaiah mt-1">
+          <div className="text-2xl font-medium text-slate-900 font-heading mt-1 tabular-nums">
             {totalMembersDiscussed}
           </div>
         </div>
 
-        <div className="bg-gs-surface border border-gs-border rounded-xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-gs-text-secondary uppercase tracking-wider">
+        <div className="bg-white border border-slate-900/[0.08] rounded-xl p-4">
+          <div className="text-xs text-slate-500">
             {language === "AM" ? "የተሳትፎ ምጣኔ" : "Attendance Rate"}
           </div>
-          <div className="text-2xl font-bold text-gs-blue font-benaiah mt-1 flex items-center gap-1">
+          <div className="text-2xl font-medium text-[#0077BE] font-heading mt-1 flex items-center gap-1.5 tabular-nums">
             <span>{avgAttendancePercent}%</span>
-            <TrendUp size={18} className="text-gs-success" />
+            <TrendUp size={18} className="text-emerald-600" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:max-w-md">
           <MagnifyingGlass
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gs-text-tertiary pointer-events-none"
+            size={15}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
           />
           <input
             type="text"
@@ -215,16 +213,15 @@ export function ReportsClientView({
                 ? "በአጀንዳ፣ በቤተሰብ ስም ወይም በሰብሳቢ ፈልግ..."
                 : "Search by agenda, family, or preparer..."
             }
-            className="w-full h-10 pl-10 pr-4 text-sm bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border focus:border-gs-blue/40 focus:ring-2 focus:ring-gs-blue/10 outline-none shadow-xs transition-all"
+            className="w-full h-10 pl-9 pr-4 text-sm bg-white text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:ring-2 focus:ring-[#0077BE]/10 outline-none transition-colors"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          {/* Topic Filter */}
+        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <select
             value={selectedTopicId}
             onChange={(e) => setSelectedTopicId(e.target.value)}
-            className="h-10 px-3 text-xs bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border outline-none focus:border-gs-blue/40 max-w-[220px] truncate"
+            className="h-10 px-3 text-xs bg-white text-slate-900 rounded-lg border border-slate-900/12 outline-none focus:border-[#0077BE] max-w-[220px] truncate"
           >
             <option value="ALL">
               {language === "AM" ? "ሁሉም አጀንዳዎች" : "All Topics"}
@@ -236,11 +233,10 @@ export function ReportsClientView({
             ))}
           </select>
 
-          {/* Woreda Filter */}
           <select
             value={selectedWoreda}
             onChange={(e) => setSelectedWoreda(e.target.value)}
-            className="h-10 px-3 text-xs bg-gs-surface text-gs-text-primary rounded-lg border border-gs-border outline-none focus:border-gs-blue/40"
+            className="h-10 px-3 text-xs bg-white text-slate-900 rounded-lg border border-slate-900/12 outline-none focus:border-[#0077BE]"
           >
             <option value="ALL">
               {language === "AM" ? "ሁሉም ወረዳዎች" : "All Woredas"}
@@ -255,14 +251,14 @@ export function ReportsClientView({
       </div>
 
       {/* Reports Table / Directory */}
-      <div className="bg-gs-surface border border-gs-border rounded-xl shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-gs-border/60 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-gs-text-primary font-benaiah">
+      <div className="bg-white border border-slate-900/[0.08] rounded-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-900/[0.06] flex items-center justify-between">
+          <h3 className="text-sm font-medium text-slate-900 font-heading">
             {language === "AM"
               ? "የተረከቡ የቤተሰብ ውይይት ሪፖርቶች መዝገብ"
               : "Submitted Reports Registry"}
           </h3>
-          <span className="text-xs text-gs-text-tertiary">
+          <span className="text-xs text-slate-500 tabular-nums">
             {filteredReports.length} {language === "AM" ? "ሪፖርቶች" : "entries"}
           </span>
         </div>
@@ -270,15 +266,15 @@ export function ReportsClientView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-gs-bg border-b border-gs-border text-gs-text-secondary uppercase text-[10px] tracking-wider font-semibold">
-                <th className="py-3.5 px-4">ቀን (Date)</th>
-                <th className="py-3.5 px-4">የቤተሰብ ስም (Family)</th>
-                <th className="py-3.5 px-4">ወረዳ / ህብረት</th>
-                <th className="py-3.5 px-4">የመወያያ አጀንዳ (Agenda Topic)</th>
-                <th className="py-3.5 px-4 text-center">ተሳትፎ (Attendance)</th>
-                <th className="py-3.5 px-4">ያዘጋጀው አካል</th>
-                <th className="py-3.5 px-4 text-center">ሁኔታ</th>
-                <th className="py-3.5 px-4 text-right">ተግባር</th>
+              <tr className="bg-[#F5F7FA] border-b border-slate-900/[0.08] text-slate-600 text-xs font-medium">
+                <th className="py-3 px-4">ቀን (Date)</th>
+                <th className="py-3 px-4">የቤተሰብ ስም (Family)</th>
+                <th className="py-3 px-4">ወረዳ / ህብረት</th>
+                <th className="py-3 px-4">የመወያያ አጀንዳ (Agenda Topic)</th>
+                <th className="py-3 px-4 text-center">ተሳትፎ (Attendance)</th>
+                <th className="py-3 px-4">ያዘጋጀው አካል</th>
+                <th className="py-3 px-4 text-center">ሁኔታ</th>
+                <th className="py-3 px-4 text-right">ተግባር</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gs-border/60 text-gs-text-primary">

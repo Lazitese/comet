@@ -207,27 +207,27 @@ export function AdminHeader() {
   };
 
   return (
-    <header className="print:hidden h-16 border-b border-gs-border bg-gs-surface sticky top-0 z-20 px-4 sm:px-8 flex items-center justify-between shrink-0 shadow-xs">
+    <header className="print:hidden h-14 md:h-16 border-b border-white/15 md:border-slate-900/[0.08] bg-[#005894] md:bg-white text-white md:text-slate-900 sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0">
       {/* Left: Brand Logo (mobile) + Page title */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-8 h-8 rounded-lg bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex md:hidden items-center justify-center">
+        <div className="w-8 h-8 rounded-lg bg-white p-1 shrink-0 flex md:hidden items-center justify-center">
           <Image
             src="/images/comet-logo.png"
             alt="COMET Logo"
-            width={30}
-            height={30}
+            width={28}
+            height={28}
             className="w-full h-full object-contain"
             priority
           />
         </div>
         <div className="min-w-0">
-          <h1 className="text-base sm:text-[18px] font-semibold text-gs-text-primary tracking-tight font-benaiah truncate">
+          <h1 className="text-sm sm:text-base md:text-lg font-medium text-white md:text-slate-900 tracking-tight font-benaiah truncate">
             {getPageTitle()}
           </h1>
-          <p className="hidden md:block text-[10.5px] text-gs-text-secondary truncate">
+          <p className="hidden md:block text-[11px] text-slate-500 truncate">
             {language === "AM"
               ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
-              : "COMET Logo Akaki Kality Sub-City Women's Wing"}
+              : "Akaki Kality Sub-City Women's Wing"}
           </p>
         </div>
       </div>
@@ -236,41 +236,41 @@ export function AdminHeader() {
       <div className="hidden lg:flex items-center justify-center flex-1 max-w-xl mx-8">
         <div className="relative w-full max-w-md group">
           <MagnifyingGlass
-            size={16}
+            size={15}
             weight="bold"
-            className="text-gs-text-tertiary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-gs-blue transition-colors"
+            className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-[#0077BE] transition-colors"
           />
           <input
             type="text"
             placeholder={t("common.search")}
-            className="w-full h-9 pl-9 pr-12 text-[13px] bg-gs-bg text-gs-text-primary placeholder:text-gs-text-tertiary rounded-md border border-gs-border focus:border-gs-blue/40 focus:bg-gs-surface focus:ring-2 focus:ring-gs-blue/10 transition-all outline-none shadow-xs"
+            className="w-full h-9 pl-9 pr-12 text-[13px] bg-[#F5F8FC] text-slate-900 placeholder:text-slate-400 rounded-lg border border-slate-900/[0.08] focus:border-[#0077BE] focus:bg-white focus:ring-2 focus:ring-[#0077BE]/10 transition-colors outline-none"
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] text-gs-text-tertiary font-mono bg-gs-surface border border-gs-border shadow-xs">
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] text-slate-400 font-mono bg-white border border-slate-900/[0.08]">
             ⌘K
           </div>
         </div>
       </div>
 
       {/* Right: Language + Notifications + Profile */}
-      <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
         {/* Language Toggle */}
-        <div className="flex items-center bg-gs-bg rounded-md p-0.5 border border-gs-border shadow-xs">
+        <div className="flex items-center bg-white/10 md:bg-[#F5F8FC] rounded-lg p-0.5 border border-white/20 md:border-slate-900/[0.08]">
           <button
             onClick={() => setLanguage("EN")}
-            className={`px-2 py-1 text-[11px] font-semibold rounded-xs transition-colors cursor-pointer ${
+            className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
               language === "EN"
-                ? "bg-gs-surface text-gs-blue shadow-xs"
-                : "text-gs-text-tertiary hover:text-gs-text-secondary"
+                ? "bg-white text-[#0077BE] md:bg-[#0077BE] md:text-white"
+                : "text-sky-100 md:text-slate-600 hover:text-white md:hover:text-slate-900"
             }`}
           >
             EN
           </button>
           <button
             onClick={() => setLanguage("AM")}
-            className={`px-2 py-1 text-[11px] font-semibold rounded-xs transition-colors font-hibur cursor-pointer ${
+            className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors font-hibur cursor-pointer ${
               language === "AM"
-                ? "bg-gs-surface text-gs-blue shadow-xs"
-                : "text-gs-text-tertiary hover:text-gs-text-secondary"
+                ? "bg-white text-[#0077BE] md:bg-[#0077BE] md:text-white"
+                : "text-sky-100 md:text-slate-600 hover:text-white md:hover:text-slate-900"
             }`}
           >
             አማ
@@ -284,12 +284,12 @@ export function AdminHeader() {
               setShowNotifications(!showNotifications);
               setShowProfile(false);
             }}
-            className="relative p-1.5 rounded-lg text-gs-text-tertiary hover:text-gs-text-primary hover:bg-gs-hover transition-colors cursor-pointer"
+            className="relative w-8 h-8 md:w-9 md:h-9 rounded-lg border border-white/20 md:border-slate-900/[0.08] bg-white/10 md:bg-white text-white md:text-slate-700 hover:bg-white/20 md:hover:bg-[#F5F8FC] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Notifications"
           >
-            <Bell size={20} weight={unreadCount > 0 ? "bold" : "regular"} />
+            <Bell size={17} weight={unreadCount > 0 ? "bold" : "regular"} />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-medium flex items-center justify-center ring-2 ring-[#005894] md:ring-white tabular-nums">
                 {unreadCount}
               </span>
             )}
@@ -297,14 +297,14 @@ export function AdminHeader() {
 
           {/* Notifications Dropdown */}
           {showNotifications && (
-            <div className="absolute right-0 top-12 w-80 sm:w-96 bg-gs-surface border border-gs-border rounded-xl shadow-2xl z-50 overflow-hidden animate-slide-up">
-              <div className="px-4 py-3 border-b border-gs-border flex items-center justify-between bg-gs-bg/50">
+            <div className="absolute right-0 top-11 w-80 sm:w-96 bg-white text-slate-900 border border-slate-900/[0.08] rounded-xl shadow-lg z-50 overflow-hidden animate-slide-up">
+              <div className="px-4 py-3 border-b border-slate-900/[0.06] flex items-center justify-between bg-[#F5F8FC]">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gs-text-primary">
+                  <span className="text-xs font-medium text-slate-900">
                     {language === "AM" ? "ማሳወቂያዎች" : "Notifications"}
                   </span>
                   {unreadCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-gs-blue/10 text-gs-blue">
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#E8F4FC] text-[#005F99] tabular-nums">
                       {unreadCount} {language === "AM" ? "አዲስ" : "new"}
                     </span>
                   )}
@@ -313,16 +313,16 @@ export function AdminHeader() {
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllAsRead}
-                    className="text-[11px] text-gs-blue hover:underline font-semibold cursor-pointer"
+                    className="text-[11px] text-[#0077BE] hover:underline font-medium cursor-pointer"
                   >
                     {language === "AM" ? "ሁሉንም አንብብ" : "Mark all read"}
                   </button>
                 )}
               </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-gs-border/40">
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-900/[0.06]">
                 {notifications.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gs-text-tertiary">
+                  <div className="p-6 text-center text-xs text-slate-400">
                     {language === "AM" ? "ምንም ማሳወቂያ የለም" : "No notifications"}
                   </div>
                 ) : (
@@ -334,32 +334,30 @@ export function AdminHeader() {
                         onClick={() => markOneAsRead(item.id)}
                         className={`p-3 text-xs transition-colors cursor-pointer flex gap-3 items-start ${
                           isUnread
-                            ? "bg-gs-blue/5 hover:bg-gs-blue/10"
-                            : "hover:bg-gs-hover"
+                            ? "bg-[#E8F4FC]/60 hover:bg-[#E8F4FC]"
+                            : "hover:bg-[#F5F8FC]"
                         }`}
                       >
-                        <div className="p-1.5 rounded-md bg-gs-bg border border-gs-border shrink-0 mt-0.5">
+                        <div className="p-1.5 rounded-md bg-[#F5F8FC] border border-slate-900/[0.08] shrink-0 mt-0.5">
                           {getNotificationIcon(item.type)}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <h4
-                              className={`text-xs font-semibold truncate ${
-                                isUnread
-                                  ? "text-gs-blue"
-                                  : "text-gs-text-primary"
+                              className={`text-xs font-medium truncate ${
+                                isUnread ? "text-[#0077BE]" : "text-slate-900"
                               }`}
                             >
                               {item.title}
                             </h4>
                             {isUnread && (
-                              <span className="w-2 h-2 rounded-full bg-gs-blue shrink-0" />
+                              <span className="w-2 h-2 rounded-full bg-[#0077BE] shrink-0" />
                             )}
                           </div>
-                          <p className="text-[11px] text-gs-text-secondary mt-0.5 line-clamp-2">
+                          <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2">
                             {item.body}
                           </p>
-                          <span className="text-[10px] text-gs-text-tertiary block mt-1">
+                          <span className="text-[10px] text-slate-400 block mt-1 tabular-nums">
                             {new Date(item.created_at).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -372,8 +370,8 @@ export function AdminHeader() {
                 )}
               </div>
 
-              <div className="p-2 border-t border-gs-border bg-gs-bg/40 text-center">
-                <span className="text-[10px] text-gs-text-tertiary">
+              <div className="p-2 border-t border-slate-900/[0.06] bg-[#F5F8FC] text-center">
+                <span className="text-[10px] text-slate-400">
                   {language === "AM"
                     ? "ከSupabase ጋር የተመሳሰለ የቀጥታ ማሳወቂያ"
                     : "Live notifications synced with Supabase"}
@@ -390,7 +388,7 @@ export function AdminHeader() {
               setShowProfile(!showProfile);
               setShowNotifications(false);
             }}
-            className="w-8 h-8 rounded-full bg-gs-blue text-white flex items-center justify-center text-[11px] font-bold shadow-xs hover:ring-2 hover:ring-gs-blue/30 transition-all cursor-pointer"
+            className="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-[#0077BE] text-white border border-white/20 md:border-transparent flex items-center justify-center text-xs font-medium hover:bg-[#005F99] transition-colors cursor-pointer"
             aria-label="User profile menu"
           >
             {userProfile.fullName.charAt(0).toUpperCase()}
@@ -398,62 +396,58 @@ export function AdminHeader() {
 
           {/* Profile Dropdown */}
           {showProfile && (
-            <div className="absolute right-0 top-12 w-72 bg-gs-surface border border-gs-border rounded-xl shadow-2xl z-50 p-4 animate-slide-up">
-              {/* User Identity */}
-              <div className="flex items-center gap-3 pb-3 border-b border-gs-border">
-                <div className="w-10 h-10 rounded-full bg-gs-blue text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+            <div className="absolute right-0 top-11 w-72 bg-white text-slate-900 border border-slate-900/[0.08] rounded-xl shadow-lg z-50 p-4 animate-slide-up">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-900/[0.06]">
+                <div className="w-10 h-10 rounded-lg bg-[#0077BE] text-white flex items-center justify-center font-medium text-sm shrink-0">
                   {userProfile.fullName.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-gs-text-primary truncate">
+                  <div className="text-xs font-medium text-slate-900 truncate">
                     {userProfile.fullName}
                   </div>
-                  <div className="text-[11px] text-gs-text-secondary truncate">
+                  <div className="text-[11px] text-slate-500 truncate">
                     {userProfile.email}
                   </div>
                   <div className="mt-1 flex items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-gs-blue/10 text-gs-blue">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#E8F4FC] text-[#005F99]">
                       <ShieldCheck size={11} weight="bold" />
                       <span>{userProfile.role}</span>
                     </span>
                     <span
-                      className="w-1.5 h-1.5 rounded-full bg-gs-success"
+                      className="w-1.5 h-1.5 rounded-full bg-emerald-600"
                       title="Online"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Sub-City Affiliation */}
-              <div className="py-2.5 text-[11px] text-gs-text-secondary space-y-1">
-                <div className="font-semibold text-gs-text-primary text-[11px]">
+              <div className="py-2.5 text-[11px] text-slate-600 space-y-1">
+                <div className="font-medium text-slate-900">
                   {language === "AM" ? "የአስተዳደር ቅርንጫፍ" : "Branch Affiliation"}
                 </div>
-                <div className="text-gs-text-tertiary">
+                <div className="text-slate-500">
                   {language === "AM"
                     ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
-                    : "COMET Logo Akaki Kality Sub-City Women's Wing"}
+                    : "Akaki Kality Sub-City Women's Wing"}
                 </div>
               </div>
 
-              {/* Database Connection Status */}
-              <div className="p-2 rounded-lg bg-gs-bg border border-gs-border flex items-center gap-2 text-[10px] text-gs-text-secondary my-1">
-                <Database size={13} className="text-gs-success shrink-0" />
+              <div className="p-2 rounded-lg bg-[#F5F7FA] border border-slate-900/[0.06] flex items-center gap-2 text-[10px] text-slate-600 my-1">
+                <Database size={13} className="text-emerald-600 shrink-0" />
                 <div className="truncate">
-                  <span className="font-bold text-gs-success">
+                  <span className="font-medium text-emerald-700">
                     Supabase Live
                   </span>
-                  <span className="text-gs-text-tertiary ml-1">
+                  <span className="text-slate-400 ml-1">
                     • mplsbaioqeyqzwoxwkyo
                   </span>
                 </div>
               </div>
 
-              {/* Sign Out Button */}
-              <div className="pt-2 border-t border-gs-border mt-2">
+              <div className="pt-2 border-t border-slate-900/[0.06] mt-2">
                 <button
                   onClick={handleSignOut}
-                  className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold text-gs-danger hover:bg-gs-danger/10 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 h-9 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                 >
                   <SignOut size={15} weight="bold" />
                   <span>{language === "AM" ? "ከመለያ ውጣ" : "Sign Out"}</span>

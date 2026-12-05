@@ -116,7 +116,7 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
   }, [total, completed, pending]);
 
   // Group color palette (deterministic)
-  const groupColors = ["#1783C1", "#0A3C6E", "#2D9D78", "#D4A843", "#7C6BBD"];
+  const groupColors = ["#0077BE", "#005894", "#2D9D78", "#C4880D", "#0086D1"];
 
   // Custom Tooltip for Group Quotas
   const CustomGroupTooltip = ({ active, payload }: any) => {
@@ -678,7 +678,7 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                     <Bar
                       dataKey="scheduled"
                       name={t("dashboard.overview.scheduled_label")}
-                      fill="#0A3C6E"
+                      fill="#005894"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={36}
                     >
@@ -692,8 +692,8 @@ export function DashboardHeader({ stats }: DashboardHeaderProps) {
                               hasCompleted
                                 ? "#2D9D78"
                                 : index % 2 === 0
-                                  ? "#1783C1"
-                                  : "#0A3C6E"
+                                  ? "#0077BE"
+                                  : "#005894"
                             }
                           />
                         );

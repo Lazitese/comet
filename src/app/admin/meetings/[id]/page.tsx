@@ -242,6 +242,49 @@ export default async function AdminMeetingDetailsPage({
           </div>
         )}
 
+      {/* Live Camera Crowd Verification (if captured) */}
+      {(meeting.live_verification_photo_url || meeting.detected_headcount != null) && (
+        <div className="rounded-lg border border-gs-border bg-gs-surface p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-mono font-medium text-gs-text-tertiary uppercase tracking-widest">
+              Live Camera Crowd Verification
+            </h2>
+            <Badge
+              variant={meeting.headcount_match_status === "MATCHED" ? "success" : "warning"}
+            >
+              {meeting.headcount_match_status || "CAPTURED"}
+            </Badge>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            <div className="p-2.5 rounded-md bg-gs-bg border border-gs-border">
+              <span className="text-gs-text-tertiary block text-[10px]">AI Detected</span>
+              <span className="font-bold text-sm text-gs-text-primary">
+                {meeting.detected_headcount ?? "—"}
+              </span>
+            </div>
+            <div className="p-2.5 rounded-md bg-gs-bg border border-gs-border">
+              <span className="text-gs-text-tertiary block text-[10px]">Recorded Attendance</span>
+              <span className="font-bold text-sm text-gs-text-primary">
+                {meeting.recorded_attendance_count ?? "—"}
+              </span>
+            </div>
+            <div className="p-2.5 rounded-md bg-gs-bg border border-gs-border">
+              <span className="text-gs-text-tertiary block text-[10px]">Difference (±2 Normal)</span>
+              <span className="font-bold text-sm text-gs-text-primary">
+                {meeting.headcount_difference ?? "—"}
+              </span>
+            </div>
+          </div>
+          {meeting.live_verification_photo_url && (
+            <img
+              src={meeting.live_verification_photo_url}
+              alt="Live Meeting Verification"
+              className="w-full max-h-72 object-contain rounded-lg border border-gs-border bg-black/5"
+            />
+          )}
+        </div>
+      )}
+
       {/* Participant Attendance */}
       <div>
         <h2 className="text-xs font-mono font-medium text-gs-text-tertiary uppercase tracking-widest mb-3">
