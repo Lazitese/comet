@@ -1,7 +1,35 @@
 import { Settings, Shield, Bell, Smartphone, Globe, Key } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { createClient } from "@/lib/supabase/server";
+import type { AdminAccountRow } from "@/actions/admins";
+import { AdminAccountsPanel } from "@/components/admin/settings/admin-accounts-panel";
 
-export default function AdminSettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminSettingsPage() {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const authUser = userData.user;
+
+  let isSuperAdmin = false;
+  let adminAccounts: AdminAccountRow[] = [];
+
+  if (authUser) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    isSuperAdmin = profile?.role === "SUPER_ADMIN";
+    if (isSuperAdmin) {
+      const { data: rows } = await supabase.rpc("rpc_list_admin_accounts");
+      if (Array.isArray(rows)) {
+        adminAccounts = rows as AdminAccountRow[];
+      }
+    }
+  }
+
   return (
     <div className="space-y-8 max-w-4xl animate-fade-in">
       <div>
@@ -9,23 +37,24 @@ export default function AdminSettingsPage() {
           Settings
         </h1>
         <p className="text-[13px] text-gs-text-secondary mt-0.5">
-          System configuration and security parameters
+          Super Admin account management, system configuration, and security
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Sidebar Nav (Static for now) */}
+        {/* Sidebar Nav */}
         <div className="space-y-1">
           {[
-            { name: "General", icon: Settings, active: true },
-            { name: "Security", icon: Shield, active: false },
-            { name: "Notifications", icon: Bell, active: false },
-            { name: "Devices", icon: Smartphone, active: false },
-            { name: "Localization", icon: Globe, active: false },
-            { name: "API Keys", icon: Key, active: false },
+            { name: "Super Admins", href: "#super-admins", icon: Shield, active: true },
+            { name: "General", href: "#organization", icon: Settings, active: false },
+            { name: "Security", href: "#verification", icon: Key, active: false },
+            { name: "Notifications", href: "#organization", icon: Bell, active: false },
+            { name: "Devices", href: "#verification", icon: Smartphone, active: false },
+            { name: "Localization", href: "#organization", icon: Globe, active: false },
           ].map((item) => (
-            <button
+            <a
               key={item.name}
+              href={item.href}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-150 ${
                 item.active
                   ? "bg-gs-blue/10 text-gs-text-primary border-l-2 border-gs-blue -ml-px"
@@ -36,13 +65,22 @@ export default function AdminSettingsPage() {
                 className={`w-4 h-4 ${item.active ? "text-gs-blue" : "text-gs-text-tertiary"}`}
               />
               {item.name}
-            </button>
+            </a>
           ))}
         </div>
 
         {/* Settings Content */}
         <div className="md:col-span-2 space-y-6">
-          <div className="p-5 rounded-xl bg-gs-surface border border-gs-border space-y-6">
+          <AdminAccountsPanel
+            accounts={adminAccounts}
+            isSuperAdmin={isSuperAdmin}
+            currentEmail={authUser?.email ?? null}
+          />
+
+          <div
+            id="organization"
+            className="p-5 rounded-xl bg-gs-surface border border-gs-border space-y-6"
+          >
             <div>
               <h3 className="text-sm font-medium text-gs-text-primary mb-1">
                 Organization
@@ -78,7 +116,7 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-gs-border">
+            <div id="verification" className="pt-6 border-t border-gs-border">
               <h3 className="text-sm font-medium text-gs-text-primary mb-1">
                 Attendance Verification
               </h3>
