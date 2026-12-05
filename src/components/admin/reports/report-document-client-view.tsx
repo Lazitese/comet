@@ -118,20 +118,35 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
     fetchMissingLocation();
   }, [report.meeting_id, meetingData, supabase]);
   
-  // Safe extraction of coordinates
-  const lat =
-    report.submit_latitude ??
-    report.start_latitude ??
-    meetingData?.latitude ??
-    report.latitude ??
-    null;
-  const lon =
-    report.submit_longitude ??
-    report.start_longitude ??
-    meetingData?.longitude ??
-    report.longitude ??
-    null;
-  
+  // Safe extraction of coordinates (ignore GPS_UNAVAILABLE / fake fallback coordinates)
+  const hasSubmitCoords =
+    report.submit_latitude != null &&
+    report.submit_longitude != null &&
+    report.submit_location_status !== "GPS_UNAVAILABLE";
+  const hasStartCoords =
+    report.start_latitude != null &&
+    report.start_longitude != null &&
+    report.start_location_status !== "GPS_UNAVAILABLE";
+  const hasMeetingCoords =
+    meetingData?.latitude != null &&
+    meetingData?.longitude != null &&
+    meetingData?.start_location_status !== "GPS_UNAVAILABLE";
+
+  const lat = hasSubmitCoords
+    ? report.submit_latitude
+    : hasStartCoords
+      ? report.start_latitude
+      : hasMeetingCoords
+        ? meetingData.latitude
+        : report.latitude ?? null;
+  const lon = hasSubmitCoords
+    ? report.submit_longitude
+    : hasStartCoords
+      ? report.start_longitude
+      : hasMeetingCoords
+        ? meetingData.longitude
+        : report.longitude ?? null;
+
   const formattedDate = report.report_date
     ? new Intl.DateTimeFormat('am-ET-u-ca-ethiopic', {
         year: 'numeric',
@@ -141,7 +156,11 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
     : "-";
 
   const googleMapsUrl =
-    (lat !== null && lat !== undefined && lon !== null && lon !== undefined)
+    lat !== null &&
+    lat !== undefined &&
+    lon !== null &&
+    lon !== undefined &&
+    report.location_flag_status !== "GPS_UNAVAILABLE"
       ? `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
       : null;
 

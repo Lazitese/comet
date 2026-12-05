@@ -57,7 +57,15 @@ export default async function AdminMeetingDetailsPage({
     ).length || 0;
   const absent = totalParticipants - (completed + checkedIn + incomplete);
 
-  const googleMapsUrl = meeting.latitude && meeting.longitude 
+  const hasValidMeetingCoords =
+    meeting.latitude != null &&
+    meeting.longitude != null &&
+    !(
+      meeting.start_location_status === "GPS_UNAVAILABLE" &&
+      meeting.end_location_status !== "VERIFIED" &&
+      meeting.end_location_status !== "OUT_OF_RANGE"
+    );
+  const googleMapsUrl = hasValidMeetingCoords
     ? `https://www.google.com/maps/search/?api=1&query=${meeting.latitude},${meeting.longitude}`
     : null;
 
@@ -140,7 +148,7 @@ export default async function AdminMeetingDetailsPage({
           <div>
             <span className="text-gs-text-tertiary block text-[11px]">Location Coordinates</span>
             <span className="text-gs-text-primary font-mono whitespace-nowrap">
-              {meeting.latitude && meeting.longitude
+              {hasValidMeetingCoords
                 ? `${Number(meeting.latitude).toFixed(4)}, ${Number(meeting.longitude).toFixed(4)}`
                 : "Not recorded"}
             </span>

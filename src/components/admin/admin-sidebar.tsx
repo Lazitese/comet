@@ -11,6 +11,7 @@ import {
   UsersFour,
   ClipboardText,
   ChatTeardropText,
+  CalendarCheck,
   SignOut,
   SidebarSimple,
   CaretRight,
@@ -23,6 +24,7 @@ const navigationGroups = [
     items: [
       { nameKey: "nav.dashboard", href: "/admin/dashboard", icon: SquaresFour },
       { nameKey: "nav.families", href: "/admin/families", icon: UsersFour },
+      { nameKey: "nav.meetings", href: "/admin/meetings", icon: CalendarCheck },
       { nameKey: "nav.reports", href: "/admin/reports", icon: ClipboardText },
       { nameKey: "nav.topics", href: "/admin/topics", icon: ChatTeardropText },
     ],

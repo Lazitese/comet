@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle,
   Compass,
@@ -19,22 +20,28 @@ export function LocationChangeRequestsCard({
 }: {
   initialRequests: PendingLocationChangeRequest[];
 }) {
+  const router = useRouter();
   const { language } = useLanguage();
   const isAm = language === "AM";
   const [requests, setRequests] =
     useState<PendingLocationChangeRequest[]>(initialRequests);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  useEffect(() => {
+    setRequests(initialRequests);
+  }, [initialRequests]);
+
   if (requests.length === 0) return null;
 
   const handleDecision = async (
-    reqId: string,
+    req: PendingLocationChangeRequest,
     decision: "APPROVE" | "REJECT",
     unlockOnly = false,
   ) => {
-    setBusyId(reqId);
+    setBusyId(req.id);
     const res = await reviewLocationChangeRequestAction({
-      requestId: reqId,
+      requestId: req.id,
+      groupId: req.group_id,
       decision,
       unlockOnly,
     });
@@ -58,7 +65,8 @@ export function LocationChangeRequestsCard({
           ? "የቦታ ለውጥ ጥያቄው ውድቅ ተደርጓል።"
           : "Location change request rejected.",
     );
-    setRequests((prev) => prev.filter((r) => r.id !== reqId));
+    setRequests((prev) => prev.filter((r) => r.id !== req.id));
+    router.refresh();
   };
 
   return (
@@ -143,7 +151,7 @@ export function LocationChangeRequestsCard({
                 <button
                   type="button"
                   disabled={isBusy}
-                  onClick={() => handleDecision(req.id, "APPROVE", false)}
+                  onClick={() => handleDecision(req, "APPROVE", false)}
                   className="h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <CheckCircle size={15} weight="fill" />
@@ -152,7 +160,7 @@ export function LocationChangeRequestsCard({
                 <button
                   type="button"
                   disabled={isBusy}
-                  onClick={() => handleDecision(req.id, "APPROVE", true)}
+                  onClick={() => handleDecision(req, "APPROVE", true)}
                   className="h-9 px-3 rounded-lg bg-[#0077BE] hover:bg-[#005F99] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <LockOpen size={15} weight="bold" />
@@ -161,7 +169,7 @@ export function LocationChangeRequestsCard({
                 <button
                   type="button"
                   disabled={isBusy}
-                  onClick={() => handleDecision(req.id, "REJECT", false)}
+                  onClick={() => handleDecision(req, "REJECT", false)}
                   className="h-9 px-3 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <XCircle size={15} weight="bold" />

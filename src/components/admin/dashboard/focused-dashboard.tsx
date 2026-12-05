@@ -77,8 +77,16 @@ export function FocusedDashboard({
         actions={
           <>
             <Link
-              href="/admin/topics"
+              href="/admin/meetings?new=1"
               className="h-10 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-white hover:bg-sky-50 text-[#005F99] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <Plus size={16} weight="bold" />
+              <span>{isAm ? "አዲስ ስብሰባ" : "New Meeting"}</span>
+            </Link>
+
+            <Link
+              href="/admin/topics"
+              className="h-10 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
               <Plus size={16} weight="bold" />
               <span>{isAm ? "አጀንዳ ፍጠር" : "New Topic"}</span>

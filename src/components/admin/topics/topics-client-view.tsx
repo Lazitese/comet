@@ -20,7 +20,11 @@ import {
   deleteTopicAction,
   updateTopicDocumentAction,
 } from "@/actions/topics";
-import { createClient } from "@/lib/supabase/client";
+import {
+  formatDocBytes as formatBytes,
+  MAX_TOPIC_DOC_BYTES as MAX_DOC_BYTES,
+  uploadTopicDocToStorage,
+} from "@/lib/topic-upload";
 import { useLanguage } from "@/contexts/language-context";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -43,47 +47,6 @@ interface TopicItem {
     status: string;
     report_date: string;
   }>;
-}
-
-const MAX_DOC_BYTES = 25 * 1024 * 1024; // 25 MB
-
-function formatBytes(bytes?: number | null) {
-  if (!bytes || bytes <= 0) return "";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-async function uploadTopicDocToStorage(file: File) {
-  if (file.size > MAX_DOC_BYTES) {
-    throw new Error("Document must be 25 MB or smaller");
-  }
-  const supabase = createClient();
-  const ext = file.name.includes(".") ? `.${file.name.split(".").pop()}` : "";
-  const safeBase = file.name
-    .replace(/\.[^/.]+$/, "")
-    .replace(/[^a-zA-Z0-9_-]+/g, "-")
-    .slice(0, 48);
-  const path = `topics/${Date.now()}-${safeBase || "document"}${ext}`;
-
-  const { error } = await supabase.storage
-    .from("topic-documents")
-    .upload(path, file, {
-      contentType: file.type || "application/octet-stream",
-      upsert: false,
-    });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  const { data } = supabase.storage.from("topic-documents").getPublicUrl(path);
-  return {
-    documentUrl: data.publicUrl,
-    documentName: file.name,
-    documentMimeType: file.type || "application/octet-stream",
-    documentSizeBytes: file.size,
-  };
 }
 
 export function TopicsClientView({

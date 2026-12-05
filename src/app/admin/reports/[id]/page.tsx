@@ -12,11 +12,6 @@ export default async function ReportDetailPage({
   const { id } = await params;
   const supabase = await createClient();
 
-    const { data: authUser } = await supabase.auth.getUser();
-  console.log("=== AUTHENTICATED USER IN SERVER ===");
-  console.log(authUser.user?.id || "ANONYMOUS");
-  console.log("====================================");
-
   const { data: report } = await supabase
     .from("discussion_reports")
     .select(
@@ -49,11 +44,6 @@ export default async function ReportDetailPage({
   if (!report) {
     notFound();
   }
-  
-  try {
-    const fs = require("fs");
-    fs.writeFileSync("/home/alazar/COMET/server_debug.json", JSON.stringify(report, null, 2));
-  } catch (e) {}
 
   return <ReportDocumentClientView report={report} />;
 }

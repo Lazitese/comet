@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   UsersFour,
@@ -90,6 +91,7 @@ export function FamilyDetailClientView({
   reports: initialReports,
   pendingLocationRequests = [],
 }: FamilyDetailProps) {
+  const router = useRouter();
   const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"members" | "reports">("members");
   const [members, setMembers] = useState<MemberItem[]>(initialMembers);
@@ -101,6 +103,10 @@ export function FamilyDetailClientView({
   const [locationLocked, setLocationLocked] = useState<boolean>(
     group.location_locked !== false,
   );
+
+  useEffect(() => {
+    setLocationLocked(group.location_locked !== false);
+  }, [group.location_locked]);
   // Edit Family Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editName, setEditName] = useState(group.name || "");
@@ -588,6 +594,7 @@ export function FamilyDetailClientView({
                 setUnlockingLocation(false);
                 if (res.success) {
                   setLocationLocked(false);
+                  router.refresh();
                   toast.success(
                     language === "AM"
                       ? "ሰብሳቢው አዲስ የስብሰባ ቦታ እንዲመዘግብ ተፈቅዷል!"

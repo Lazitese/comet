@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function reviewLocationChangeRequestAction(params: {
   requestId: string;
+  groupId?: string;
   decision: "APPROVE" | "REJECT";
   unlockOnly?: boolean;
   notes?: string;
@@ -29,6 +30,9 @@ export async function reviewLocationChangeRequestAction(params: {
 
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/families");
+    if (params.groupId) {
+      revalidatePath(`/admin/families/${params.groupId}`);
+    }
     return { success: true };
   } catch (err: unknown) {
     return {
