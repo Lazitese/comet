@@ -20,8 +20,8 @@ import { createClient } from "@/lib/supabase/client";
 export default function LoginPage() {
   const router = useRouter();
   const { language, setLanguage } = useLanguage();
-  const [identifier, setIdentifier] = useState("Admin");
-  const [password, setPassword] = useState("••••••••");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -32,23 +32,24 @@ export default function LoginPage() {
       brand: "አቃቂ ቃሊቲ የሴቶች ክንፍ",
       sector: "ብልፅግና ፓርቲ · ክ/ከተማ የሴቶች ክንፍ ዘርፍ",
       heading: "የአስተዳዳሪ መግቢያ",
-      tagline: "የአስተዳደር መለያዎን ያስገቡ",
-      idLabel: "ኢሜይል ወይም የተጠቃሚ ስም",
+      tagline: "የአስተዳደር ኢሜይል እና የይለፍ ቃልዎን ያስገቡ",
+      idLabel: "የአስተዳዳሪ ኢሜይል",
       idPlaceholder: "admin@govsync.org",
       pwdLabel: "የይለፍ ቃል",
       forgotPwd: "የይለፍ ቃል ረስተዋል?",
       submit: "ወደ ፖርታል ግባ",
       submitting: "በመግባት ላይ...",
       success: "ወደ ዳሽቦርድ በመግባት ላይ...",
-      failed: "መግባት አልተቻለም።",
+      failed: "መግባት አልተቻለም። እባክዎ ኢሜይል እና የይለፍ ቃል ያረጋግጡ።",
+      invalidEmail: "እባክዎ ትክክለኛ የአስተዳዳሪ ኢሜይል ያስገቡ (ምሳሌ፦ admin@govsync.org)።",
       forgotNotice: "እባክዎ የስርዓት አስተዳዳሪውን ያነጋግሩ።",
     },
     EN: {
       brand: "Akaki Kality Women's Wing",
       sector: "Prosperity Party · Sub-City Women's Wing Sector",
       heading: "Admin sign in",
-      tagline: "Enter your administrator credentials",
-      idLabel: "Email or ID",
+      tagline: "Enter your administrator email and password",
+      idLabel: "Admin email",
       idPlaceholder: "admin@govsync.org",
       pwdLabel: "Password",
       forgotPwd: "Forgot password?",
@@ -56,28 +57,29 @@ export default function LoginPage() {
       submitting: "Signing in...",
       success: "Authenticated. Redirecting...",
       failed: "Authentication failed. Please verify credentials.",
+      invalidEmail: "Please enter a valid administrator email address (e.g. admin@govsync.org).",
       forgotNotice: "Contact your system administrator for password reset.",
     },
   }[language];
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    const trimmedId = identifier.trim();
+    if (!trimmedId.includes("@")) {
+      toast.error(t.invalidEmail);
+      return;
+    }
 
+    setIsLoading(true);
     try {
-      const trimmedId = identifier.trim();
-      if (trimmedId.includes("@")) {
-        const supabase = createClient();
-        const { error } = await supabase.auth.signInWithPassword({
-          email: trimmedId,
-          password,
-        });
-        if (error) {
-          toast.error(error.message || t.failed);
-          return;
-        }
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 350));
+      const supabase = createClient();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: trimmedId,
+        password,
+      });
+      if (error || !data.session) {
+        toast.error(error?.message || t.failed);
+        return;
       }
       router.push("/admin/dashboard");
       toast.success(t.success);

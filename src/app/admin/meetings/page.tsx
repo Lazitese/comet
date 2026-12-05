@@ -25,11 +25,13 @@ const LEADER_FAMILY_ROLES = new Set([
 export default async function AdminMeetingsPage() {
   const supabase = await createClient();
 
-  const [meetingsRes, groupsRes, glaRes, mgaRes, topicsRes] = await Promise.all([
-    supabase
-      .from("meetings")
-      .select(
-        `
+  const [userRes, meetingsRes, groupsRes, glaRes, mgaRes, topicsRes] =
+    await Promise.all([
+      supabase.auth.getUser(),
+      supabase
+        .from("meetings")
+        .select(
+          `
         id,
         title,
         meeting_type,
@@ -45,28 +47,42 @@ export default async function AdminMeetingsPage() {
         meeting_participants (id, member_id),
         attendance_records (id, status)
       `,
-      )
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("groups")
-      .select("id, name, woreda, registered_latitude, registered_longitude")
-      .eq("status", "ACTIVE")
-      .order("name", { ascending: true }),
-    supabase
-      .from("group_leadership_assignments")
-      .select("group_id, member:members(full_name)")
-      .is("ends_at", null),
-    supabase
-      .from("member_group_assignments")
-      .select("group_id, role_in_family, member:members(full_name)")
-      .is("ends_at", null),
-    supabase
-      .from("discussion_topics")
-      .select("id, title, description, document_url, document_name, document_mime_type")
-      .eq("status", "ACTIVE")
-      .order("created_at", { ascending: false })
-      .limit(50),
-  ]);
+        )
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabase
+        .from("groups")
+        .select("id, name, woreda, registered_latitude, registered_longitude")
+        .eq("status", "ACTIVE")
+        .order("name", { ascending: true }),
+      supabase
+        .from("group_leadership_assignments")
+        .select("group_id, member:members(full_name)")
+        .is("ends_at", null),
+      supabase
+        .from("member_group_assignments")
+        .select("group_id, role_in_family, member:members(full_name)")
+        .is("ends_at", null),
+      supabase
+        .from("discussion_topics")
+        .select("id, title, description, document_url, document_name, document_mime_type")
+        .eq("status", "ACTIVE")
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
+
+  let isAdminAuthenticated = false;
+  const authUser = userRes.data.user;
+  if (authUser) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", authUser.id)
+      .maybeSingle();
+    isAdminAuthenticated = Boolean(
+      profile && ["SUPER_ADMIN", "ADMIN"].includes(profile.role),
+    );
+  }
 
   const leaderByGroup = new Map<string, string>();
   for (const row of glaRes.data || []) {
@@ -129,6 +145,7 @@ export default async function AdminMeetingsPage() {
         meetings={meetings}
         groups={groups}
         topics={topics}
+        isAdminAuthenticated={isAdminAuthenticated}
       />
     </Suspense>
   );

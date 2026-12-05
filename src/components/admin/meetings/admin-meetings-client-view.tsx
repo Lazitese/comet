@@ -11,6 +11,7 @@ import {
   Play,
   Plus,
   UploadSimple,
+  Warning,
   X,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -67,10 +68,12 @@ export function AdminMeetingsClientView({
   meetings,
   groups,
   topics,
+  isAdminAuthenticated = false,
 }: {
   meetings: AdminMeetingRow[];
   groups: AdminGroupOption[];
   topics: AdminTopicOption[];
+  isAdminAuthenticated?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -83,8 +86,12 @@ export function AdminMeetingsClientView({
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Create Meeting form state
-  const [groupId, setGroupId] = useState(groups[0]?.id || "");
+  // Create Meeting form state — defaults to all active families checked
+  const [selectedGroupIds, setSelectedGroupIds] = useState<Set<string>>(
+    () => new Set(groups.map((g) => g.id)),
+  );
+  const [groupFilter, setGroupFilter] = useState("");
+  const [woredaFilter, setWoredaFilter] = useState("ALL");
   const [topicId, setTopicId] = useState("");
   const [title, setTitle] = useState("");
   const [agenda, setAgenda] = useState("");
@@ -107,14 +114,82 @@ export function AdminMeetingsClientView({
     }
   }, [searchParams]);
 
-  const selectedGroup = useMemo(
-    () => groups.find((g) => g.id === groupId) || null,
-    [groups, groupId],
+  const sortedGroups = useMemo(
+    () =>
+      [...groups].sort(
+        (a, b) =>
+          Number(b.hasRegisteredVenue) - Number(a.hasRegisteredVenue) ||
+          (a.woreda || "").localeCompare(b.woreda || "") ||
+          a.name.localeCompare(b.name),
+      ),
+    [groups],
   );
+
+  const woredaOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const g of groups) {
+      if (g.woreda?.trim()) set.add(g.woreda.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [groups]);
+
+  const visibleGroups = useMemo(() => {
+    const q = groupFilter.trim().toLowerCase();
+    return sortedGroups.filter((g) => {
+      if (woredaFilter !== "ALL" && (g.woreda || "").trim() !== woredaFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        g.name.toLowerCase().includes(q) ||
+        (g.woreda || "").toLowerCase().includes(q) ||
+        (g.leaderName || "").toLowerCase().includes(q)
+      );
+    });
+  }, [sortedGroups, woredaFilter, groupFilter]);
+
+  const selectedMissingLeaderCount = useMemo(
+    () =>
+      groups.filter((g) => selectedGroupIds.has(g.id) && !g.leaderName).length,
+    [groups, selectedGroupIds],
+  );
+
   const selectedTopic = useMemo(
     () => topics.find((t) => t.id === topicId) || null,
     [topics, topicId],
   );
+
+  const toggleGroupSelection = (id: string) => {
+    setSelectedGroupIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const selectAllVisibleGroups = () => {
+    setSelectedGroupIds((prev) => {
+      const next = new Set(prev);
+      for (const g of visibleGroups) {
+        next.add(g.id);
+      }
+      return next;
+    });
+  };
+
+  const unselectAllVisibleGroups = () => {
+    setSelectedGroupIds((prev) => {
+      const next = new Set(prev);
+      for (const g of visibleGroups) {
+        next.delete(g.id);
+      }
+      return next;
+    });
+  };
 
   const filteredMeetings = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -145,6 +220,9 @@ export function AdminMeetingsClientView({
   };
 
   const resetForm = () => {
+    setSelectedGroupIds(new Set(groups.map((g) => g.id)));
+    setGroupFilter("");
+    setWoredaFilter("ALL");
     setTopicId("");
     setTitle("");
     setAgenda("");
@@ -155,8 +233,20 @@ export function AdminMeetingsClientView({
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!groupId) {
-      toast.error(isAm ? "እባክዎ ቤተሰብ ይምረጡ" : "Please select a family group");
+    if (!isAdminAuthenticated) {
+      toast.error(
+        isAm
+          ? "እባክዎ መጀመሪያ በአስተዳዳሪ ኢሜይል (/login) ይግቡ"
+          : "Please sign in with an Admin email on /login first",
+      );
+      return;
+    }
+    if (selectedGroupIds.size === 0) {
+      toast.error(
+        isAm
+          ? "እባክዎ ቢያንስ አንድ ቤተሰብ ይምረጡ"
+          : "Please select at least one family group",
+      );
       return;
     }
     if (!title.trim()) {
@@ -178,7 +268,7 @@ export function AdminMeetingsClientView({
       }
 
       const res = await createAdminMeetingAction({
-        groupId,
+        groupIds: Array.from(selectedGroupIds),
         title,
         agenda,
         meetingType,
@@ -195,14 +285,32 @@ export function AdminMeetingsClientView({
         return;
       }
 
+      const created = res.createdCount ?? 1;
+      const skippedNotes: string[] = [];
+      if (res.skippedActiveCount) {
+        skippedNotes.push(
+          isAm
+            ? `${res.skippedActiveCount} ንቁ ስብሰባ ስላላቸው ታልፈዋል`
+            : `${res.skippedActiveCount} skipped (already active)`,
+        );
+      }
+      if (res.skippedNoLeaderCount) {
+        skippedNotes.push(
+          isAm
+            ? `${res.skippedNoLeaderCount} ሰብሳቢ የላቸውም`
+            : `${res.skippedNoLeaderCount} skipped (no leader)`,
+        );
+      }
+      const suffix = skippedNotes.length > 0 ? ` (${skippedNotes.join(", ")})` : "";
+
       toast.success(
         mode === "START_NOW"
           ? isAm
-            ? "አዲስ ስብሰባ በቀጥታ ተጀምሯል!"
-            : "Meeting started live!"
+            ? `${created} ስብሰባ(ዎች) በቀጥታ ተጀምረዋል!${suffix}`
+            : `${created} meeting(s) started live!${suffix}`
           : isAm
-            ? "አዲስ ስብሰባ ለቤተሰብ ሰብሳቢው ተይዟል!"
-            : "New meeting scheduled for family leader!",
+            ? `${created} ስብሰባ(ዎች) ለቤተሰብ ሰብሳቢዎች ተይዘዋል!${suffix}`
+            : `${created} meeting(s) scheduled for family leaders!${suffix}`,
       );
       setModalOpen(false);
       resetForm();
@@ -218,6 +326,24 @@ export function AdminMeetingsClientView({
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 font-sans">
+      {!isAdminAuthenticated && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
+          <div className="flex items-center gap-2">
+            <Warning size={17} weight="fill" className="text-amber-600 shrink-0" />
+            <span>
+              {isAm
+                ? "አዲስ ስብሰባ ለመፍጠር በSupabase አስተዳዳሪ ኢሜይል (admin@govsync.org) መግባት ያስፈልጋል።"
+                : "Sign in with your Supabase Admin email (e.g. admin@govsync.org) to create or schedule meetings."}
+            </span>
+          </div>
+          <Link
+            href="/login"
+            className="inline-flex items-center justify-center h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 transition-colors"
+          >
+            {isAm ? "ወደ መግቢያ ሂድ" : "Go to Login"}
+          </Link>
+        </div>
+      )}
       <ProsperityAdminHeader
         title={isAm ? "የስብሰባዎች መዝገብ" : "Meetings Registry"}
         subtitle={
@@ -392,8 +518,8 @@ export function AdminMeetingsClientView({
                   </h2>
                   <p className="text-[11px] text-sky-100/80">
                     {isAm
-                      ? "ለተመረጠው ቤተሰብ ስብሰባ ይመድቡ ወይም በቀጥታ ያስጀምሩ"
-                      : "Schedule an upcoming session or start one immediately"}
+                      ? "ለሁሉም ወይም ለተመረጡ ቤተሰቦች ስብሰባ ይመድቡ ወይም በቀጥታ ያስጀምሩ"
+                      : "Schedule across all or checked families, or start live now"}
                   </p>
                 </div>
               </div>
@@ -408,35 +534,129 @@ export function AdminMeetingsClientView({
             </div>
 
             <form onSubmit={handleCreate} className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  {isAm ? "የብልጽግና ቤተሰብ *" : "Target Family Group *"}
-                </label>
-                <select
-                  value={groupId}
-                  onChange={(e) => setGroupId(e.target.value)}
-                  required
-                  className="w-full h-10 px-3 rounded-lg border border-slate-900/15 text-xs bg-white text-slate-900 focus:outline-none focus:border-[#0077BE]"
-                >
-                  <option value="">
-                    {isAm ? "ቤተሰብ ይምረጡ..." : "Select a family group..."}
-                  </option>
-                  {[...groups]
-                    .sort((a, b) => Number(b.hasRegisteredVenue) - Number(a.hasRegisteredVenue))
-                    .map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.name}
-                        {g.woreda ? ` (${g.woreda})` : ""}
-                        {g.leaderName ? ` — ${g.leaderName}` : " — No leader"}
-                        {g.hasRegisteredVenue ? " ✓ GPS" : ""}
+              {!isAdminAuthenticated && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-900">
+                  <span>
+                    {isAm
+                      ? "ስብሰባ ለመፍጠር በ/login በአስተዳዳሪ ኢሜይል ይግቡ።"
+                      : "Sign in on /login with admin email to submit."}
+                  </span>
+                  <Link
+                    href="/login"
+                    className="font-semibold underline text-amber-950 shrink-0"
+                  >
+                    /login
+                  </Link>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-slate-700">
+                    {isAm ? "የብልጽግና ቤተሰቦች *" : "Target Families *"}{" "}
+                    <span className="text-[#0077BE] font-semibold tabular-nums">
+                      ({selectedGroupIds.size} / {groups.length})
+                    </span>
+                  </label>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={selectAllVisibleGroups}
+                      className="font-medium text-[#0077BE] hover:underline cursor-pointer"
+                    >
+                      {isAm ? "ሁሉንም ምረጥ" : "Select all"}
+                    </button>
+                    <span className="text-slate-300">·</span>
+                    <button
+                      type="button"
+                      onClick={unselectAllVisibleGroups}
+                      className="font-medium text-slate-500 hover:text-slate-800 hover:underline cursor-pointer"
+                    >
+                      {isAm ? "አጽዳ" : "Clear"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Search + Woreda Filter */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    value={groupFilter}
+                    onChange={(e) => setGroupFilter(e.target.value)}
+                    placeholder={
+                      isAm ? "ቤተሰብ ወይም ሰብሳቢ ፈልግ..." : "Filter family or leader..."
+                    }
+                    className="sm:col-span-2 h-8 px-2.5 rounded-lg border border-slate-900/15 text-[11px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0077BE]"
+                  />
+                  <select
+                    value={woredaFilter}
+                    onChange={(e) => setWoredaFilter(e.target.value)}
+                    className="h-8 px-2 rounded-lg border border-slate-900/15 text-[11px] bg-white text-slate-900 focus:outline-none focus:border-[#0077BE]"
+                  >
+                    <option value="ALL">
+                      {isAm ? "ሁሉም ወረዳዎች" : "All Woredas"}
+                    </option>
+                    {woredaOptions.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
                       </option>
                     ))}
-                </select>
-                {selectedGroup && !selectedGroup.leaderName && (
-                  <p className="text-[11px] text-[#B87D0B] mt-1">
+                  </select>
+                </div>
+
+                {/* Checkable Family List (Default: All Checked) */}
+                <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-900/15 divide-y divide-slate-100 bg-[#F8FBFE]">
+                  {visibleGroups.length === 0 ? (
+                    <div className="py-5 text-center text-[11px] text-slate-400">
+                      {isAm ? "ምንም ቤተሰብ አልተገኘም" : "No matching families"}
+                    </div>
+                  ) : (
+                    visibleGroups.map((g) => {
+                      const checked = selectedGroupIds.has(g.id);
+                      return (
+                        <label
+                          key={g.id}
+                          className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer transition-colors ${
+                            checked ? "bg-white" : "bg-slate-50/70 opacity-75"
+                          } hover:bg-[#E8F4FC]/60`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleGroupSelection(g.id)}
+                              className="w-4 h-4 rounded accent-[#0077BE] shrink-0 cursor-pointer"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-medium text-slate-900 truncate">
+                                {g.name}
+                                {g.woreda ? (
+                                  <span className="ml-1.5 text-[10px] font-normal text-slate-500">
+                                    ({g.woreda})
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="text-[10px] text-slate-500 truncate">
+                                {g.leaderName || (isAm ? "ሰብሳቢ የለውም" : "No leader")}
+                              </div>
+                            </div>
+                          </div>
+                          {g.hasRegisteredVenue && (
+                            <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
+                              ✓ GPS
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+
+                {selectedMissingLeaderCount > 0 && (
+                  <p className="text-[11px] text-[#B87D0B]">
                     {isAm
-                      ? "ማስጠንቀቂያ: ለዚህ ቤተሰብ ገና ንቁ ሰብሳቢ አልተመደበም።"
-                      : "Warning: this group has no active leader assigned."}
+                      ? `ማስጠንቀቂያ: ከተመረጡት ${selectedMissingLeaderCount} ቤተሰብ(ዎች) ንቁ ሰብሳቢ ስለሌላቸው ይታለፋሉ።`
+                      : `Note: ${selectedMissingLeaderCount} selected group(s) lack an active leader and will be skipped.`}
                   </p>
                 )}
               </div>
@@ -624,7 +844,11 @@ export function AdminMeetingsClientView({
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={
+                    submitting ||
+                    selectedGroupIds.size === 0 ||
+                    !isAdminAuthenticated
+                  }
                   className="h-10 px-5 rounded-lg bg-[#0077BE] hover:bg-[#005F99] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors disabled:opacity-50"
                 >
                   {submitting ? (
@@ -635,11 +859,11 @@ export function AdminMeetingsClientView({
                       <span>
                         {mode === "START_NOW"
                           ? isAm
-                            ? "ስብሰባ አስጀምር"
-                            : "Start Session"
+                            ? `ስብሰባ አስጀምር (${selectedGroupIds.size})`
+                            : `Start Session (${selectedGroupIds.size})`
                           : isAm
-                            ? "ስብሰባ መዝግብ"
-                            : "Create Meeting"}
+                            ? `ስብሰባ መዝግብ (${selectedGroupIds.size})`
+                            : `Create Meeting (${selectedGroupIds.size})`}
                       </span>
                     </>
                   )}
