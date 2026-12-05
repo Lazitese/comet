@@ -74,7 +74,7 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
       
       const opt = {
         margin:       [12, 12, 12, 12] as [number, number, number, number],
-        filename:     `COMET_Report_${report.group?.name || 'Document'}.pdf`,
+        filename:     `AkakiKality_WomensWing_Report_${report.group?.name || 'Document'}.pdf`,
         image:        { type: 'jpeg' as 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true },
         jsPDF:        { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const }
@@ -225,19 +225,19 @@ export function ReportDocumentClientView({ report }: ReportDocumentProps) {
       <div id="report-document-container" className="bg-white border border-slate-900/[0.08] rounded-xl p-5 sm:p-10 text-gs-text-primary print:border-none print:shadow-none print:p-0 space-y-8 font-sans [&_*]:print:!text-black [&_*]:print:!border-black/30 [&_*]:print:!bg-transparent">
         {/* Document Letterhead */}
         <div className="text-center space-y-2 border-b-2 border-gs-blue/30 pb-6">
-          <div className="w-20 h-20 mx-auto mb-2 rounded-2xl bg-white p-1 border border-gs-border/60 shadow-xs flex items-center justify-center">
+          <div className="w-20 h-20 mx-auto mb-2 rounded-full bg-white p-1 border border-gs-border/60 shadow-xs flex items-center justify-center overflow-hidden">
             <Image
               src="/images/govlogo.jpeg"
-              alt="Government Logo"
+              alt="Prosperity Party"
               width={76}
               height={76}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-cover rounded-full"
               priority
             />
           </div>
 
           <h1 className="text-xl sm:text-2xl font-black text-gs-blue font-benaiah tracking-tight">
-            የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ
+            የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ዘርፍ
           </h1>
           <h3 className="text-sm sm:text-base font-bold text-gs-blue-secondary font-benaiah tracking-wide">
             የቤተሰብ ሪፖርት ቢጋር

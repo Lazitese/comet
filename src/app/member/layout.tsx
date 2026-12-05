@@ -24,7 +24,7 @@ export default function MemberLayout({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-bold text-white font-mono tracking-tight text-sm">
-                comet MEMBER
+                Women&apos;s Wing MEMBER
               </span>
               <Badge
                 variant="outline"

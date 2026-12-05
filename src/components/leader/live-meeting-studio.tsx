@@ -41,6 +41,11 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { activeVerificationProvider } from "@/lib/verification/face-provider";
 import { formatTime, formatDateTime } from "@/lib/utils";
+import {
+  AmharicMicButton,
+  appendAmharicTranscript,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import { useRouter } from "next/navigation";
@@ -82,7 +87,7 @@ export function LiveMeetingStudio({
 
   // Meeting Completion & Minutes Modal
   const [showCompleteModal, setShowCompleteModal] = useState(false);
-  const [summary, setSummary] = useState(
+  const [summary, setSummary] = useState<string>(
     initialMeeting.meeting_summaries?.[0]?.summary ||
       "All active members attended. Discussed micro-savings targets and approved new budget allocation.",
   );
@@ -97,6 +102,16 @@ export function LiveMeetingStudio({
   const [newActionAssignee, setNewActionAssignee] = useState("");
   const [newActionDueDate, setNewActionDueDate] = useState("");
   const [isCompleting, setIsCompleting] = useState(false);
+  const {
+    activeField: voiceActiveField,
+    interimText: voiceInterimText,
+    toggleField: toggleVoiceField,
+    stop: stopVoice,
+  } = useAmharicVoiceInput();
+
+  useEffect(() => {
+    if (!showCompleteModal) stopVoice();
+  }, [showCompleteModal, stopVoice]);
 
   // 1. Fetch & Rotate Server Token
   const fetchNewToken = useCallback(async () => {
@@ -599,13 +614,36 @@ export function LiveMeetingStudio({
               </button>
             </div>
 
-            <form onSubmit={handleCompleteMeeting} className="space-y-4">
+            <form
+              onSubmit={(e) => {
+                stopVoice();
+                return handleCompleteMeeting(e);
+              }}
+              className="space-y-4"
+            >
               {/* Summary Textarea */}
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
-                  Meeting Minutes / Summary *{" "}
-                  <span className="text-emerald-400">(Required)</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-xs font-semibold text-slate-300">
+                    Meeting Minutes / Summary *{" "}
+                    <span className="text-emerald-400">(Required)</span>
+                  </label>
+                  <AmharicMicButton
+                    isListening={voiceActiveField === "summary"}
+                    onToggle={() =>
+                      toggleVoiceField("summary", (chunk) =>
+                        setSummary((prev) =>
+                          appendAmharicTranscript(prev, chunk),
+                        ),
+                      )
+                    }
+                  />
+                </div>
+                {voiceActiveField === "summary" && voiceInterimText && (
+                  <p className="text-[11px] text-sky-300 mb-1 truncate">
+                    በመጻፍ ላይ: {voiceInterimText}
+                  </p>
+                )}
                 <textarea
                   className="w-full rounded-xl border border-slate-700/80 bg-slate-900/60 p-3 text-xs text-slate-100 placeholder:text-slate-500 h-24 focus-visible:ring-2 focus-visible:ring-emerald-500"
                   placeholder="Record summary of discussions, group updates, and savings reviews..."
@@ -617,9 +655,26 @@ export function LiveMeetingStudio({
 
               {/* Decisions List */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-300 block">
-                  Recorded Decisions ({decisions.length})
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-300">
+                    Recorded Decisions ({decisions.length})
+                  </label>
+                  <AmharicMicButton
+                    isListening={voiceActiveField === "newDecision"}
+                    onToggle={() =>
+                      toggleVoiceField("newDecision", (chunk) =>
+                        setNewDecision((prev) =>
+                          appendAmharicTranscript(prev, chunk),
+                        ),
+                      )
+                    }
+                  />
+                </div>
+                {voiceActiveField === "newDecision" && voiceInterimText && (
+                  <p className="text-[11px] text-sky-300 truncate">
+                    በመጻፍ ላይ: {voiceInterimText}
+                  </p>
+                )}
                 <div className="space-y-1.5">
                   {decisions.map((dec, idx) => (
                     <div

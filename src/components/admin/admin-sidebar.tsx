@@ -175,8 +175,8 @@ export function AdminSidebar({
 
   const brandSubtitle =
     language === "AM"
-      ? "አቃቂ ቃሊቲ · ዋና አስተዳዳሪ"
-      : "Akaki Kality · Super Admin";
+      ? "ብልፅግና · ክ/ከተማ የሴቶች ክንፍ ዘርፍ"
+      : "Prosperity · Sub-City Women's Sector";
 
   return (
     <>
@@ -199,24 +199,26 @@ export function AdminSidebar({
               className="flex items-center gap-2.5 min-w-0 overflow-hidden"
               title={
                 language === "AM"
-                  ? "ኮሜት — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ"
-                  : "COMET — Akaki Kality Women's Wing"
+                  ? "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ዘርፍ"
+                  : "Prosperity Party Akaki Kality Sub-City Women's Wing Sector"
               }
             >
-              <div className="w-9 h-9 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-full bg-white p-0.5 ring-1 ring-white/30 shrink-0 flex items-center justify-center overflow-hidden">
                 <Image
-                  src="/images/comet-logo.png"
-                  alt="COMET Logo"
-                  width={32}
-                  height={32}
-                  className="w-full h-full object-contain"
+                  src="/images/govlogo.jpeg"
+                  alt="Prosperity Party"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-cover rounded-full"
                   priority
                 />
               </div>
               {!collapsed && (
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-white tracking-tight leading-none truncate">
-                    COMET Admin
+                  <div className="text-[13px] font-medium text-white tracking-tight leading-none truncate">
+                    {language === "AM"
+                      ? "አቃቂ ቃሊቲ የሴቶች ክንፍ"
+                      : "Akaki Kality Women's Wing"}
                   </div>
                   <div className="text-[11px] text-sky-100/80 mt-1 leading-tight line-clamp-1">
                     {brandSubtitle}
@@ -295,18 +297,20 @@ export function AdminSidebar({
                 onClick={onCloseMobile}
                 className="flex items-center gap-2.5 min-w-0"
               >
-                <div className="w-9 h-9 rounded-lg bg-white p-1.5 shrink-0 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full bg-white p-0.5 ring-1 ring-white/30 shrink-0 flex items-center justify-center overflow-hidden">
                   <Image
-                    src="/images/comet-logo.png"
-                    alt="COMET Logo"
-                    width={32}
-                    height={32}
-                    className="w-full h-full object-contain"
+                    src="/images/govlogo.jpeg"
+                    alt="Prosperity Party"
+                    width={36}
+                    height={36}
+                    className="w-full h-full object-cover rounded-full"
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-white tracking-tight leading-none truncate">
-                    COMET Admin
+                  <div className="text-[13px] font-medium text-white tracking-tight leading-none truncate">
+                    {language === "AM"
+                      ? "አቃቂ ቃሊቲ የሴቶች ክንፍ"
+                      : "Akaki Kality Women's Wing"}
                   </div>
                   <div className="text-[11px] text-sky-100/80 mt-1 leading-tight truncate">
                     {brandSubtitle}
@@ -314,23 +318,14 @@ export function AdminSidebar({
                 </div>
               </Link>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="w-7 h-7 rounded-full bg-white overflow-hidden ring-1 ring-white/30">
-                  <img
-                    src="/images/govlogo.jpeg"
-                    alt="Prosperity Party"
-                    className="w-full h-full object-cover rounded-full"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={onCloseMobile}
-                  aria-label={language === "AM" ? "ምናሌ ዝጋ" : "Close menu"}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X size={16} weight="bold" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label={language === "AM" ? "ምናሌ ዝጋ" : "Close menu"}
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <X size={16} weight="bold" />
+              </button>
             </div>
 
             <nav className="p-3 space-y-4 flex-1 overflow-y-auto">

@@ -6,9 +6,9 @@ import { LanguageProvider } from "@/contexts/language-context";
 import { ResponsiveDX } from "responsive-dx";
 
 export const metadata: Metadata = {
-  title: "COMET — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ",
+  title: "አቃቂ ቃሊቲ ክ/ከተማ የሴቶች ክንፍ — የብልጽግና ፓርቲ አስተዳደር ፖርታል",
   description:
-    "COMET (Coordination & Meeting Execution Technology) — የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ Operational Command Center.",
+    "Akaki Kality Sub-City Prosperity Party Women's Wing Sector — Official Meeting Coordination, Attendance Verification & Reporting Portal.",
 };
 
 export default function RootLayout({

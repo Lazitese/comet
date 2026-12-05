@@ -25,7 +25,7 @@ export default function LeaderLayout({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-white font-mono tracking-tight text-sm">
-                  comet LEADER
+                  Women&apos;s Wing LEADER
                 </span>
                 <Badge
                   variant="warning"

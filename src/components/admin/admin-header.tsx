@@ -51,7 +51,7 @@ export function AdminHeader({
     fullName: string;
     role: string;
   }>({
-    email: "admin@comet.et",
+    email: "admin@akaki-women.et",
     fullName: "System Administrator",
     role: "SUPER_ADMIN",
   });
@@ -95,7 +95,7 @@ export function AdminHeader({
             .single();
 
           setUserProfile({
-            email: authData.user.email || "admin@comet.et",
+            email: authData.user.email || "admin@akaki-women.et",
             fullName: prof?.full_name || "System Administrator",
             role: prof?.role || "SUPER_ADMIN",
           });

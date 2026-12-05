@@ -397,19 +397,19 @@ export function FamilyDetailClientView({
 
         {/* Institutional Title & Emblem */}
         <div className="flex items-center gap-4 border-b border-gs-border/60 pb-5">
-          <div className="w-16 h-16 rounded-2xl bg-white p-1 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-white p-0.5 border border-gs-border/80 shrink-0 shadow-xs flex items-center justify-center overflow-hidden">
             <Image
-              src="/images/comet-logo.png"
-              alt="COMET Logo"
-              width={60}
-              height={60}
-              className="w-full h-full object-contain"
+              src="/images/govlogo.jpeg"
+              alt="Prosperity Party"
+              width={64}
+              height={64}
+              className="w-full h-full object-cover rounded-full"
               priority
             />
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-gs-blue font-benaiah tracking-tight">
-              በአዲስ አበባ ብልፅግና ፓርቲ ሴቶች ክንፍ የአቃ/ቃ ክ/ከተማ ቅ/ፅ/ቤት
+              በአዲስ አበባ ብልፅግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ዘርፍ
             </h2>
             <p className="text-sm font-semibold text-gs-text-primary mt-0.5">
               ቤተሰብ ውይይት ተሳታፊዎች መረጃ
@@ -1207,7 +1207,7 @@ export function FamilyDetailClientView({
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(
-                        `comet New Password for ${leader.full_name}:\nPhone: ${resetSuccessData.phone}\nPassword: ${resetSuccessData.password}`,
+                        `Akaki Kality Women's Wing New Password for ${leader.full_name}:\nPhone: ${resetSuccessData.phone}\nPassword: ${resetSuccessData.password}`,
                       );
                       toast.success(
                         language === "AM"

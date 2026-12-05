@@ -631,7 +631,7 @@ export function FamiliesClientView({
                 </h3>
                 <p className="text-xs text-sky-100/85 mt-0.5">
                   {language === "AM"
-                    ? "ሰብሳቢው በ COMET መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
+                    ? "ሰብሳቢው በአቃቂ ቃሊቲ የሴቶች ክንፍ መተግበሪያ እንዲገቡ ይህንን መረጃ ያጋሩ።"
                     : "Share these login details with the family leader."}
                 </p>
               </div>
@@ -669,7 +669,7 @@ export function FamiliesClientView({
                 <button
                   type="button"
                   onClick={() => {
-                    const copyText = `COMET Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
+                    const copyText = `Akaki Kality Women's Wing Leader Login:\nPhone: ${createdCredentials.phone}\nPassword: ${createdCredentials.password}\nFamily: ${createdCredentials.fullName}`;
                     navigator.clipboard.writeText(copyText);
                     toast.success(
                       language === "AM"

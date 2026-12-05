@@ -5,15 +5,14 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  ClipboardText,
-  ChatTeardropText,
+  CalendarCheck,
+  ChartBar,
   Eye,
   EyeSlash,
   LockKey,
-  ShieldCheck,
-  SquaresFour,
+  MapPinLine,
+  Microphone,
   Translate,
-  UsersFour,
 } from "@phosphor-icons/react";
 import { useLanguage } from "@/contexts/language-context";
 
@@ -29,11 +28,12 @@ export default function LoginPage() {
 
   const t = {
     AM: {
-      title: "ኮሜት (COMET)",
-      subtitle: "የብልጽግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ",
-      tagline: "የዋና አስተዳዳሪ እና አስተባባሪዎች መቆጣጠሪያ ፖርታል",
+      brand: "አቃቂ ቃሊቲ የሴቶች ክንፍ",
+      sector: "ብልፅግና ፓርቲ · ክ/ከተማ የሴቶች ክንፍ ዘርፍ",
+      heading: "የአስተዳዳሪ መግቢያ",
+      tagline: "የአስተዳደር መለያዎን ያስገቡ",
       idLabel: "ኢሜይል ወይም የተጠቃሚ ስም",
-      idPlaceholder: "admin@comet.et",
+      idPlaceholder: "admin@akaki-women.et",
       pwdLabel: "የይለፍ ቃል",
       forgotPwd: "የይለፍ ቃል ረስተዋል?",
       submit: "ወደ ፖርታል ግባ",
@@ -43,11 +43,12 @@ export default function LoginPage() {
       forgotNotice: "እባክዎ የስርዓት አስተዳዳሪውን ያነጋግሩ።",
     },
     EN: {
-      title: "COMET",
-      subtitle: "Akaki Kality Sub-City Women's Wing",
-      tagline: "Super Admin & Coordinator Command Portal",
+      brand: "Akaki Kality Women's Wing",
+      sector: "Prosperity Party · Sub-City Women's Wing Sector",
+      heading: "Admin sign in",
+      tagline: "Enter your administrator credentials",
       idLabel: "Email or ID",
-      idPlaceholder: "admin@comet.et",
+      idPlaceholder: "admin@akaki-women.et",
       pwdLabel: "Password",
       forgotPwd: "Forgot password?",
       submit: "Sign in",
@@ -75,73 +76,69 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#005894] lg:bg-white flex flex-col lg:grid lg:grid-cols-2 font-sans">
-      {/* Left Form Column (Desktop) / Stacked Mobile Header + White Sheet */}
+      {/* Left Form Column (Desktop) / Compact Mobile Header + White Sheet */}
       <div className="flex flex-col flex-1 min-h-screen lg:justify-between lg:px-14 lg:py-8">
-        {/* Mobile Brand Royal Blue Header Band (< lg) */}
-        <div className="lg:hidden bg-[#005894] text-white px-5 pt-5 pb-9">
+        {/* Mobile Compact Royal Blue Header Band (< lg) */}
+        <div className="lg:hidden bg-[#005894] text-white px-5 pt-4 pb-6">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-white p-0.5 ring-1 ring-white/30 flex items-center justify-center shrink-0 overflow-hidden">
                 <Image
-                  src="/images/comet-logo.png"
-                  alt="COMET"
-                  width={28}
-                  height={28}
-                  className="w-full h-full object-contain"
+                  src="/images/govlogo.jpeg"
+                  alt="Prosperity Party"
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-cover rounded-full"
                   priority
                 />
               </div>
-              <div className="leading-tight">
-                <span className="block text-base font-medium font-heading">
-                  COMET Admin
-                </span>
-                <span className="block text-[11px] text-sky-100/80">
-                  {isAm ? "ዋና አስተዳዳሪ ፖርታል" : "Super Admin Console"}
-                </span>
-              </div>
+              <span className="text-sm font-medium text-white font-heading truncate">
+                {t.brand}
+              </span>
             </div>
 
             <button
               type="button"
               onClick={() => setLanguage(isAm ? "EN" : "AM")}
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-white/20 bg-white/10 text-xs font-medium text-white hover:bg-white/15 transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-white/20 bg-white/10 text-xs font-medium text-white hover:bg-white/15 transition-colors shrink-0"
             >
               <Translate size={14} weight="bold" />
               <span>{isAm ? "EN" : "አማ"}</span>
             </button>
           </div>
 
-          <div className="mt-6 space-y-2">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0086D1] border border-white/15 text-[11px] text-sky-50">
-              <span>{t.subtitle}</span>
-            </div>
-            <h1 className="text-[22px] font-medium leading-snug text-white font-heading">
-              {t.title}
-            </h1>
-            <p className="text-xs text-sky-100/85 leading-relaxed">{t.tagline}</p>
-          </div>
+          <h1 className="mt-4 text-xl font-medium leading-snug text-white font-heading">
+            {t.heading}
+          </h1>
         </div>
 
         {/* Desktop Minimal Top Bar */}
         <header className="hidden lg:flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Image
-              src="/images/comet-logo.png"
-              alt="COMET Logo"
-              width={28}
-              height={28}
-              className="w-7 h-7 object-contain"
-              priority
-            />
-            <span className="text-[19px] font-medium tracking-tight text-slate-900 font-heading">
-              COMET Admin
-            </span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full border border-slate-200 bg-white p-0.5 overflow-hidden shrink-0">
+              <Image
+                src="/images/govlogo.jpeg"
+                alt="Prosperity Party"
+                width={32}
+                height={32}
+                className="w-full h-full object-cover rounded-full"
+                priority
+              />
+            </div>
+            <div className="min-w-0 leading-tight">
+              <span className="block text-[15px] font-medium tracking-tight text-slate-900 font-heading truncate">
+                {t.brand}
+              </span>
+              <span className="block text-[11px] text-slate-500 truncate">
+                {t.sector}
+              </span>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={() => setLanguage(isAm ? "EN" : "AM")}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-900/10 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-900/10 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors shrink-0"
           >
             <Translate size={14} weight="bold" className="text-[#0077BE]" />
             <span>{isAm ? "EN" : "አማ"}</span>
@@ -149,22 +146,13 @@ export default function LoginPage() {
         </header>
 
         {/* Form Card Surface */}
-        <div className="flex-1 bg-white rounded-t-[24px] lg:rounded-none -mt-4 lg:mt-0 px-5 pt-6 pb-6 sm:px-10 lg:p-0 flex flex-col justify-between lg:justify-center shadow-[0_-8px_24px_rgba(0,88,148,0.16)] lg:shadow-none">
+        <div className="flex-1 bg-white rounded-t-[24px] lg:rounded-none -mt-3 lg:mt-0 px-5 pt-6 pb-6 sm:px-10 lg:p-0 flex flex-col justify-between lg:justify-center shadow-[0_-8px_24px_rgba(0,88,148,0.16)] lg:shadow-none">
           <main className="w-full max-w-[360px] mx-auto lg:my-auto lg:py-8">
             <div className="hidden lg:block space-y-1.5">
               <h1 className="text-[26px] font-medium tracking-tight text-slate-900 font-heading">
-                {t.title}
+                {t.heading}
               </h1>
               <p className="text-sm text-slate-500">{t.tagline}</p>
-            </div>
-
-            <div className="lg:hidden flex items-center justify-between pb-3 mb-4 border-b border-slate-900/[0.06]">
-              <span className="text-sm font-medium text-slate-900">
-                {isAm ? "የአስተዳዳሪ መግቢያ" : "Administrator credentials"}
-              </span>
-              <span className="text-[11px] font-medium text-[#005F99] bg-[#E8F4FC] px-2 py-0.5 rounded">
-                {isAm ? "ክ/ከተማ" : "Sub-City"}
-              </span>
             </div>
 
             <form onSubmit={handleLogin} className="lg:mt-7 space-y-4">
@@ -235,105 +223,133 @@ export default function LoginPage() {
           </main>
 
           <footer className="text-center text-xs text-slate-400 pt-6 lg:hidden">
-            {t.subtitle}
+            {t.sector}
           </footer>
         </div>
 
         <footer className="hidden lg:block text-center text-xs text-slate-400 pt-4">
-          {t.subtitle}
+          {t.sector}
         </footer>
       </div>
 
-      {/* Right Solid Prosperity Royal Blue Command Showcase (Desktop lg+) */}
+      {/* Right Solid Prosperity Royal Blue Platform Overview Panel (Desktop lg+) */}
       <div className="hidden lg:flex p-4 pl-0">
         <div className="relative w-full h-full rounded-[20px] bg-[#005894] border border-[#004878] overflow-hidden flex flex-col justify-between p-10 xl:p-11 text-white select-none">
-          <div className="space-y-4 max-w-md">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0086D1] border border-white/15 text-xs font-medium text-sky-50">
-              <ShieldCheck size={14} weight="fill" className="text-[#F5C451]" />
-              <span>{t.subtitle}</span>
-            </span>
-            <h2 className="text-[28px] xl:text-[32px] font-medium tracking-tight leading-snug font-heading">
-              {isAm
-                ? "ሁሉንም የብልጽግና ቤተሰቦች እና የውይይት አጀንዳዎች በአንድ ማዕከል ይቆጣጠሩ"
-                : "Executive oversight for sub-city families, topics, and official reports"}
-            </h2>
-          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 320 320"
+            fill="none"
+            className="pointer-events-none absolute -right-16 -top-16 w-[280px] h-[280px] text-white/[0.09]"
+          >
+            <circle cx="160" cy="160" r="72" stroke="currentColor" strokeWidth="1" />
+            <circle cx="160" cy="160" r="110" stroke="currentColor" strokeWidth="1" />
+            <circle cx="160" cy="160" r="148" stroke="currentColor" strokeWidth="1" />
+          </svg>
 
-          {/* Executive Console Architecture Preview */}
-          <div className="bg-white text-slate-900 rounded-2xl border border-white/20 overflow-hidden shadow-[0_28px_60px_-12px_rgba(0,42,74,0.5)] mt-8">
-            <div className="flex min-h-[300px]">
-              <div className="w-[156px] bg-[#005894] text-white p-3.5 space-y-2 border-r border-white/15 shrink-0">
-                <div className="text-xs font-medium px-2 pb-2 border-b border-white/15">
-                  COMET Admin
-                </div>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-[#0086D1] text-xs font-medium">
-                  <SquaresFour size={13} weight="fill" />
-                  <span>Overview</span>
-                </div>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-sky-100/80">
-                  <UsersFour size={13} />
-                  <span>Families</span>
-                </div>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-sky-100/80">
-                  <ClipboardText size={13} />
-                  <span>Reports</span>
-                </div>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-sky-100/80">
-                  <ChatTeardropText size={13} />
-                  <span>Topics</span>
-                </div>
+          <div className="relative z-10 space-y-5 max-w-lg">
+            <div className="inline-flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white p-0.5 ring-1 ring-white/30 overflow-hidden shrink-0">
+                <Image
+                  src="/images/govlogo.jpeg"
+                  alt="Prosperity Party"
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-cover rounded-full"
+                  priority
+                />
               </div>
-
-              <div className="flex-1 bg-[#F5F8FC] p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-900">
-                    Sub-City Command Center
-                  </span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#E8F4FC] text-[#005F99]">
-                    Woreda 01 – 13
-                  </span>
+              <div className="leading-tight">
+                <div className="text-xs font-medium text-white">
+                  {isAm
+                    ? "ብልፅግና ፓርቲ · አቃቂ ቃሊቲ ክፍለ ከተማ"
+                    : "Prosperity Party · Akaki Kality Sub-City"}
                 </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="bg-white rounded-lg border border-slate-900/[0.08] p-3">
-                    <div className="text-[10px] text-slate-500">
-                      Topic Briefing Docs
-                    </div>
-                    <div className="text-sm font-medium text-[#0077BE] mt-0.5">
-                      PDF &amp; Word Ready
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-lg border border-slate-900/[0.08] p-3">
-                    <div className="text-[10px] text-slate-500">
-                      Live Attendance
-                    </div>
-                    <div className="text-sm font-medium text-emerald-700 mt-0.5 tabular-nums">
-                      QR + PIN + AI Proof
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg border border-slate-900/[0.08] p-3 space-y-2">
-                  <div className="text-[11px] font-medium text-slate-900">
-                    Recent Family Reports
-                  </div>
-                  <div className="divide-y divide-slate-100 text-[10px] text-slate-600">
-                    <div className="py-1.5 flex items-center justify-between">
-                      <span>Woreda 09 · Family Circle</span>
-                      <span className="text-emerald-700 font-medium">
-                        Submitted
-                      </span>
-                    </div>
-                    <div className="py-1.5 flex items-center justify-between">
-                      <span>Woreda 04 · Women&apos;s Wing</span>
-                      <span className="text-emerald-700 font-medium">
-                        Submitted
-                      </span>
-                    </div>
-                  </div>
+                <div className="text-[11px] text-[#FFE59A]">
+                  {isAm ? "የሴቶች ክንፍ ዘርፍ" : "Women's Wing Sector"}
                 </div>
               </div>
             </div>
+
+            <div className="space-y-2">
+              <h2 className="text-[28px] xl:text-[31px] font-medium tracking-tight leading-snug font-heading">
+                {isAm
+                  ? "ሁሉንም ቤተሰቦችና ስብሰባዎች በአንድ ማዕከል ይምሩ"
+                  : "Sub-city coordination built for verified impact"}
+              </h2>
+              <p className="text-sm text-sky-100/85 leading-relaxed">
+                {isAm
+                  ? "የብልፅግና ፓርቲ አቃቂ ቃሊቲ ክፍለ ከተማ የሴቶች ክንፍ ዘርፍ አጀንዳ፣ መገኘትና ሪፖርት መቆጣጠሪያ።"
+                  : "Designed for Akaki Kality Sub-City Women's Wing Sector to publish agendas and track authentic meetings."}
+              </p>
+            </div>
+          </div>
+
+          <div className="relative z-10 space-y-3 my-auto py-6">
+            {[
+              {
+                icon: CalendarCheck,
+                title: isAm
+                  ? "አጀንዳ፣ ሰነድና ስብሰባ ስርጭት"
+                  : "Agendas & Scheduled Sessions",
+                desc: isAm
+                  ? "ኦፊሴላዊ አጀንዳዎችን፣ ሰነዶችንና ቀጥታ ስብሰባዎችን ወደ ሁሉም ቤተሰቦች ያስተላልፉ።"
+                  : "Send discussion guides and scheduled meetings directly to Woreda family leaders.",
+              },
+              {
+                icon: MapPinLine,
+                title: isAm
+                  ? "የቦታ (GPS) እና የቆይታ ሰዓት ቁጥጥር"
+                  : "Venue Lock & Session Timers",
+                desc: isAm
+                  ? "የእያንዳንዱ ቤተሰብ ቋሚ ቦታ፣ የርቀት ፍተሻ እና ትክክለኛ የስብሰባ ቆይታ ይመዘገባሉ።"
+                  : "Verify start and submission coordinates against each family's approved venue.",
+              },
+              {
+                icon: Microphone,
+                title: isAm
+                  ? "የፊት ቆጠራ እና የአማርኛ ድምፅ ሪፖርት"
+                  : "Headcount Proof & Voice Reports",
+                desc: isAm
+                  ? "የቀጥታ ካሜራ የተሳታፊዎች ቆጠራ እና በአማርኛ ድምፅ ወደ ጽሑፍ የተቀነባበሩ ሪፖርቶች።"
+                  : "Inspect AI camera turnout checks paired with Amharic voice-dictated reports.",
+              },
+              {
+                icon: ChartBar,
+                title: isAm
+                  ? "ወቅታዊ የወረዳና ክ/ከተማ ትንተና"
+                  : "Woreda 01 – 13 Live Analytics",
+                desc: isAm
+                  ? "የተፈረሙ PDF ሪፖርቶችን፣ የመገኘት ምጣኔንና የኦዲት መረጃን በአንድ ቦታ ይመልከቱ።"
+                  : "Track family compliance, audit trails, and printable official PDF briefs.",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-3.5 rounded-xl bg-white/[0.07] border border-white/[0.12] px-4 py-3"
+                >
+                  <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/15 flex items-center justify-center shrink-0 mt-0.5 text-[#FFE59A]">
+                    <Icon size={18} weight="fill" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-medium text-white font-heading">
+                      {item.title}
+                    </div>
+                    <p className="text-xs text-sky-100/80 mt-0.5 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="relative z-10 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-sky-100/80">
+            <span>
+              {isAm ? "ወረዳ 01 – 13 · አቃቂ ቃሊቲ" : "Woreda 01 – 13 · Akaki Kality"}
+            </span>
+            <span>{isAm ? "የሴቶች ክንፍ ዘርፍ" : "Women's Wing Sector"}</span>
           </div>
         </div>
       </div>

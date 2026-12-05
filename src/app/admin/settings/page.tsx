@@ -58,7 +58,7 @@ export default function AdminSettingsPage() {
                     </label>
                     <input
                       type="text"
-                      defaultValue="COMET Logo"
+                      defaultValue="Akaki Kality Sub-City Women's Wing Sector"
                       className="w-full h-9 px-3 rounded-lg bg-gs-elevated border border-gs-border text-sm text-gs-text-primary focus:border-gs-blue outline-none"
                       readOnly
                     />
