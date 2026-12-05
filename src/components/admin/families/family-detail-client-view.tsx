@@ -39,6 +39,10 @@ import { LocationChangeRequestsCard } from "@/components/admin/families/location
 import type { PendingLocationChangeRequest } from "@/lib/location-requests";
 import { deleteReportAction } from "@/actions/reports";
 import { formatEthiopianDate } from "@/lib/ethiopian-date";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 import { toast } from "sonner";
 
 interface MemberItem {
@@ -148,11 +152,47 @@ export function FamilyDetailClientView({
 
   const memberCount = members.length;
   const isTargetSize = memberCount >= 11 && memberCount <= 35;
-
+  const {
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+    stop: stopVoice,
+  } = useAmharicVoiceInput();
 
   const handleUpdateFamily = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editName.trim()) {
+    const finalEditName = resolveVoiceValue("editFamilyName", editName).trim();
+    const finalEditUnionName = resolveVoiceValue(
+      "editFamilyUnionName",
+      editUnionName
+    ).trim();
+    const finalEditWoreda = resolveVoiceValue(
+      "editFamilyWoreda",
+      editWoreda
+    ).trim();
+    const finalEditSubcity = resolveVoiceValue(
+      "editFamilySubcity",
+      editSubcity
+    ).trim();
+    const finalEditFamilyType = resolveVoiceValue(
+      "editFamilyType",
+      editFamilyType
+    ).trim();
+    const finalEditMeetingDay = resolveVoiceValue(
+      "editFamilyMeetingDay",
+      editMeetingDay
+    ).trim();
+    const finalEditMeetingTime = resolveVoiceValue(
+      "editFamilyMeetingTime",
+      editMeetingTime
+    ).trim();
+    const finalEditMeetingPlace = resolveVoiceValue(
+      "editFamilyMeetingPlace",
+      editMeetingPlace
+    ).trim();
+    stopVoice();
+
+    if (!finalEditName) {
       toast.error("የቤተሰብ ስም ያስፈልጋል (Family name required)");
       return;
     }
@@ -160,14 +200,14 @@ export function FamilyDetailClientView({
     try {
       const res = await updateFamilyAction({
         id: group.id,
-        name: editName,
-        unionName: editUnionName,
-        woreda: editWoreda,
-        subcity: editSubcity,
-        familyType: editFamilyType,
-        meetingDay: editMeetingDay,
-        meetingTime: editMeetingTime,
-        meetingPlace: editMeetingPlace,
+        name: finalEditName,
+        unionName: finalEditUnionName,
+        woreda: finalEditWoreda,
+        subcity: finalEditSubcity,
+        familyType: finalEditFamilyType,
+        meetingDay: finalEditMeetingDay,
+        meetingTime: finalEditMeetingTime,
+        meetingPlace: finalEditMeetingPlace,
       });
       if (res.success) {
         toast.success("የቤተሰብ መረጃ በተሳካ ሁኔታ ተሻሽሏል! (Family updated)");
@@ -265,7 +305,31 @@ export function FamilyDetailClientView({
 
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim()) {
+    const finalFullName = resolveVoiceValue("memberFullName", fullName).trim();
+    const finalGrandfatherName = resolveVoiceValue(
+      "memberGrandfatherName",
+      newGrandfatherName
+    ).trim();
+    const finalEthnicity = resolveVoiceValue(
+      "memberEthnicity",
+      newEthnicity
+    ).trim();
+    const finalWoreda = resolveVoiceValue("memberWoreda", woreda).trim();
+    const finalEducationLevel = resolveVoiceValue(
+      "memberEducationLevel",
+      newEducationLevel
+    ).trim();
+    const finalEducationType = resolveVoiceValue(
+      "memberEducationType",
+      newEducationType
+    ).trim();
+    const finalMembershipLevel = resolveVoiceValue(
+      "memberMembershipLevel",
+      newMembershipLevel
+    ).trim();
+    stopVoice();
+
+    if (!finalFullName) {
       toast.error(
         language === "AM" ? "እባክዎ የአባል ስም ያስገቡ" : "Member name is required",
       );
@@ -276,17 +340,17 @@ export function FamilyDetailClientView({
     try {
       const res = await addMemberToFamilyAction({
         groupId: group.id,
-        fullName,
-        grandfatherName: newGrandfatherName || undefined,
+        fullName: finalFullName,
+        grandfatherName: finalGrandfatherName || undefined,
         phone: phone || undefined,
-        woreda,
+        woreda: finalWoreda,
         gender,
         age: typeof newAge === "number" ? newAge : undefined,
-        ethnicity: newEthnicity || undefined,
-        educationLevel: newEducationLevel || undefined,
-        educationType: newEducationType || undefined,
+        ethnicity: finalEthnicity || undefined,
+        educationLevel: finalEducationLevel || undefined,
+        educationType: finalEducationType || undefined,
         membershipYear: newMembershipYear || undefined,
-        membershipLevel: newMembershipLevel || undefined,
+        membershipLevel: finalMembershipLevel || undefined,
         roleInFamily: newRoleInFamily,
         monthlyFee: typeof newMonthlyFee === "number" ? newMonthlyFee : undefined,
         isLeader: isLeader || newRoleInFamily === "ሰብሳቢ" || newRoleInFamily === "የቤተሰብ ሰባሳቢ",
@@ -902,7 +966,11 @@ export function FamilyDetailClientView({
                   : "Add Member to Family"}
               </h2>
               <button
-                onClick={() => setIsAddModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  setIsAddModalOpen(false);
+                }}
                 className="text-gs-text-tertiary hover:text-gs-text-primary p-1 rounded-md"
               >
                 <X size={18} />
@@ -913,28 +981,38 @@ export function FamilyDetailClientView({
               {/* Full Name & Grandfather Name */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "ሙሉ ስም" : "Full Name"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "ሙሉ ስም" : "Full Name"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberFullName", setFullName, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberFullName",
+                      fullName,
+                      setFullName,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder={language === "AM" ? "ስም ከአባት" : "First & Father name"}
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "የአያት ስም" : "Grandfather Name"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "የአያት ስም" : "Grandfather Name"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberGrandfatherName", setNewGrandfatherName, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={newGrandfatherName}
-                    onChange={(e) => setNewGrandfatherName(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberGrandfatherName",
+                      newGrandfatherName,
+                      setNewGrandfatherName,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder={language === "AM" ? "የአያት ስም" : "Grandfather name"}
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
               </div>
@@ -1027,27 +1105,37 @@ export function FamilyDetailClientView({
               {/* Ethnicity & Woreda */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "ብሄር" : "Ethnicity"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "ብሄር" : "Ethnicity"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberEthnicity", setNewEthnicity, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={newEthnicity}
-                    onChange={(e) => setNewEthnicity(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberEthnicity",
+                      newEthnicity,
+                      setNewEthnicity,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder="አማራ፣ ኦሮሞ፣ ጉራጌ..."
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "ወረዳ" : "Woreda"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "ወረዳ" : "Woreda"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberWoreda", setWoreda, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={woreda}
-                    onChange={(e) => setWoreda(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberWoreda",
+                      woreda,
+                      setWoreda,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder="ወረዳ 06"
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
               </div>
@@ -1055,27 +1143,37 @@ export function FamilyDetailClientView({
               {/* Education Level & Type */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "የትምህርት ደረጃ" : "Education Level"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "የትምህርት ደረጃ" : "Education Level"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberEducationLevel", setNewEducationLevel, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={newEducationLevel}
-                    onChange={(e) => setNewEducationLevel(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberEducationLevel",
+                      newEducationLevel,
+                      setNewEducationLevel,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder="8፣ 10፣ 12፣ ዲፕሎማ..."
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "የትምህርት ዓይነት" : "Education Type"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "የትምህርት ዓይነት" : "Education Type"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberEducationType", setNewEducationType, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={newEducationType}
-                    onChange={(e) => setNewEducationType(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberEducationType",
+                      newEducationType,
+                      setNewEducationType,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder="ቀለም፣ ሙያ..."
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
               </div>
@@ -1095,15 +1193,20 @@ export function FamilyDetailClientView({
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gs-text-secondary mb-1">
-                    {language === "AM" ? "የአባልነት ደረጃ" : "Membership Level"}
-                  </label>
+                  <VoiceFieldLabel
+                    label={language === "AM" ? "የአባልነት ደረጃ" : "Membership Level"}
+                    labelClassName="block font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("memberMembershipLevel", setNewMembershipLevel, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={newMembershipLevel}
-                    onChange={(e) => setNewMembershipLevel(e.target.value)}
+                    {...voiceFieldProps(
+                      "memberMembershipLevel",
+                      newMembershipLevel,
+                      setNewMembershipLevel,
+                      "w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
+                    )}
                     placeholder="ሙሉ አባል፣ መካከለኛ..."
-                    className="w-full h-9 px-3 text-xs bg-gs-bg text-gs-text-primary rounded-md border border-gs-border focus:border-gs-blue/40 outline-none"
                   />
                 </div>
               </div>
@@ -1125,7 +1228,10 @@ export function FamilyDetailClientView({
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-gs-border/60">
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setIsAddModalOpen(false);
+                  }}
                   className="px-4 py-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-text-primary rounded-md"
                 >
                   {language === "AM" ? "ሰርዝ" : "Cancel"}
@@ -1327,7 +1433,11 @@ export function FamilyDetailClientView({
                 </p>
               </div>
               <button
-                onClick={() => setIsEditModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  setIsEditModalOpen(false);
+                }}
                 className="p-1.5 rounded-lg hover:bg-gs-bg text-gs-text-tertiary hover:text-gs-text-primary"
               >
                 <X size={18} />
@@ -1336,99 +1446,139 @@ export function FamilyDetailClientView({
 
             <form onSubmit={handleUpdateFamily} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               <div>
-                <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                  የቤተሰብ ስም (Family Name) *
-                </label>
+                <VoiceFieldLabel
+                  label="የቤተሰብ ስም (Family Name) *"
+                  labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                  {...voiceLabelProps("editFamilyName", setEditName, isUpdatingFamily)}
+                />
                 <input
                   type="text"
                   required
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  {...voiceFieldProps(
+                    "editFamilyName",
+                    editName,
+                    setEditName,
+                    "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  )}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                  የህብረት ስም (Union Name)
-                </label>
+                <VoiceFieldLabel
+                  label="የህብረት ስም (Union Name)"
+                  labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                  {...voiceLabelProps("editFamilyUnionName", setEditUnionName, isUpdatingFamily)}
+                />
                 <input
                   type="text"
-                  value={editUnionName}
-                  onChange={(e) => setEditUnionName(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  {...voiceFieldProps(
+                    "editFamilyUnionName",
+                    editUnionName,
+                    setEditUnionName,
+                    "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  )}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                    ክፍለ ከተማ (Sub-city)
-                  </label>
+                  <VoiceFieldLabel
+                    label="ክፍለ ከተማ (Sub-city)"
+                    labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("editFamilySubcity", setEditSubcity, isUpdatingFamily)}
+                  />
                   <input
                     type="text"
-                    value={editSubcity}
-                    onChange={(e) => setEditSubcity(e.target.value)}
-                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    {...voiceFieldProps(
+                      "editFamilySubcity",
+                      editSubcity,
+                      setEditSubcity,
+                      "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    )}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                    ወረዳ (Woreda)
-                  </label>
+                  <VoiceFieldLabel
+                    label="ወረዳ (Woreda)"
+                    labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("editFamilyWoreda", setEditWoreda, isUpdatingFamily)}
+                  />
                   <input
                     type="text"
-                    value={editWoreda}
-                    onChange={(e) => setEditWoreda(e.target.value)}
-                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    {...voiceFieldProps(
+                      "editFamilyWoreda",
+                      editWoreda,
+                      setEditWoreda,
+                      "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    )}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                  የቤተሰብ ዓይነት (Social Base Type)
-                </label>
+                <VoiceFieldLabel
+                  label="የቤተሰብ ዓይነት (Social Base Type)"
+                  labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                  {...voiceLabelProps("editFamilyType", setEditFamilyType, isUpdatingFamily)}
+                />
                 <input
                   type="text"
-                  value={editFamilyType}
-                  onChange={(e) => setEditFamilyType(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  {...voiceFieldProps(
+                    "editFamilyType",
+                    editFamilyType,
+                    setEditFamilyType,
+                    "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                  )}
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                    የስብሰባ ዕለት
-                  </label>
+                  <VoiceFieldLabel
+                    label="የስብሰባ ዕለት"
+                    labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("editFamilyMeetingDay", setEditMeetingDay, isUpdatingFamily)}
+                  />
                   <input
                     type="text"
-                    value={editMeetingDay}
-                    onChange={(e) => setEditMeetingDay(e.target.value)}
-                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    {...voiceFieldProps(
+                      "editFamilyMeetingDay",
+                      editMeetingDay,
+                      setEditMeetingDay,
+                      "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    )}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                    ሰዓት
-                  </label>
+                  <VoiceFieldLabel
+                    label="ሰዓት"
+                    labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("editFamilyMeetingTime", setEditMeetingTime, isUpdatingFamily)}
+                  />
                   <input
                     type="text"
-                    value={editMeetingTime}
-                    onChange={(e) => setEditMeetingTime(e.target.value)}
-                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    {...voiceFieldProps(
+                      "editFamilyMeetingTime",
+                      editMeetingTime,
+                      setEditMeetingTime,
+                      "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    )}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gs-text-secondary mb-1">
-                    ቦታ
-                  </label>
+                  <VoiceFieldLabel
+                    label="ቦታ"
+                    labelClassName="block text-xs font-semibold text-gs-text-secondary"
+                    {...voiceLabelProps("editFamilyMeetingPlace", setEditMeetingPlace, isUpdatingFamily)}
+                  />
                   <input
                     type="text"
-                    value={editMeetingPlace}
-                    onChange={(e) => setEditMeetingPlace(e.target.value)}
-                    className="w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    {...voiceFieldProps(
+                      "editFamilyMeetingPlace",
+                      editMeetingPlace,
+                      setEditMeetingPlace,
+                      "w-full h-10 px-3 text-xs bg-gs-bg border border-gs-border rounded-lg text-gs-text-primary focus:outline-none focus:border-gs-blue"
+                    )}
                   />
                 </div>
               </div>
@@ -1436,7 +1586,10 @@ export function FamilyDetailClientView({
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-gs-border">
                 <button
                   type="button"
-                  onClick={() => setIsEditModalOpen(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setIsEditModalOpen(false);
+                  }}
                   className="px-4 py-2 text-xs font-semibold text-gs-text-secondary hover:text-gs-text-primary"
                 >
                   ይቅር (Cancel)

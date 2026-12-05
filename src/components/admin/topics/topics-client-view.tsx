@@ -30,6 +30,10 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 import { formatEthiopianYear } from "@/lib/ethiopian-date";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface TopicItem {
   id: string;
@@ -69,6 +73,12 @@ export function TopicsClientView({
     () => `${formatEthiopianYear(new Date(), "am")} - ዙር 1`,
   );
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const {
+    stop: stopVoice,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  } = useAmharicVoiceInput();
 
   const filteredTopics = topics.filter(
     (top) =>
@@ -79,7 +89,12 @@ export function TopicsClientView({
 
   const handleCreateTopic = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) {
+    const finalTitle = resolveVoiceValue("topicTitle", title);
+    const finalRoundName = resolveVoiceValue("topicRound", roundName);
+    const finalDescription = resolveVoiceValue("topicDesc", description);
+    stopVoice();
+
+    if (!finalTitle.trim()) {
       toast.error(
         language === "AM"
           ? "እባክዎ የመወያያ አጀንዳ ርዕስ ያስገቡ"
@@ -102,9 +117,9 @@ export function TopicsClientView({
       }
 
       const res = await createTopicAction({
-        title,
-        description: description || undefined,
-        roundName,
+        title: finalTitle,
+        description: finalDescription || undefined,
+        roundName: finalRoundName,
         ...docMeta,
       });
 
@@ -323,20 +338,20 @@ export function TopicsClientView({
                     )}
 
                     {/* Briefing Document Pill / Quick Attach */}
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 min-w-0">
                       {item.document_url ? (
                         <a
                           href={item.document_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E8F4FC] border border-[#0077BE]/15 text-xs font-medium text-[#0077BE] hover:bg-[#D6ECFA] transition-colors max-w-full"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E8F4FC] border border-[#0077BE]/15 text-xs font-medium text-[#0077BE] hover:bg-[#D6ECFA] transition-colors max-w-full min-w-0"
                         >
                           <Paperclip
                             size={13}
                             weight="bold"
                             className="shrink-0"
                           />
-                          <span className="truncate max-w-[200px]">
+                          <span className="truncate min-w-0 flex-1">
                             {item.document_name ||
                               (language === "AM"
                                 ? "የውይይት ሰነድ"
@@ -443,7 +458,11 @@ export function TopicsClientView({
                 {t("topic.new_title")}
               </h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  setIsModalOpen(false);
+                }}
                 className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
               >
                 <X size={16} weight="bold" />
@@ -455,50 +474,65 @@ export function TopicsClientView({
               className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4"
             >
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  {t("topic.title_label")}
-                </label>
+                <VoiceFieldLabel
+                  label={t("topic.title_label")}
+                  labelClassName="block text-xs font-medium text-slate-600"
+                  {...voiceLabelProps("topicTitle", setTitle, isSubmitting)}
+                />
                 <input
                   type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  {...voiceFieldProps(
+                    "topicTitle",
+                    title,
+                    setTitle,
+                    "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                  )}
                   placeholder={
                     language === "AM"
                       ? "ምሳሌ፡ የሴቶች ሁለንተናዊ ተጠቃሚነት እና የኢኮኖሚ አቅም ግንባታ ውይይት"
                       : "e.g. Women economic capacity building and savings circle review"
                   }
-                  className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  {t("topic.round")}
-                </label>
+                <VoiceFieldLabel
+                  label={t("topic.round")}
+                  labelClassName="block text-xs font-medium text-slate-600"
+                  {...voiceLabelProps("topicRound", setRoundName, isSubmitting)}
+                />
                 <input
                   type="text"
-                  value={roundName}
-                  onChange={(e) => setRoundName(e.target.value)}
+                  {...voiceFieldProps(
+                    "topicRound",
+                    roundName,
+                    setRoundName,
+                    "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                  )}
                   placeholder={`${formatEthiopianYear(new Date(), "am")} - ዙር 1`}
-                  className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  {t("topic.desc_label")}
-                </label>
+                <VoiceFieldLabel
+                  label={t("topic.desc_label")}
+                  labelClassName="block text-xs font-medium text-slate-600"
+                  {...voiceLabelProps("topicDesc", setDescription, isSubmitting)}
+                />
                 <textarea
                   rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  {...voiceFieldProps(
+                    "topicDesc",
+                    description,
+                    setDescription,
+                    "w-full p-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none resize-none"
+                  )}
                   placeholder={
                     language === "AM"
                       ? "የውይይቱ ዋና ዋና ነጥቦች እና ለሰብሳቢዎች የሚሰጡ መመሪያዎች..."
                       : "Optional discussion prompt or guidelines for family discussion leaders..."
                   }
-                  className="w-full p-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none resize-none"
                 />
               </div>
 
@@ -567,7 +601,10 @@ export function TopicsClientView({
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-900/[0.06]">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setIsModalOpen(false);
+                  }}
                   className="px-4 h-10 text-xs font-medium text-slate-600 hover:bg-[#F5F8FC] rounded-lg transition-colors"
                 >
                   {language === "AM" ? "ሰርዝ" : "Cancel"}

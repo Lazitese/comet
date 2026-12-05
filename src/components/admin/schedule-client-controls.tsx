@@ -8,6 +8,10 @@ import { createScheduleAction } from "@/actions/admin";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface ScheduleClientControlsProps {
   groups: { id: string; name: string }[];
@@ -38,14 +42,22 @@ export function ScheduleClientControls({
   );
   const [selectedDay, setSelectedDay] = useState("WEDNESDAY");
   const [meetingTime, setMeetingTime] = useState("16:30");
+  const {
+    stop: stopVoice,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  } = useAmharicVoiceInput();
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    const finalTitle = resolveVoiceValue("scheduleTitle", title);
+    stopVoice();
     setIsSubmitting(true);
     try {
       const res = await createScheduleAction({
         groupId,
-        title,
+        title: finalTitle,
         scheduleType,
         startDate,
         recurrenceRule: {
@@ -136,7 +148,10 @@ export function ScheduleClientControls({
                 Configure Schedule
               </h3>
               <button
-                onClick={() => setShowModal(false)}
+                onClick={() => {
+                  stopVoice();
+                  setShowModal(false);
+                }}
                 className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
               >
                 <X className="w-4 h-4" />
@@ -163,12 +178,17 @@ export function ScheduleClientControls({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gs-text-secondary block mb-1">
-                  Schedule Title *
-                </label>
+                <VoiceFieldLabel
+                  label="Schedule Title *"
+                  {...voiceLabelProps("scheduleTitle", setTitle, isSubmitting)}
+                />
                 <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  {...voiceFieldProps(
+                    "scheduleTitle",
+                    title,
+                    setTitle,
+                    "w-full",
+                  )}
                   placeholder="e.g. Weekly Review"
                   required
                 />

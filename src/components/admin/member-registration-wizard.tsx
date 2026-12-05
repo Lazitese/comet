@@ -19,6 +19,10 @@ import { activeVerificationProvider } from "@/lib/verification/face-provider";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/language-context";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface Group {
   id: string;
@@ -48,9 +52,18 @@ export function MemberRegistrationWizard({
   const [isCapturing, setIsCapturing] = useState(false);
   const [enrollmentComplete, setEnrollmentComplete] = useState(false);
   const [mockCaptureProgress, setMockCaptureProgress] = useState(0);
+  const {
+    stop: stopVoice,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  } = useAmharicVoiceInput();
 
   const handleNext = () => {
-    if (step === 1 && !fullName.trim()) {
+    const resolvedName = resolveVoiceValue("wizardFullName", fullName);
+    if (resolvedName !== fullName) setFullName(resolvedName);
+    stopVoice();
+    if (step === 1 && !resolvedName.trim()) {
       return toast.error("Full name is required");
     }
     if (step === 2 && !selectedGroupId) {
@@ -60,10 +73,12 @@ export function MemberRegistrationWizard({
   };
 
   const handleCreateMember = async () => {
+    const resolvedName = resolveVoiceValue("wizardFullName", fullName);
+    stopVoice();
     setIsSubmitting(true);
     try {
       const res = await createMemberAction({
-        fullName,
+        fullName: resolvedName,
         phone: phoneNumber,
         groupId: selectedGroupId,
         uniqueMemberId: uniqueMemberId.trim() || undefined,
@@ -231,14 +246,19 @@ export function MemberRegistrationWizard({
             </h2>
             <div className="space-y-5 max-w-lg">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-gs-text-secondary block">
-                  Full Name *
-                </label>
+                <VoiceFieldLabel
+                  label="Full Name *"
+                  labelClassName="text-[13px] font-medium text-gs-text-secondary"
+                  {...voiceLabelProps("wizardFullName", setFullName, isSubmitting)}
+                />
                 <Input
                   placeholder="e.g. Abebe Kebede"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="h-11 text-base bg-gs-bg border-gs-border focus:ring-gs-blue"
+                  {...voiceFieldProps(
+                    "wizardFullName",
+                    fullName,
+                    setFullName,
+                    "h-11 text-base bg-gs-bg border-gs-border focus:ring-gs-blue"
+                  )}
                   autoFocus
                 />
               </div>

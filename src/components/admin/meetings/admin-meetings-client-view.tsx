@@ -22,6 +22,10 @@ import { formatEthiopianDateTime } from "@/lib/ethiopian-date";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 import { createAdminMeetingAction } from "@/actions/meetings";
 import { formatDocBytes, uploadTopicDocToStorage } from "@/lib/topic-upload";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 export interface AdminMeetingRow {
   id: string;
@@ -107,6 +111,12 @@ export function AdminMeetingsClientView({
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const {
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+    stop: stopVoice,
+  } = useAmharicVoiceInput();
 
   useEffect(() => {
     if (searchParams.get("new") === "1") {
@@ -220,6 +230,7 @@ export function AdminMeetingsClientView({
   };
 
   const resetForm = () => {
+    stopVoice();
     setSelectedGroupIds(new Set(groups.map((g) => g.id)));
     setGroupFilter("");
     setWoredaFilter("ALL");
@@ -233,6 +244,9 @@ export function AdminMeetingsClientView({
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    const finalTitle = resolveVoiceValue("meetingTitle", title).trim();
+    const finalAgenda = resolveVoiceValue("meetingAgenda", agenda).trim();
+    stopVoice();
     if (!isAdminAuthenticated) {
       toast.error(
         isAm
@@ -249,7 +263,7 @@ export function AdminMeetingsClientView({
       );
       return;
     }
-    if (!title.trim()) {
+    if (!finalTitle) {
       toast.error(isAm ? "የስብሰባ ርዕስ ያስፈልጋል" : "Meeting title is required");
       return;
     }
@@ -269,8 +283,8 @@ export function AdminMeetingsClientView({
 
       const res = await createAdminMeetingAction({
         groupIds: Array.from(selectedGroupIds),
-        title,
-        agenda,
+        title: finalTitle,
+        agenda: finalAgenda,
         meetingType,
         mode,
         scheduledStartAt: mode === "SCHEDULE" ? scheduledAt : null,
@@ -446,9 +460,12 @@ export function AdminMeetingsClientView({
                           <span>{m.meeting_type}</span>
                           {dur && <span>· {dur}</span>}
                           {m.document_name && (
-                            <span className="inline-flex items-center gap-0.5 text-[#005894]">
-                              <FileText size={11} />
-                              {m.document_name}
+                            <span
+                              title={m.document_name}
+                              className="inline-flex items-center gap-0.5 text-[#005894] max-w-[240px] min-w-0"
+                            >
+                              <FileText size={11} className="shrink-0" />
+                              <span className="truncate">{m.document_name}</span>
                             </span>
                           )}
                         </div>
@@ -526,7 +543,10 @@ export function AdminMeetingsClientView({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => setModalOpen(false)}
+                onClick={() => {
+                  stopVoice();
+                  setModalOpen(false);
+                }}
                 className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
               >
                 <X size={16} weight="bold" />
@@ -687,35 +707,45 @@ export function AdminMeetingsClientView({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  {isAm ? "የስብሰባ ርዕስ *" : "Meeting Title *"}
-                </label>
+                <VoiceFieldLabel
+                  label={isAm ? "የስብሰባ ርዕስ *" : "Meeting Title *"}
+                  labelClassName="block text-xs font-medium text-slate-700"
+                  {...voiceLabelProps("meetingTitle", setTitle, submitting)}
+                />
                 <input
                   type="text"
                   required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  {...voiceFieldProps(
+                    "meetingTitle",
+                    title,
+                    setTitle,
+                    "w-full h-10 px-3 rounded-lg border border-slate-900/15 text-xs text-slate-900 focus:outline-none focus:border-[#0077BE]"
+                  )}
                   placeholder={
                     isAm
                       ? "ምሳሌ፦ የሳምንቱ የቤተሰብ ውይይት"
                       : "e.g., Weekly Prosperity Family Session"
                   }
-                  className="w-full h-10 px-3 rounded-lg border border-slate-900/15 text-xs text-slate-900 focus:outline-none focus:border-[#0077BE]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  {isAm ? "የአጀንዳ ዝርዝር" : "Agenda / Notes"}
-                </label>
+                <VoiceFieldLabel
+                  label={isAm ? "የአጀንዳ ዝርዝር" : "Agenda / Notes"}
+                  labelClassName="block text-xs font-medium text-slate-700"
+                  {...voiceLabelProps("meetingAgenda", setAgenda, submitting)}
+                />
                 <textarea
                   rows={2}
-                  value={agenda}
-                  onChange={(e) => setAgenda(e.target.value)}
+                  {...voiceFieldProps(
+                    "meetingAgenda",
+                    agenda,
+                    setAgenda,
+                    "w-full px-3 py-2 rounded-lg border border-slate-900/15 text-xs text-slate-900 focus:outline-none focus:border-[#0077BE]"
+                  )}
                   placeholder={
                     isAm ? "ዋና የመወያያ ነጥቦች..." : "Key discussion points..."
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-900/15 text-xs text-slate-900 focus:outline-none focus:border-[#0077BE]"
                 />
               </div>
 
@@ -837,7 +867,10 @@ export function AdminMeetingsClientView({
                 <button
                   type="button"
                   disabled={submitting}
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setModalOpen(false);
+                  }}
                   className="h-10 px-4 rounded-lg border border-slate-900/15 text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
                   {isAm ? "ሰርዝ" : "Cancel"}

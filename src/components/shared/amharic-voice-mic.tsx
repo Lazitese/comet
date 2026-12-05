@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Mic, Square } from "lucide-react";
 import { toast } from "sonner";
 
@@ -204,7 +212,130 @@ export function useAmharicVoiceInput() {
     [flushInterim, stop],
   );
 
-  return { activeField, interimText, toggleField, stop, cancelInterimAndStop };
+  const resolveVoiceValue = useCallback(
+    (fieldId: string, committed: string) =>
+      activeField === fieldId && interimText
+        ? appendAmharicTranscript(committed, interimText)
+        : committed,
+    [activeField, interimText],
+  );
+
+  const voiceLabelProps = useCallback(
+    (
+      fieldId: string,
+      setter: Dispatch<SetStateAction<string>>,
+      disabled = false,
+    ) => ({
+      isListening: activeField === fieldId,
+      interimText: activeField === fieldId ? interimText : undefined,
+      disabled,
+      onToggle: () =>
+        toggleField(fieldId, (chunk) =>
+          setter((prev) => appendAmharicTranscript(prev, chunk)),
+        ),
+    }),
+    [activeField, interimText, toggleField],
+  );
+
+  const voiceFieldProps = useCallback(
+    (
+      fieldId: string,
+      committedValue: string,
+      setter: Dispatch<SetStateAction<string>>,
+      baseClassName: string,
+    ) => {
+      const isListening = activeField === fieldId;
+      return {
+        value: resolveVoiceValue(fieldId, committedValue),
+        onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+          if (isListening) {
+            cancelInterimAndStop();
+          }
+          setter(e.target.value);
+        },
+        className: `${baseClassName} ${
+          isListening ? "border-[#0077BE] ring-2 ring-[#0077BE]/15" : ""
+        }`.trim(),
+      };
+    },
+    [activeField, cancelInterimAndStop, resolveVoiceValue],
+  );
+
+  return {
+    activeField,
+    interimText,
+    toggleField,
+    stop,
+    cancelInterimAndStop,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  };
+}
+
+export function VoiceFieldLabel({
+  label,
+  isListening,
+  onToggle,
+  disabled = false,
+  interimText,
+  labelClassName = "text-xs font-medium text-slate-700",
+}: {
+  label: string;
+  isListening: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+  interimText?: string;
+  labelClassName?: string;
+}) {
+  return (
+    <div className="mb-1 space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <label className={labelClassName}>{label}</label>
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={disabled}
+          aria-pressed={isListening}
+          aria-label={
+            isListening
+              ? `${label} የድምፅ መቅጃ አቁም`
+              : `${label} በአማርኛ በድምፅ ጻፍ`
+          }
+          title="በአማርኛ ድምፅ ወደ ጽሑፍ (am-ET)"
+          className={`inline-flex items-center gap-1 h-6 px-2 rounded-full text-[11px] font-medium border transition-colors shrink-0 cursor-pointer disabled:opacity-50 ${
+            isListening
+              ? "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+              : "bg-slate-100 hover:bg-[#E8F4FC] text-[#005894] border-slate-200/90"
+          }`}
+        >
+          {isListening ? (
+            <>
+              <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
+              <Square className="w-2.5 h-2.5 fill-current" />
+              <span>ያቁሙ</span>
+            </>
+          ) : (
+            <>
+              <Mic className="w-3 h-3" />
+              <span>በድምፅ (አማ)</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {isListening && (
+        <div className="text-[11px] text-[#005894] bg-[#E8F4FC]/70 border border-[#0077BE]/20 rounded-md px-2 py-0.5 flex items-center gap-1.5">
+          <Mic className="w-3 h-3 shrink-0 text-red-600" />
+          <span className="truncate">
+            {interimText
+              ? `በመጻፍ ላይ: ${interimText}`
+              : "በአማርኛ ይናገሩ... (am-ET)"}
+          </span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function AmharicMicButton({

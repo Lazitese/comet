@@ -18,6 +18,10 @@ import {
   manageAdminAccountAction,
   type AdminAccountRow,
 } from "@/actions/admins";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface AdminAccountsPanelProps {
   accounts: AdminAccountRow[];
@@ -41,8 +45,15 @@ export function AdminAccountsPanel({
   const [showPassword, setShowPassword] = useState(false);
   const [isEditingExisting, setIsEditingExisting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const {
+    stop: stopVoice,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  } = useAmharicVoiceInput();
 
   const resetForm = () => {
+    stopVoice();
     setFullName("");
     setEmail("");
     setRole("SUPER_ADMIN");
@@ -51,6 +62,7 @@ export function AdminAccountsPanel({
   };
 
   const handleSelectForUpdate = (acc: AdminAccountRow) => {
+    stopVoice();
     setFullName(acc.full_name);
     setEmail(acc.email);
     setRole(acc.role);
@@ -60,6 +72,8 @@ export function AdminAccountsPanel({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const finalFullName = resolveVoiceValue("adminFullName", fullName);
+    stopVoice();
     if (!isSuperAdmin) {
       toast.error(
         isAm
@@ -74,7 +88,7 @@ export function AdminAccountsPanel({
       const res = await manageAdminAccountAction({
         email,
         password,
-        fullName,
+        fullName: finalFullName,
         role,
       });
 
@@ -237,16 +251,21 @@ export function AdminAccountsPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-gs-text-secondary mb-1">
-                  {isAm ? "ሙሉ ስም *" : "Full Name *"}
-                </label>
+                <VoiceFieldLabel
+                  label={isAm ? "ሙሉ ስም *" : "Full Name *"}
+                  labelClassName="block text-[11px] font-medium text-gs-text-secondary"
+                  {...voiceLabelProps("adminFullName", setFullName, submitting)}
+                />
                 <input
                   type="text"
                   required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  {...voiceFieldProps(
+                    "adminFullName",
+                    fullName,
+                    setFullName,
+                    "w-full h-9 px-3 rounded-lg bg-gs-elevated border border-gs-border text-xs text-gs-text-primary focus:border-[#0077BE] outline-none"
+                  )}
                   placeholder={isAm ? "ምሳሌ፦ የሴቶች ክንፍ ዋና አስተዳዳሪ" : "e.g. Women's Wing Director"}
-                  className="w-full h-9 px-3 rounded-lg bg-gs-elevated border border-gs-border text-xs text-gs-text-primary focus:border-[#0077BE] outline-none"
                 />
               </div>
 

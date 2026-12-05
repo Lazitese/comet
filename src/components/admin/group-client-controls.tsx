@@ -8,6 +8,10 @@ import { createGroupAction } from "@/actions/admin";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/language-context";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface GroupClientControlsProps {
   allMembers?: any[];
@@ -24,19 +28,31 @@ export function GroupClientControls({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const { t } = useLanguage();
+  const {
+    stop: stopVoice,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  } = useAmharicVoiceInput();
 
   const handleCreateGroup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!groupName.trim()) {
+    const finalName = resolveVoiceValue("groupName", groupName);
+    const finalDescription = resolveVoiceValue("groupDesc", description);
+    stopVoice();
+    if (!finalName.trim()) {
       toast.error("Group name is required");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const res = await createGroupAction({ name: groupName, description });
+      const res = await createGroupAction({
+        name: finalName,
+        description: finalDescription,
+      });
       if (res.success) {
-        toast.success(`Group "${groupName}" created successfully!`);
+        toast.success(`Group "${finalName}" created successfully!`);
         setShowCreateModal(false);
         setGroupName("");
         setDescription("");
@@ -75,7 +91,10 @@ export function GroupClientControls({
                   : t("group.modal.create_title")}
               </h3>
               <button
-                onClick={() => setShowCreateModal(false)}
+                onClick={() => {
+                  stopVoice();
+                  setShowCreateModal(false);
+                }}
                 className="text-gs-text-tertiary hover:text-gs-text-primary p-1 transition-colors"
               >
                 <X className="w-4 h-4" />
@@ -84,26 +103,35 @@ export function GroupClientControls({
 
             <form onSubmit={handleCreateGroup} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-gs-text-secondary block">
-                  {t("group.modal.name_label")}
-                </label>
+                <VoiceFieldLabel
+                  label={t("group.modal.name_label")}
+                  {...voiceLabelProps("groupName", setGroupName, isSubmitting)}
+                />
                 <Input
                   placeholder={t("group.modal.name_placeholder")}
-                  value={groupName}
-                  onChange={(e) => setGroupName(e.target.value)}
+                  {...voiceFieldProps(
+                    "groupName",
+                    groupName,
+                    setGroupName,
+                    "w-full",
+                  )}
                   required
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-gs-text-secondary block">
-                  {t("group.modal.desc_label")}
-                </label>
+                <VoiceFieldLabel
+                  label={t("group.modal.desc_label")}
+                  {...voiceLabelProps("groupDesc", setDescription, isSubmitting)}
+                />
                 <textarea
-                  className="w-full rounded-lg border border-gs-border bg-gs-elevated p-2.5 text-sm text-gs-text-primary placeholder:text-gs-text-tertiary focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20 transition-all duration-150 outline-none h-20"
                   placeholder={t("group.modal.desc_placeholder")}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  {...voiceFieldProps(
+                    "groupDesc",
+                    description,
+                    setDescription,
+                    "w-full rounded-lg border border-gs-border bg-gs-elevated p-2.5 text-sm text-gs-text-primary placeholder:text-gs-text-tertiary focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20 transition-all duration-150 outline-none h-20",
+                  )}
                 />
               </div>
 
@@ -112,7 +140,10 @@ export function GroupClientControls({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => setShowCreateModal(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setShowCreateModal(false);
+                  }}
                 >
                   {t("group.modal.cancel")}
                 </Button>

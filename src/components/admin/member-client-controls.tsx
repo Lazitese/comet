@@ -14,6 +14,10 @@ import { activeVerificationProvider } from "@/lib/verification/face-provider";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { MemberStatus } from "@/types/database";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface MemberClientControlsProps {
   member: any;
@@ -54,11 +58,19 @@ export function MemberClientControls({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const {
+    stop: stopVoice,
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+  } = useAmharicVoiceInput();
 
   const handleMove = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!member) return;
-    if (!moveReason.trim())
+    const finalMoveReason = resolveVoiceValue("moveReason", moveReason);
+    stopVoice();
+    if (!finalMoveReason.trim())
       return toast.error("A reason is mandatory for audit logging");
 
     setIsSubmitting(true);
@@ -71,7 +83,7 @@ export function MemberClientControls({
           assignmentType === "TEMPORARY" && endDate
             ? new Date(endDate).toISOString()
             : undefined,
-        reason: moveReason,
+        reason: finalMoveReason,
       });
 
       if (res.success) {
@@ -92,14 +104,16 @@ export function MemberClientControls({
   const handleStatusChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!member) return;
-    if (!statusReason.trim()) return toast.error("Audit reason required");
+    const finalStatusReason = resolveVoiceValue("statusReason", statusReason);
+    stopVoice();
+    if (!finalStatusReason.trim()) return toast.error("Audit reason required");
 
     setIsSubmitting(true);
     try {
       const res = await updateMemberStatusAction(
         member.id,
         targetStatus,
-        statusReason,
+        finalStatusReason,
       );
       if (res.success) {
         toast.success(`Status updated to ${targetStatus}`);
@@ -242,7 +256,11 @@ export function MemberClientControls({
                 </p>
               </div>
               <button
-                onClick={() => setShowMoveModal(false)}
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  setShowMoveModal(false);
+                }}
                 className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
               >
                 <X className="w-5 h-5" />
@@ -302,14 +320,19 @@ export function MemberClientControls({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-gs-text-secondary block">
-                  Audit Reason *
-                </label>
+                <VoiceFieldLabel
+                  label="Audit Reason *"
+                  labelClassName="text-[13px] font-medium text-gs-text-secondary"
+                  {...voiceLabelProps("moveReason", setMoveReason, isSubmitting)}
+                />
                 <textarea
-                  className="w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary placeholder:text-gs-text-tertiary h-24 outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
+                  {...voiceFieldProps(
+                    "moveReason",
+                    moveReason,
+                    setMoveReason,
+                    "w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary placeholder:text-gs-text-tertiary h-24 outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
+                  )}
                   placeholder="e.g. Member relocated to another district..."
-                  value={moveReason}
-                  onChange={(e) => setMoveReason(e.target.value)}
                   required
                 />
               </div>
@@ -318,7 +341,10 @@ export function MemberClientControls({
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => setShowMoveModal(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setShowMoveModal(false);
+                  }}
                 >
                   Cancel
                 </Button>
@@ -402,7 +428,11 @@ export function MemberClientControls({
                   : "Reactivate Member"}
               </h3>
               <button
-                onClick={() => setShowStatusModal(false)}
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  setShowStatusModal(false);
+                }}
                 className="text-gs-text-tertiary hover:text-gs-text-primary p-1"
               >
                 <X className="w-5 h-5" />
@@ -424,14 +454,19 @@ export function MemberClientControls({
               </p>
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-gs-text-secondary block">
-                  Audit Reason *
-                </label>
+                <VoiceFieldLabel
+                  label="Audit Reason *"
+                  labelClassName="text-[13px] font-medium text-gs-text-secondary"
+                  {...voiceLabelProps("statusReason", setStatusReason, isSubmitting)}
+                />
                 <textarea
-                  className="w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary placeholder:text-gs-text-tertiary h-24 outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
+                  {...voiceFieldProps(
+                    "statusReason",
+                    statusReason,
+                    setStatusReason,
+                    "w-full rounded-lg border border-gs-border bg-gs-bg p-3 text-[14px] text-gs-text-primary placeholder:text-gs-text-tertiary h-24 outline-none focus:border-gs-blue/50 focus:ring-2 focus:ring-gs-blue/20"
+                  )}
                   placeholder="Official reason for status change..."
-                  value={statusReason}
-                  onChange={(e) => setStatusReason(e.target.value)}
                   required
                 />
               </div>
@@ -440,7 +475,10 @@ export function MemberClientControls({
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => setShowStatusModal(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setShowStatusModal(false);
+                  }}
                 >
                   Cancel
                 </Button>

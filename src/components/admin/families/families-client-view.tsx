@@ -26,6 +26,10 @@ import { toast } from "sonner";
 import { ProsperityAdminHeader } from "@/components/admin/prosperity-admin-header";
 import { LocationChangeRequestsCard } from "@/components/admin/families/location-change-requests-card";
 import type { PendingLocationChangeRequest } from "@/lib/location-requests";
+import {
+  VoiceFieldLabel,
+  useAmharicVoiceInput,
+} from "@/components/shared/amharic-voice-mic";
 
 interface FamilySummary {
   subcity?: string;
@@ -83,6 +87,12 @@ export function FamiliesClientView({
     phone: string;
     password: string;
   } | null>(null);
+  const {
+    resolveVoiceValue,
+    voiceLabelProps,
+    voiceFieldProps,
+    stop: stopVoice,
+  } = useAmharicVoiceInput();
 
   const woredas = Array.from(new Set(families.map((f) => f.woreda))).filter(
     Boolean,
@@ -121,7 +131,15 @@ export function FamiliesClientView({
 
   const handleCreateFamily = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
+    const finalName = resolveVoiceValue("familyName", name).trim();
+    const finalUnionName = resolveVoiceValue("familyUnionName", unionName).trim();
+    const finalWoreda = resolveVoiceValue("familyWoreda", woreda).trim();
+    const finalMeetingTime = resolveVoiceValue("familyMeetingTime", meetingTime).trim();
+    const finalMeetingPlace = resolveVoiceValue("familyMeetingPlace", meetingPlace).trim();
+    const finalSebsabiName = resolveVoiceValue("familySebsabiName", sebsabiName).trim();
+    stopVoice();
+
+    if (!finalName) {
       toast.error(
         language === "AM" ? "እባክዎ የቤተሰብ ስም ያስገቡ" : "Family name is required",
       );
@@ -132,16 +150,16 @@ export function FamiliesClientView({
     try {
       const finalPassword = useCustomPassword ? sebsabiPassword : "comet@2026";
       const res = await createFamilyAction({
-        name,
-        unionName,
-        woreda,
+        name: finalName,
+        unionName: finalUnionName,
+        woreda: finalWoreda,
         meetingDay,
-        meetingTime,
-        meetingPlace,
-        sebsabiName: sebsabiName || undefined,
+        meetingTime: finalMeetingTime,
+        meetingPlace: finalMeetingPlace,
+        sebsabiName: finalSebsabiName || undefined,
         sebsabiPhone: sebsabiPhone || undefined,
         sebsabiPassword:
-          sebsabiName && sebsabiPhone ? finalPassword : undefined,
+          finalSebsabiName && sebsabiPhone ? finalPassword : undefined,
       });
 
       if (res.success && res.group) {
@@ -153,15 +171,15 @@ export function FamiliesClientView({
         const newFam: FamilySummary = {
           id: res.group.id,
           name: res.group.name,
-          unionName: res.group.union_name || unionName,
-          woreda: res.group.woreda || woreda,
+          unionName: res.group.union_name || finalUnionName,
+          woreda: res.group.woreda || finalWoreda,
           meetingDay: res.group.meeting_day || meetingDay,
-          meetingTime: res.group.meeting_time || meetingTime,
-          meetingPlace: res.group.meeting_place || meetingPlace,
+          meetingTime: res.group.meeting_time || finalMeetingTime,
+          meetingPlace: res.group.meeting_place || finalMeetingPlace,
           status: res.group.status,
-          memberCount: sebsabiName ? 1 : 0,
-          leader: sebsabiName
-            ? { id: "temp", full_name: sebsabiName, phone_number: sebsabiPhone }
+          memberCount: finalSebsabiName ? 1 : 0,
+          leader: finalSebsabiName
+            ? { id: "temp", full_name: finalSebsabiName, phone_number: sebsabiPhone }
             : null,
           reportsCount: 0,
           latestReport: null,
@@ -405,7 +423,11 @@ export function FamiliesClientView({
                   : "Register Prosperity Family"}
               </h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  stopVoice();
+                  setIsModalOpen(false);
+                }}
                 className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
               >
                 <X size={16} weight="bold" />
@@ -417,42 +439,57 @@ export function FamiliesClientView({
               className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4"
             >
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  {t("family.family_name")} *
-                </label>
+                <VoiceFieldLabel
+                  label={`${t("family.family_name")} *`}
+                  labelClassName="block text-xs font-medium text-slate-600"
+                  {...voiceLabelProps("familyName", setName, isSubmitting)}
+                />
                 <input
                   type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  {...voiceFieldProps(
+                    "familyName",
+                    name,
+                    setName,
+                    "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                  )}
                   placeholder="ምሳሌ፡ አዲስ አንድነት የሴቶች የብልጽግና ቤተሰብ"
-                  className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
-                    {t("family.union_name")}
-                  </label>
+                  <VoiceFieldLabel
+                    label={t("family.union_name")}
+                    labelClassName="block text-xs font-medium text-slate-600"
+                    {...voiceLabelProps("familyUnionName", setUnionName, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={unionName}
-                    onChange={(e) => setUnionName(e.target.value)}
+                    {...voiceFieldProps(
+                      "familyUnionName",
+                      unionName,
+                      setUnionName,
+                      "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                    )}
                     placeholder="ህብረት 1 (አቃቂ ቃሊቲ)"
-                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
-                    {t("family.woreda")}
-                  </label>
+                  <VoiceFieldLabel
+                    label={t("family.woreda")}
+                    labelClassName="block text-xs font-medium text-slate-600"
+                    {...voiceLabelProps("familyWoreda", setWoreda, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={woreda}
-                    onChange={(e) => setWoreda(e.target.value)}
+                    {...voiceFieldProps(
+                      "familyWoreda",
+                      woreda,
+                      setWoreda,
+                      "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                    )}
                     placeholder="ወረዳ 04"
-                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   />
                 </div>
               </div>
@@ -477,29 +514,39 @@ export function FamiliesClientView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
-                    {t("family.meeting_time")}
-                  </label>
+                  <VoiceFieldLabel
+                    label={t("family.meeting_time")}
+                    labelClassName="block text-xs font-medium text-slate-600"
+                    {...voiceLabelProps("familyMeetingTime", setMeetingTime, isSubmitting)}
+                  />
                   <input
                     type="text"
-                    value={meetingTime}
-                    onChange={(e) => setMeetingTime(e.target.value)}
+                    {...voiceFieldProps(
+                      "familyMeetingTime",
+                      meetingTime,
+                      setMeetingTime,
+                      "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                    )}
                     placeholder="10:00 ሰዓት"
-                    className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  {t("family.meeting_place")}
-                </label>
+                <VoiceFieldLabel
+                  label={t("family.meeting_place")}
+                  labelClassName="block text-xs font-medium text-slate-600"
+                  {...voiceLabelProps("familyMeetingPlace", setMeetingPlace, isSubmitting)}
+                />
                 <input
                   type="text"
-                  value={meetingPlace}
-                  onChange={(e) => setMeetingPlace(e.target.value)}
+                  {...voiceFieldProps(
+                    "familyMeetingPlace",
+                    meetingPlace,
+                    setMeetingPlace,
+                    "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                  )}
                   placeholder="ወረዳ 04 የቀበሌ መሰብሰቢያ አዳራሽ"
-                  className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                 />
               </div>
 
@@ -520,15 +567,20 @@ export function FamiliesClientView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">
-                      {t("family.sebsabi_name")}
-                    </label>
+                    <VoiceFieldLabel
+                      label={t("family.sebsabi_name")}
+                      labelClassName="block text-xs font-medium text-slate-600"
+                      {...voiceLabelProps("familySebsabiName", setSebsabiName, isSubmitting)}
+                    />
                     <input
                       type="text"
-                      value={sebsabiName}
-                      onChange={(e) => setSebsabiName(e.target.value)}
+                      {...voiceFieldProps(
+                        "familySebsabiName",
+                        sebsabiName,
+                        setSebsabiName,
+                        "w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
+                      )}
                       placeholder="ምሳሌ፡ ትዕግስት አበበ"
-                      className="w-full h-10 px-3 text-sm bg-[#F5F8FC] text-slate-900 rounded-lg border border-slate-900/12 focus:border-[#0077BE] focus:bg-white outline-none"
                     />
                   </div>
                   <div>
@@ -545,7 +597,7 @@ export function FamiliesClientView({
                   </div>
                 </div>
 
-                {sebsabiName.trim() && (
+                {resolveVoiceValue("familySebsabiName", sebsabiName).trim() && (
                   <div className="mt-3 p-3 bg-[#F5F8FC] rounded-lg border border-slate-900/[0.08] space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="flex items-center gap-2 cursor-pointer">
@@ -592,7 +644,10 @@ export function FamiliesClientView({
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-900/[0.06]">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+                    stopVoice();
+                    setIsModalOpen(false);
+                  }}
                   className="px-4 h-10 text-xs font-medium text-slate-600 hover:bg-[#F5F8FC] rounded-lg transition-colors"
                 >
                   {language === "AM" ? "ሰርዝ" : "Cancel"}
